@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Shrota · Nepali speech recognition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23dc143c'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='sans-serif'%3Eश्र%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">श्र</span><div><b>Shrota</b><small>Nepali speech recognition · runs 100% in your browser</small></div></div>
+    <div class="pill" id="modelPill">loading model…</div>
+  </header>
+
+  <main>
+    <section class="card hero">
+      <h1>Speak or drop audio. Get <span class="g">देवनागरी</span> and <span class="g">Romanized</span> Nepali.</h1>
+      <p class="muted">Nothing is uploaded — the model (<span id="modelName">…</span>) runs on your device with ONNX Runtime WebAssembly.</p>
+      <div class="actions">
+        <button id="recBtn" class="btn primary" disabled><span class="dot"></span><span id="recLabel">Record</span></button>
+        <label class="btn" id="fileBtn">Upload audio<input id="file" type="file" accept="audio/*,video/*" hidden /></label>
+        <div class="seg" role="group" aria-label="decoder">
+          <button data-mode="beam" class="on" title="CTC prefix beam search with a Nepali word 3-gram">Beam + LM</button>
+          <button data-mode="greedy" title="plain CTC argmax">Greedy</button>
+        </div>
+      </div>
+      <div id="level" class="level"><i></i></div>
+      <div id="drop" class="drop">…or drop an audio file here</div>
+    </section>
+
+    <section class="card" id="result" hidden>
+      <div class="row between">
+        <h2>Transcript</h2>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="two">
+        <div class="box">
+          <div class="label">Devanagari <button class="copy" data-copy="deva">copy</button></div>
+          <div id="deva" class="deva"></div>
+        </div>
+        <div class="box">
+          <div class="label">Romanized
+            <span class="seg small" id="styleSeg"><button data-style="standard" class="on">standard</button><button data-style="casual">casual (hunxa)</button></span>
+            <button class="copy" data-copy="rom">copy</button></div>
+          <div id="rom" class="rom"></div>
+        </div>
+      </div>
+      <audio id="player" controls hidden></audio>
+    </section>
+
+    <section class="card">
+      <div class="row between"><h2>Unseen test clips</h2><span class="muted small" id="sampleNote"></span></div>
+      <p class="muted small">Clips come from the <b>frozen test splits</b> (speaker- and sentence-disjoint from training). Press “Transcribe” to run the model live in your browser and compare with the reference.</p>
+      <div id="samples" class="samples"></div>
+    </section>
+  </main>
+
+  <footer>Shrota · <span id="foot"></span></footer>
+  <div id="toast"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+ "label": "Shrota-Base · KD · 18.8M · int8",
+ "build": "base_kd · w2v-BERT-2.0 distilled · 105.6 h clean corpus",
+ "alpha": 0.15,
+ "beta": 2.0
+}
