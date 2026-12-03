@@ -1,0 +1,8 @@
+[data] train=24 clips 0.0 h | dev=overfit:24
+[model] tiny 5.10 M params | device=cpu
+[eval step=100] overfit: WER 0.0 CER 0.0 lenient 0.0 | stream(320ms) WER 0.0 | e.g. REF गफै दिने उमेर | HYP गफै दिने उमेर
+[eval] new best dev WER 0.00 @ 100
+[eval step=200] overfit: WER 0.0 CER 0.0 lenient 0.0 | stream(320ms) WER 0.0 | e.g. REF गफै दिने उमेर | HYP गफै दिने उमेर
+[eval step=300] overfit: WER 0.0 CER 0.0 lenient 0.0 | stream(320ms) WER 0.0 | e.g. REF गफै दिने उमेर | HYP गफै दिने उमेर
+[eval step=300] overfit: WER 0.0 CER 0.0 lenient 0.0 | stream(320ms) WER 0.0 | e.g. REF गफै दिने उमेर | HYP गफै दिने उमेर
+[done] step=300 best_dev_wer=0.00 elapsed=3.6 min

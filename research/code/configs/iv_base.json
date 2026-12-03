@@ -1,0 +1,33 @@
+{
+ "preset": "base",
+ "vocab": 512,
+ "spm": "/work/shrota3/cache/spm512.model",
+ "max_batch_sec": 1400,
+ "max_bs": 400,
+ "lr": 0.0006,
+ "warmup": 800,
+ "max_steps": 18000,
+ "eval_every": 2000,
+ "ckpt_every": 500,
+ "num_workers": 12,
+ "ema": 0.999,
+ "hf_repo": "NikitHamal/shrota-v3",
+ "kd_dir": "/work/shrota3/cache/kd",
+ "kd_T": 2.0,
+ "kd_w_h": 0.5,
+ "kd_w_lp": 0.2,
+ "manifest": "/work/shrota3/cache_iv/manifest.jsonl",
+ "data_root": "/work/shrota3/cache_iv",
+ "dev_splits": [
+  "dev_slr54",
+  "dev_fleurs",
+  "dev_iv"
+ ],
+ "kd_partial": true,
+ "init_ckpt": "/work/runs/base_kd/last.pt",
+ "sortagrad": false,
+ "aug_start": 0,
+ "chunk_start": 0,
+ "dev_max": 400,
+ "hf_private": false
+}

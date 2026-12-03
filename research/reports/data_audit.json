@@ -1,0 +1,84 @@
+{
+ "excluded": {
+  "excluded_eval_speaker": 6270,
+  "excluded_quality_rate": 327,
+  "excluded_quality_script": 80,
+  "excluded_text_overlap": 3940
+ },
+ "slr54_decode_failures": 1142,
+ "fleurs_text_overlap": {
+  "train&test": 0,
+  "train&dev": 0,
+  "dev&test": 0
+ },
+ "splits": {
+  "dev_fleurs": {
+   "clips": 305,
+   "hours": 0.91,
+   "speakers": 146,
+   "unique_texts": 146
+  },
+  "dev_slr54": {
+   "clips": 1000,
+   "hours": 0.63,
+   "speakers": 11,
+   "unique_texts": 1000
+  },
+  "excluded_eval_speaker": {
+   "clips": 6270,
+   "hours": 3.89,
+   "speakers": 31,
+   "unique_texts": 6091
+  },
+  "excluded_quality_rate": {
+   "clips": 327,
+   "hours": 0.41,
+   "speakers": 190,
+   "unique_texts": 315
+  },
+  "excluded_quality_script": {
+   "clips": 80,
+   "hours": 0.25,
+   "speakers": 36,
+   "unique_texts": 35
+  },
+  "excluded_text_overlap": {
+   "clips": 3940,
+   "hours": 2.52,
+   "speakers": 491,
+   "unique_texts": 2136
+  },
+  "test_cv17": {
+   "clips": 283,
+   "hours": 0.27,
+   "speakers": 283,
+   "unique_texts": 283
+  },
+  "test_fleurs": {
+   "clips": 726,
+   "hours": 2.28,
+   "speakers": 343,
+   "unique_texts": 343
+  },
+  "test_slr54": {
+   "clips": 2000,
+   "hours": 1.23,
+   "speakers": 20,
+   "unique_texts": 2000
+  },
+  "train": {
+   "clips": 146478,
+   "hours": 105.63,
+   "speakers": 1968,
+   "unique_texts": 82323
+  }
+ },
+ "leak_checks": {
+  "speaker_overlap_train_vs_dev_test_slr54": 0,
+  "text_overlap_train_vs_test_fleurs": 0,
+  "text_overlap_train_vs_test_slr54": 0,
+  "text_overlap_train_vs_dev_slr54": 0,
+  "text_overlap_train_vs_test_cv17": 0
+ },
+ "slr54_unique_text_ratio": 0.5465
+}

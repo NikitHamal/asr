@@ -1,0 +1,2 @@
+{"preset": "tiny", "vocab": 512, "spm": "/work/shrota3/cache/spm512.model", "max_batch_sec": 1200, "max_bs": 400, "lr": 2e-3, "warmup": 4000, "max_steps": 60000, "eval_every": 3000, "ckpt_every": 500, "num_workers": 12, "ema": 0.999, "hf_repo": "NikitHamal/shrota-v3",
+ "kd_dir": "/work/shrota3/cache/kd", "kd_T": 2.0, "kd_w_h": 0.5, "kd_w_lp": 0.2}

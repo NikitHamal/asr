@@ -1,0 +1,21 @@
+{
+ "params_M": 18.814,
+ "fp32_MB": 75.54,
+ "int8_MB": 21.57,
+ "fp32": {
+  "max_abs_diff": 2.47955322265625e-05,
+  "max_abs_diff_logp_gt_m15": 2.47955322265625e-05,
+  "max_abs_diff_prob": 1.6093254089355469e-06,
+  "argmax_agree_pct": 100.0,
+  "rtf_1thread": 0.007,
+  "has_ConvInteger": false
+ },
+ "int8": {
+  "max_abs_diff": 0.9752521514892578,
+  "max_abs_diff_logp_gt_m15": 0.9664449691772461,
+  "max_abs_diff_prob": 0.05864053964614868,
+  "argmax_agree_pct": 100.0,
+  "rtf_1thread": 0.0042,
+  "has_ConvInteger": false
+ }
+}

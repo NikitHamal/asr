@@ -1,0 +1,151 @@
+{
+ "tag": "base_kd",
+ "alpha": 0.15,
+ "beta": 2.0,
+ "samples": [
+  {
+   "file": "samples/test_fleurs_00.wav",
+   "split": "test_fleurs",
+   "dur": 8.04,
+   "ref": "मानिसहरू अहिले कम्प्युटर स्क्रिनमा सन्देशहरू लेख्छन् कहिल्यै पनि तिखार्ने शार्पनरको नजिक आउँदैनन्",
+   "greedy": "मानिसहरू अहिले कम्प्युटर स्क्रिनमा सन्देशहरू लेख्छन् कहिले पनि तिखार््ने सापनरको नजिक आउँदैनन्",
+   "beam": "मानिसहरू अहिले कम्प्युटर स्क्रिनमा सन्देशहरू लेख्छन् कहिले पनि तिखार्ने सापनरको नजिक आउँदैनन्",
+   "rom_standard": "manisaharu ahile computer screenma sandeshaharu lekhchhan kahile pani tikharne sapanarako najik aaundainan",
+   "rom_casual": "manisaharu ahile computer screenma sandesaharu lekhxan kahile pani tikharne sapanarako najik aundainan",
+   "wer_greedy": 25.0,
+   "wer_beam": 16.667
+  },
+  {
+   "file": "samples/test_fleurs_01.wav",
+   "split": "test_fleurs",
+   "dur": 4.68,
+   "ref": "किट समूहका लागि बग शब्द औपचारिक अर्थमा प्रयोग गरिन्छ",
+   "greedy": "िट समूहहरूका लागि बत्सहु७ औपचारिक अर्थमा प्रयोग गरिन्छ",
+   "beam": "फिट समूहहरूका लागि बत्सहु७ औपचारिक अर्थमा प्रयोग गरिन्छ",
+   "rom_standard": "phit samuhaharuka lagi batsahu7 aupacharik arthama prayog garinchha",
+   "rom_casual": "fit samuhaharuka lagi batsahu7 aupacharik arthama prayog garinxa",
+   "wer_greedy": 44.444,
+   "wer_beam": 44.444
+  },
+  {
+   "file": "samples/test_fleurs_02.wav",
+   "split": "test_fleurs",
+   "dur": 8.82,
+   "ref": "वैज्ञानिकहरू यो निष्कर्षमा पुग्न सक्षम भए कि अँध्यारो पदार्थले अन्य अँध्यारो पदार्थलाई नियमित पदार्थले पार्ने जस्तै तरिकामा प्रभाव पार्दछ",
+   "greedy": "वैज्ञानिक र निष्कर्षमा पुग्न सक्षम भए कि अध्या र पदार्थले अन्य अध्यारो पदार्थलाई नियमित पदार्थले पार्ने जस्तै तरिकामा प्रभाव पार्दछ",
+   "beam": "वैज्ञानिक र निष्कर्षमा पुग्न सक्षम भए कि अध्या र पदार्थले अन्य अध्यारो पदार्थलाई नियमित पदार्थले पार्ने जस्तै तरिकामा प्रभाव पार्दछ",
+   "rom_standard": "baigyanik ra nishkarshama pugna saksham bhae ki adhya ra padarthale anya adhyaro padarthalai niyamit padarthale parne jastai tarikama prabhaw pardachh",
+   "rom_casual": "baigyanik ra niskarsama pugna saksham bhae ki adhya ra padarthale anya adhyaro padarthalai niyamit padarthale parne jastai tarikama prabhaw pardax",
+   "wer_greedy": 26.316,
+   "wer_beam": 26.316
+  },
+  {
+   "file": "samples/test_fleurs_03.wav",
+   "split": "test_fleurs",
+   "dur": 5.7,
+   "ref": "पिरामिडहरूमा दृश्यहरू देखाइन्छ र विभिन्न पिरामिडहरू बालिन्छ",
+   "greedy": "पिरामिडहरूमा दृश्यहरू देखाइन्छ र विभिन्न पिरामिडहरू बदलिन्छ",
+   "beam": "पिरामिडहरूमा दृश्यहरू देखाइन्छ र विभिन्न पिरामिडहरू बदलिन्छ",
+   "rom_standard": "piramidaharuma drishyaharu dekhainchha ra bibhinna piramidaharu badalinchha",
+   "rom_casual": "piramidaharuma drisyaharu dekhainxa ra bibhinna piramidaharu badalinxa",
+   "wer_greedy": 14.286,
+   "wer_beam": 14.286
+  },
+  {
+   "file": "samples/test_slr54_04.wav",
+   "split": "test_slr54",
+   "dur": 3.45,
+   "ref": "चारवटा आँखा भएको",
+   "greedy": "चारवटा आँखा भएको",
+   "beam": "चारवटा आँखा भएको",
+   "rom_standard": "charawata aankha bhaeko",
+   "rom_casual": "charawata ankha bhaeko",
+   "wer_greedy": 0.0,
+   "wer_beam": 0.0
+  },
+  {
+   "file": "samples/test_slr54_05.wav",
+   "split": "test_slr54",
+   "dur": 3.2,
+   "ref": "सङ्कलन र सम्पादनमा",
+   "greedy": "सङ्कलन र सम्पादनमा",
+   "beam": "सङ्कलन र सम्पादनमा",
+   "rom_standard": "sankalan ra sampadanama",
+   "rom_casual": "sankalan ra sampadanama",
+   "wer_greedy": 0.0,
+   "wer_beam": 0.0
+  },
+  {
+   "file": "samples/test_slr54_06.wav",
+   "split": "test_slr54",
+   "dur": 3.25,
+   "ref": "अङ्ग्रेज पल्टनको भारतीय",
+   "greedy": "अङ्ग्रेज पल्टनको भारतीय",
+   "beam": "अङ्ग्रेज पल्टनको भारतीय",
+   "rom_standard": "angrej paltanako bharatiy",
+   "rom_casual": "angrej paltanako bharatiy",
+   "wer_greedy": 0.0,
+   "wer_beam": 0.0
+  },
+  {
+   "file": "samples/test_slr54_07.wav",
+   "split": "test_slr54",
+   "dur": 3.05,
+   "ref": "स्टीवर्ड चुनाउमा जय",
+   "greedy": "स्टिवर्टनाउमा जे",
+   "beam": "स्टिवर्टनाउमा जे",
+   "rom_standard": "stiwartanauma je",
+   "rom_casual": "stiwartanauma je",
+   "wer_greedy": 100.0,
+   "wer_beam": 100.0
+  },
+  {
+   "file": "samples/test_cv17_08.wav",
+   "split": "test_cv17",
+   "dur": 3.42,
+   "ref": "ढिँडो ओडल्या हो कि के हो",
+   "greedy": "ढेडोओर्ल्या हो कि के हो",
+   "beam": "ढेँडोओर्ल्या हो कि के हो",
+   "rom_standard": "dhendoorlya ho ki ke ho",
+   "rom_casual": "dhendoorlya ho ki ke ho",
+   "wer_greedy": 33.333,
+   "wer_beam": 33.333
+  },
+  {
+   "file": "samples/test_cv17_09.wav",
+   "split": "test_cv17",
+   "dur": 3.06,
+   "ref": "हिजो निकै रोमाञ्चक खेल भएको थियो",
+   "greedy": "युजनिकै रोमाच खेल भएको थियो",
+   "beam": "जन निकै रोमाच खेल भएको थियो",
+   "rom_standard": "jan nikai romach khel bhaeko thiyo",
+   "rom_casual": "jan nikai romach khel bhaeko thiyo",
+   "wer_greedy": 50.0,
+   "wer_beam": 33.333
+  },
+  {
+   "file": "samples/test_cv17_10.wav",
+   "split": "test_cv17",
+   "dur": 3.24,
+   "ref": "बिस्कुट र चिया खान पनि मिठो हुन्छ",
+   "greedy": "विस्कोुट र चिियाखाना पनि मिटो हुन्छ",
+   "beam": "विस्कोुट र चिियाखाना पनि मिटो हुन्छ",
+   "rom_standard": "biskout ra chiiyakhana pani mito hunchha",
+   "rom_casual": "biskout ra chiiyakhana pani mito hunxa",
+   "wer_greedy": 57.143,
+   "wer_beam": 57.143
+  },
+  {
+   "file": "samples/test_cv17_11.wav",
+   "split": "test_cv17",
+   "dur": 3.53,
+   "ref": "उनीहरूलाई लाग्यो बजार विस्तार गरे त्यो सम्भव छ",
+   "greedy": "उनीहरूलाई लाग्यो बजार विस्तार गरी त्यो सम्भव छ",
+   "beam": "उनीहरूलाई लाग्यो बजार विस्तार गरी त्यो सम्भव छ",
+   "rom_standard": "uniharulai lagyo bajar bistar gari tyo sambhaw chha",
+   "rom_casual": "uniharulai lagyo bajar bistar gari tyo sambhaw xa",
+   "wer_greedy": 12.5,
+   "wer_beam": 12.5
+  }
+ ]
+}

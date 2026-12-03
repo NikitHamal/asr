@@ -1,0 +1,326 @@
+22:05:31 IV ready: stopping teacher stage 1
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  /work/runs/teacher/last.pt  :   0%|          |  547kB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  :   0%|          |  547kB / 2.42GB            [A[AProcessing Files (0 / 1)      :   0%|          |  547kB / 2.42GB,   ???B/s  
+New Data Upload               :   1%|          |  547kB / 67.1MB,   ???B/s  [A
+
+  /work/runs/teacher/last.pt  :   1%|          | 15.9MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   1%|          | 15.9MB / 2.42GB, 1.57MB/s  
+New Data Upload               :  12%|█▏        | 15.9MB /  134MB, 1.57MB/s  [A
+
+  /work/runs/teacher/last.pt  :   2%|▏         | 37.7MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   2%|▏         | 37.7MB / 2.42GB, 3.72MB/s  
+New Data Upload               :  28%|██▊       | 37.7MB /  134MB, 3.72MB/s  [A
+
+  /work/runs/teacher/last.pt  :   2%|▏         | 57.5MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   2%|▏         | 57.5MB / 2.42GB, 5.63MB/s  
+New Data Upload               :  29%|██▊       | 57.5MB /  201MB, 5.63MB/s  [A
+
+  /work/runs/teacher/last.pt  :   3%|▎         | 82.3MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   3%|▎         | 82.3MB / 2.42GB, 8.01MB/s  
+New Data Upload               :  41%|████      | 82.3MB /  201MB, 8.01MB/s  [A
+
+  /work/runs/teacher/last.pt  :   4%|▍         |  108MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   4%|▍         |  108MB / 2.42GB, 10.4MB/s  
+New Data Upload               :  53%|█████▎    |  108MB /  201MB, 10.4MB/s  [A
+
+  /work/runs/teacher/last.pt  :   5%|▌         |  128MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   5%|▌         |  128MB / 2.42GB, 12.3MB/s  
+New Data Upload               :  64%|██████▍   |  128MB /  201MB, 12.3MB/s  [A
+
+  /work/runs/teacher/last.pt  :   6%|▌         |  134MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   6%|▌         |  134MB / 2.42GB, 12.8MB/s  
+New Data Upload               :  67%|██████▋   |  134MB /  201MB, 12.8MB/s  [A
+
+  /work/runs/teacher/last.pt  :   6%|▌         |  134MB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  :   6%|▌         |  134MB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  :   6%|▌         |  134MB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  :   6%|▌         |  134MB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  :   6%|▌         |  134MB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  :   6%|▌         |  141MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   6%|▌         |  141MB / 2.42GB, 12.7MB/s  
+New Data Upload               :  70%|██████▉   |  141MB /  201MB, 12.7MB/s  [A
+
+  /work/runs/teacher/last.pt  :   6%|▌         |  151MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   6%|▌         |  151MB / 2.42GB, 13.6MB/s  
+New Data Upload               :  56%|█████▋    |  151MB /  268MB, 13.6MB/s  [A
+
+  /work/runs/teacher/last.pt  :   7%|▋         |  168MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   7%|▋         |  168MB / 2.42GB, 15.1MB/s  
+New Data Upload               :  63%|██████▎   |  168MB /  268MB, 15.1MB/s  [A
+
+  /work/runs/teacher/last.pt  :   8%|▊         |  197MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   8%|▊         |  197MB / 2.42GB, 17.6MB/s  
+New Data Upload               :  59%|█████▊    |  197MB /  335MB, 17.6MB/s  [A
+
+  /work/runs/teacher/last.pt  :   9%|▉         |  218MB / 2.42GB            [A[AProcessing Files (0 / 1)      :   9%|▉         |  218MB / 2.42GB, 19.4MB/s  
+New Data Upload               :  65%|██████▍   |  218MB /  335MB, 19.4MB/s  [A
+
+  /work/runs/teacher/last.pt  :  10%|█         |  252MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  10%|█         |  252MB / 2.42GB, 22.0MB/s  
+New Data Upload               :  63%|██████▎   |  252MB /  402MB, 22.0MB/s  [A
+
+  /work/runs/teacher/last.pt  :  12%|█▏        |  294MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  12%|█▏        |  294MB / 2.42GB, 25.7MB/s  
+New Data Upload               :  73%|███████▎  |  294MB /  402MB, 25.7MB/s  [A
+
+  /work/runs/teacher/last.pt  :  13%|█▎        |  319MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  13%|█▎        |  319MB / 2.42GB, 27.8MB/s  
+New Data Upload               :  68%|██████▊   |  319MB /  469MB, 27.8MB/s  [A
+
+  /work/runs/teacher/last.pt  :  15%|█▍        |  361MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  15%|█▍        |  361MB / 2.42GB, 31.4MB/s  
+New Data Upload               :  77%|███████▋  |  361MB /  469MB, 31.4MB/s  [A
+
+  /work/runs/teacher/last.pt  :  17%|█▋        |  400MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  17%|█▋        |  400MB / 2.42GB, 34.8MB/s  
+New Data Upload               :  85%|████████▌ |  400MB /  469MB, 34.8MB/s  [A
+
+  /work/runs/teacher/last.pt  :  17%|█▋        |  402MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  17%|█▋        |  402MB / 2.42GB, 34.7MB/s  
+New Data Upload               :  86%|████████▌ |  402MB /  469MB, 34.7MB/s  [A
+
+  /work/runs/teacher/last.pt  :  17%|█▋        |  402MB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  :  17%|█▋        |  402MB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  :  17%|█▋        |  412MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  17%|█▋        |  412MB / 2.42GB, 34.6MB/s  
+New Data Upload               :  88%|████████▊ |  412MB /  469MB, 34.6MB/s  [A
+
+  /work/runs/teacher/last.pt  :  18%|█▊        |  436MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  18%|█▊        |  436MB / 2.42GB, 36.4MB/s  
+New Data Upload               :  81%|████████  |  436MB /  536MB, 36.4MB/s  [A
+
+  /work/runs/teacher/last.pt  :  19%|█▉        |  468MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  19%|█▉        |  468MB / 2.42GB, 39.1MB/s  
+New Data Upload               :  78%|███████▊  |  468MB /  603MB, 39.1MB/s  [A
+
+  /work/runs/teacher/last.pt  :  20%|█▉        |  484MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  20%|█▉        |  484MB / 2.42GB, 40.1MB/s  
+New Data Upload               :  80%|████████  |  484MB /  603MB, 40.1MB/s  [A
+
+  /work/runs/teacher/last.pt  :  21%|██        |  498MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  21%|██        |  498MB / 2.42GB, 41.1MB/s  
+New Data Upload               :  74%|███████▍  |  498MB /  671MB, 41.1MB/s  [A
+
+  /work/runs/teacher/last.pt  :  21%|██▏       |  518MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  21%|██▏       |  518MB / 2.42GB, 42.5MB/s  
+New Data Upload               :  77%|███████▋  |  518MB /  671MB, 42.5MB/s  [A
+
+  /work/runs/teacher/last.pt  :  22%|██▏       |  535MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  22%|██▏       |  535MB / 2.42GB, 43.7MB/s  
+New Data Upload               :  80%|███████▉  |  535MB /  671MB, 43.7MB/s  [A
+
+  /work/runs/teacher/last.pt  :  24%|██▍       |  581MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  24%|██▍       |  581MB / 2.42GB, 47.4MB/s  
+New Data Upload               :  79%|███████▊  |  581MB /  738MB, 47.4MB/s  [A
+
+  /work/runs/teacher/last.pt  :  26%|██▋       |  642MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  26%|██▋       |  642MB / 2.42GB, 52.5MB/s  
+New Data Upload               :  87%|████████▋ |  642MB /  738MB, 52.5MB/s  [A
+
+  /work/runs/teacher/last.pt  :  28%|██▊       |  686MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  28%|██▊       |  686MB / 2.42GB, 56.0MB/s  
+New Data Upload               :  85%|████████▌ |  686MB /  805MB, 56.0MB/s  [A
+
+  /work/runs/teacher/last.pt  :  29%|██▉       |  709MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  29%|██▉       |  709MB / 2.42GB, 57.6MB/s  
+New Data Upload               :  88%|████████▊ |  709MB /  805MB, 57.6MB/s  [A
+
+  /work/runs/teacher/last.pt  :  30%|███       |  729MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  30%|███       |  729MB / 2.42GB, 58.8MB/s  
+New Data Upload               :  84%|████████▎ |  729MB /  872MB, 58.8MB/s  [A
+
+  /work/runs/teacher/last.pt  :  31%|███       |  755MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  31%|███       |  755MB / 2.42GB, 60.7MB/s  
+New Data Upload               :  87%|████████▋ |  755MB /  872MB, 60.7MB/s  [A
+
+  /work/runs/teacher/last.pt  :  33%|███▎      |  795MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  33%|███▎      |  795MB / 2.42GB, 63.7MB/s  
+New Data Upload               :  85%|████████▍ |  795MB /  939MB, 63.7MB/s  [A
+
+  /work/runs/teacher/last.pt  :  35%|███▌      |  850MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  35%|███▌      |  850MB / 2.42GB, 68.0MB/s  
+New Data Upload               :  91%|█████████ |  850MB /  939MB, 68.0MB/s  [A
+
+  /work/runs/teacher/last.pt  :  36%|███▌      |  876MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  36%|███▌      |  876MB / 2.42GB, 69.7MB/s  
+New Data Upload               :  87%|████████▋ |  876MB / 1.01GB, 69.7MB/s  [A
+
+  /work/runs/teacher/last.pt  :  37%|███▋      |  886MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  37%|███▋      |  886MB / 2.42GB, 70.0MB/s  
+New Data Upload               :  88%|████████▊ |  886MB / 1.01GB, 70.0MB/s  [A
+
+  /work/runs/teacher/last.pt  :  37%|███▋      |  904MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  37%|███▋      |  904MB / 2.42GB, 70.9MB/s  
+New Data Upload               :  84%|████████▍ |  904MB / 1.07GB, 70.9MB/s  [A
+
+  /work/runs/teacher/last.pt  :  38%|███▊      |  932MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  38%|███▊      |  932MB / 2.42GB, 72.8MB/s  
+New Data Upload               :  87%|████████▋ |  932MB / 1.07GB, 72.8MB/s  [A
+
+  /work/runs/teacher/last.pt  :  40%|███▉      |  966MB / 2.42GB            [A[AProcessing Files (0 / 1)      :  40%|███▉      |  966MB / 2.42GB, 75.1MB/s  
+New Data Upload               :  90%|█████████ |  966MB / 1.07GB, 75.1MB/s  [A
+
+  /work/runs/teacher/last.pt  :  42%|████▏     | 1.02GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  42%|████▏     | 1.02GB / 2.42GB, 78.9MB/s  
+New Data Upload               :  89%|████████▉ | 1.02GB / 1.14GB, 78.9MB/s  [A
+
+  /work/runs/teacher/last.pt  :  44%|████▍     | 1.06GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  44%|████▍     | 1.06GB / 2.42GB, 82.4MB/s  
+New Data Upload               :  88%|████████▊ | 1.06GB / 1.21GB, 82.4MB/s  [A
+
+  /work/runs/teacher/last.pt  :  45%|████▌     | 1.10GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  45%|████▌     | 1.10GB / 2.42GB, 84.5MB/s  
+New Data Upload               :  91%|█████████ | 1.10GB / 1.21GB, 84.5MB/s  [A
+
+  /work/runs/teacher/last.pt  :  46%|████▋     | 1.12GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  46%|████▋     | 1.12GB / 2.42GB, 86.0MB/s  
+New Data Upload               :  93%|█████████▎| 1.12GB / 1.21GB, 86.0MB/s  [A
+
+  /work/runs/teacher/last.pt  :  48%|████▊     | 1.17GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  48%|████▊     | 1.17GB / 2.42GB, 89.3MB/s  
+New Data Upload               :  92%|█████████▏| 1.17GB / 1.27GB, 89.3MB/s  [A
+
+  /work/runs/teacher/last.pt  :  50%|████▉     | 1.21GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  50%|████▉     | 1.21GB / 2.42GB, 92.3MB/s  
+New Data Upload               :  95%|█████████▌| 1.21GB / 1.27GB, 92.3MB/s  [A
+
+  /work/runs/teacher/last.pt  :  51%|█████     | 1.23GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  51%|█████     | 1.23GB / 2.42GB, 92.8MB/s  
+New Data Upload               :  91%|█████████▏| 1.23GB / 1.34GB, 92.8MB/s  [A
+
+  /work/runs/teacher/last.pt  :  51%|█████     | 1.24GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  51%|█████     | 1.24GB / 2.42GB, 93.3MB/s  
+New Data Upload               :  93%|█████████▎| 1.24GB / 1.34GB, 93.3MB/s  [A
+
+  /work/runs/teacher/last.pt  :  52%|█████▏    | 1.27GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  52%|█████▏    | 1.27GB / 2.42GB, 95.0MB/s  
+New Data Upload               :  90%|█████████ | 1.27GB / 1.41GB, 95.0MB/s  [A
+
+  /work/runs/teacher/last.pt  :  54%|█████▍    | 1.32GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  54%|█████▍    | 1.32GB / 2.42GB, 98.4MB/s  
+New Data Upload               :  94%|█████████▎| 1.32GB / 1.41GB, 98.4MB/s  [A
+
+  /work/runs/teacher/last.pt  :  56%|█████▌    | 1.35GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  56%|█████▌    | 1.35GB / 2.42GB,  101MB/s  
+New Data Upload               :  92%|█████████▏| 1.35GB / 1.48GB,  101MB/s  [A
+
+  /work/runs/teacher/last.pt  :  57%|█████▋    | 1.38GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  57%|█████▋    | 1.38GB / 2.42GB,  102MB/s  
+New Data Upload               :  93%|█████████▎| 1.38GB / 1.48GB,  102MB/s  [A
+
+  /work/runs/teacher/last.pt  :  58%|█████▊    | 1.41GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  58%|█████▊    | 1.41GB / 2.42GB,  104MB/s  
+New Data Upload               :  92%|█████████▏| 1.41GB / 1.54GB,  104MB/s  [A
+
+  /work/runs/teacher/last.pt  :  59%|█████▉    | 1.44GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  59%|█████▉    | 1.44GB / 2.42GB,  105MB/s  
+New Data Upload               :  93%|█████████▎| 1.44GB / 1.54GB,  105MB/s  [A
+
+  /work/runs/teacher/last.pt  :  61%|██████    | 1.47GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  61%|██████    | 1.47GB / 2.42GB,  107MB/s  
+New Data Upload               :  91%|█████████ | 1.47GB / 1.61GB,  107MB/s  [A
+
+  /work/runs/teacher/last.pt  :  62%|██████▏   | 1.50GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  62%|██████▏   | 1.50GB / 2.42GB,  109MB/s  
+New Data Upload               :  93%|█████████▎| 1.50GB / 1.61GB,  109MB/s  [A
+
+  /work/runs/teacher/last.pt  :  63%|██████▎   | 1.53GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  63%|██████▎   | 1.53GB / 2.42GB,  111MB/s  
+New Data Upload               :  91%|█████████▏| 1.53GB / 1.68GB,  111MB/s  [A
+
+  /work/runs/teacher/last.pt  :  65%|██████▌   | 1.58GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  65%|██████▌   | 1.58GB / 2.42GB,  113MB/s  
+New Data Upload               :  94%|█████████▍| 1.58GB / 1.68GB,  113MB/s  [A
+
+  /work/runs/teacher/last.pt  :  67%|██████▋   | 1.62GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  67%|██████▋   | 1.62GB / 2.42GB,  116MB/s  
+New Data Upload               :  93%|█████████▎| 1.62GB / 1.74GB,  116MB/s  [A
+
+  /work/runs/teacher/last.pt  :  68%|██████▊   | 1.65GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  68%|██████▊   | 1.65GB / 2.42GB,  117MB/s  
+New Data Upload               :  94%|█████████▍| 1.65GB / 1.74GB,  117MB/s  [A
+
+  /work/runs/teacher/last.pt  :  69%|██████▉   | 1.68GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  69%|██████▉   | 1.68GB / 2.42GB,  119MB/s  
+New Data Upload               :  93%|█████████▎| 1.68GB / 1.81GB,  119MB/s  [A
+
+  /work/runs/teacher/last.pt  :  71%|███████   | 1.71GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  71%|███████   | 1.71GB / 2.42GB,  121MB/s  
+New Data Upload               :  95%|█████████▍| 1.71GB / 1.81GB,  121MB/s  [A
+
+  /work/runs/teacher/last.pt  :  72%|███████▏  | 1.75GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  72%|███████▏  | 1.75GB / 2.42GB,  123MB/s  
+New Data Upload               :  93%|█████████▎| 1.75GB / 1.88GB,  123MB/s  [A
+
+  /work/runs/teacher/last.pt  :  73%|███████▎  | 1.78GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  73%|███████▎  | 1.78GB / 2.42GB,  124MB/s  
+New Data Upload               :  95%|█████████▍| 1.78GB / 1.88GB,  124MB/s  [A
+
+  /work/runs/teacher/last.pt  :  74%|███████▍  | 1.80GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  74%|███████▍  | 1.80GB / 2.42GB,  126MB/s  
+New Data Upload               :  93%|█████████▎| 1.80GB / 1.94GB,  126MB/s  [A
+
+  /work/runs/teacher/last.pt  :  76%|███████▌  | 1.84GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  76%|███████▌  | 1.84GB / 2.42GB,  127MB/s  
+New Data Upload               :  95%|█████████▍| 1.84GB / 1.94GB,  127MB/s  [A
+
+  /work/runs/teacher/last.pt  :  78%|███████▊  | 1.88GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  78%|███████▊  | 1.88GB / 2.42GB,  130MB/s  
+New Data Upload               :  93%|█████████▎| 1.88GB / 2.01GB,  130MB/s  [A
+
+  /work/runs/teacher/last.pt  :  79%|███████▉  | 1.91GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  79%|███████▉  | 1.91GB / 2.42GB,  131MB/s  
+New Data Upload               :  95%|█████████▌| 1.91GB / 2.01GB,  131MB/s  [A
+
+  /work/runs/teacher/last.pt  :  80%|████████  | 1.94GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  80%|████████  | 1.94GB / 2.42GB,  133MB/s  
+New Data Upload               :  94%|█████████▎| 1.94GB / 2.08GB,  133MB/s  [A
+
+  /work/runs/teacher/last.pt  :  82%|████████▏ | 1.98GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  82%|████████▏ | 1.98GB / 2.42GB,  135MB/s  
+New Data Upload               :  95%|█████████▌| 1.98GB / 2.08GB,  135MB/s  [A
+
+  /work/runs/teacher/last.pt  :  82%|████████▏ | 1.99GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  82%|████████▏ | 1.99GB / 2.42GB,  122MB/s  
+New Data Upload               :  96%|█████████▌| 1.99GB / 2.08GB,  122MB/s  [A
+
+  /work/runs/teacher/last.pt  :  84%|████████▍ | 2.05GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  84%|████████▍ | 2.05GB / 2.42GB,  117MB/s  
+New Data Upload               :  95%|█████████▌| 2.05GB / 2.15GB,  117MB/s  [A
+
+  /work/runs/teacher/last.pt  :  86%|████████▌ | 2.09GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  86%|████████▌ | 2.09GB / 2.42GB,  120MB/s  
+New Data Upload               :  94%|█████████▍| 2.09GB / 2.21GB,  120MB/s  [A
+
+  /work/runs/teacher/last.pt  :  87%|████████▋ | 2.11GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  87%|████████▋ | 2.11GB / 2.42GB,  120MB/s  
+New Data Upload               :  95%|█████████▌| 2.11GB / 2.21GB,  120MB/s  [A
+
+  /work/runs/teacher/last.pt  :  88%|████████▊ | 2.13GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  88%|████████▊ | 2.13GB / 2.42GB,  122MB/s  
+New Data Upload               :  94%|█████████▎| 2.13GB / 2.28GB,  122MB/s  [A
+
+  /work/runs/teacher/last.pt  :  90%|████████▉ | 2.17GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  90%|████████▉ | 2.17GB / 2.42GB,  124MB/s  
+New Data Upload               :  95%|█████████▌| 2.17GB / 2.28GB,  124MB/s  [A
+
+  /work/runs/teacher/last.pt  :  91%|█████████ | 2.21GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  91%|█████████ | 2.21GB / 2.42GB,  126MB/s  
+New Data Upload               :  94%|█████████▍| 2.21GB / 2.35GB,  126MB/s  [A
+
+  /work/runs/teacher/last.pt  :  93%|█████████▎| 2.24GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  93%|█████████▎| 2.24GB / 2.42GB,  127MB/s  
+New Data Upload               :  96%|█████████▌| 2.24GB / 2.35GB,  127MB/s  [A
+
+  /work/runs/teacher/last.pt  :  94%|█████████▎| 2.27GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  94%|█████████▎| 2.27GB / 2.42GB,  128MB/s  
+New Data Upload               :  94%|█████████▍| 2.27GB / 2.41GB,  128MB/s  [A
+
+  /work/runs/teacher/last.pt  :  95%|█████████▌| 2.31GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  95%|█████████▌| 2.31GB / 2.42GB,  131MB/s  
+New Data Upload               :  95%|█████████▌| 2.31GB / 2.42GB,  131MB/s  [A
+
+  /work/runs/teacher/last.pt  :  97%|█████████▋| 2.36GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  97%|█████████▋| 2.36GB / 2.42GB,  133MB/s  
+New Data Upload               :  97%|█████████▋| 2.36GB / 2.42GB,  133MB/s  [A
+
+  /work/runs/teacher/last.pt  :  98%|█████████▊| 2.38GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  98%|█████████▊| 2.38GB / 2.42GB,  134MB/s  
+New Data Upload               :  98%|█████████▊| 2.38GB / 2.42GB,  134MB/s  [A
+
+  /work/runs/teacher/last.pt  :  99%|█████████▊| 2.39GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  99%|█████████▊| 2.39GB / 2.42GB,  134MB/s  
+New Data Upload               :  99%|█████████▊| 2.39GB / 2.42GB,  134MB/s  [A
+
+  /work/runs/teacher/last.pt  :  99%|█████████▉| 2.40GB / 2.42GB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 2.40GB / 2.42GB,  134MB/s  
+New Data Upload               :  99%|█████████▉| 2.40GB / 2.42GB,  134MB/s  [A
+
+  /work/runs/teacher/last.pt  : 100%|█████████▉| 2.42GB / 2.42GB            [A[AProcessing Files (0 / 1)      : 100%|█████████▉| 2.42GB / 2.42GB,  134MB/s  
+New Data Upload               : 100%|█████████▉| 2.42GB / 2.42GB,  134MB/s  [A
+
+  /work/runs/teacher/last.pt  : 100%|█████████▉| 2.42GB / 2.42GB            [A[AProcessing Files (0 / 1)      : 100%|█████████▉| 2.42GB / 2.42GB,  133MB/s  
+New Data Upload               : 100%|█████████▉| 2.42GB / 2.42GB,  133MB/s  [A
+
+  /work/runs/teacher/last.pt  : 100%|█████████▉| 2.42GB / 2.42GB            [A[AProcessing Files (0 / 1)      : 100%|█████████▉| 2.42GB / 2.42GB,  132MB/s  
+New Data Upload               : 100%|█████████▉| 2.42GB / 2.42GB,  132MB/s  [A
+
+  /work/runs/teacher/last.pt  : 100%|█████████▉| 2.42GB / 2.42GB            [A[AProcessing Files (0 / 1)      : 100%|█████████▉| 2.42GB / 2.42GB,  131MB/s  
+New Data Upload               : 100%|█████████▉| 2.42GB / 2.42GB,  131MB/s  [A
+
+  /work/runs/teacher/last.pt  : 100%|█████████▉| 2.42GB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  : 100%|█████████▉| 2.42GB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  : 100%|█████████▉| 2.42GB / 2.42GB            [A[A
+
+  /work/runs/teacher/last.pt  : 100%|██████████| 2.42GB / 2.42GB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 2.42GB / 2.42GB,  127MB/s  
+New Data Upload               : 100%|██████████| 2.42GB / 2.42GB,  127MB/s  [A
+
+  /work/runs/teacher/last.pt  : 100%|██████████| 2.42GB / 2.42GB            [A[A
+
+
+Validating                    :           |   0%            [A[A[A
+
+
+Validating                    :           |   0%            [A[A[A
+
+  /work/runs/teacher/last.pt  : 100%|██████████| 2.42GB / 2.42GB            [A[A
+
+
+Validating                    :           |   0%            [A[A[A
+
+  /work/runs/teacher/last.pt  : 100%|██████████| 2.42GB / 2.42GB            [A[A
+
+
+Validating                    :           |   0%            [A[A[A
+
+  /work/runs/teacher/last.pt  : 100%|██████████| 2.42GB / 2.42GB            [A[A
+
+
+Validating                    : ██████████| 100%            [A[A[A
+
+  /work/runs/teacher/last.pt  : 100%|██████████| 2.42GB / 2.42GB            [A[A
+
+
+Validating                    : ██████████| 100%            [A[A[A
+
+  /work/runs/teacher/last.pt  : 100%|██████████| 2.42GB / 2.42GB            [A[A
+
+
+Validating                    : ██████████| 100%            [A[A[AProcessing Files (1 / 1)      : 100%|██████████| 2.42GB / 2.42GB,  109MB/s  
+New Data Upload               : 100%|██████████| 2.42GB / 2.42GB,  109MB/s  
+Validating                    : ██████████| 100%            
+  /work/runs/teacher/last.pt  : 100%|██████████| 2.42GB / 2.42GB            
+hf ok teacher1/last.pt

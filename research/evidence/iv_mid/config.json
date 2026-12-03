@@ -1,0 +1,69 @@
+{
+ "preset": "base",
+ "vocab": 512,
+ "data_root": "/work/shrota3/cache_iv",
+ "manifest": "/work/shrota3/cache_iv/manifest.jsonl",
+ "spm": "/work/shrota3/cache/spm512.model",
+ "cmvn": "/work/shrota3/cache/cmvn.json",
+ "train_splits": [
+  "train"
+ ],
+ "dev_splits": [
+  "dev_slr54",
+  "dev_fleurs",
+  "dev_iv"
+ ],
+ "dev_max": 400,
+ "max_batch_sec": 1600,
+ "max_bs": 400,
+ "min_dur": 0.5,
+ "max_dur": 20.0,
+ "num_workers": 10,
+ "lr": 0.0008,
+ "min_lr": 1e-05,
+ "warmup": 3000,
+ "max_steps": 16000,
+ "wd": 0.001,
+ "clip": 1.0,
+ "betas": [
+  0.9,
+  0.98
+ ],
+ "ema": 0.9993,
+ "bf16": true,
+ "spec_aug": true,
+ "chunk_probs": {
+  "0": 0.5,
+  "4": 0.15,
+  "8": 0.2,
+  "16": 0.15
+ },
+ "eval_every": 2000,
+ "ckpt_every": 500,
+ "log_every": 50,
+ "seed": 1,
+ "hf_repo": "NikitHamal/shrota-v3",
+ "hf_sync_min": 20,
+ "model_over": {
+  "d_model": 384,
+  "n_layers": 14,
+  "n_heads": 6,
+  "d_ff": 1536,
+  "inter_layers": [
+   5,
+   10
+  ]
+ },
+ "overfit_n": 0,
+ "sortagrad": true,
+ "aug_start": 1500,
+ "chunk_start": 2000,
+ "hf_private": false,
+ "topk": 3,
+ "kd_dir": "/work/shrota3/cache/kd",
+ "kd_partial": true,
+ "init_ckpt": null,
+ "kd_T": 2.0,
+ "kd_w_h": 0.5,
+ "kd_w_lp": 0.2
+}

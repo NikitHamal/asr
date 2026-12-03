@@ -1,0 +1,415 @@
+[notice] A new release of pip is available: 25.3 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+[prefetch] fleurs: 6 files
+[prefetch] cv17: 2 files
+[prefetch] slr54: 19 files
+[prefetch] 1/27 data/ne_np/train.tsv (0s)
+[prefetch] 2/27 data/ne_np/test.tsv (0s)
+[prefetch] 3/27 README.md (0s)
+[prefetch] 4/27 data/ne_np/dev.tsv (0s)
+[prefetch] 5/27 README.md (0s)
+[prefetch] 6/27 data/train-00000-of-00001.parquet (1s)
+[prefetch] 7/27 data/ne_np/audio/test.tar.gz (5s)
+[prefetch] 8/27 data/ne_np/audio/dev.tar.gz (5s)
+[prefetch] 9/27 data/asr_nepali_1.zip (7s)
+[prefetch] 10/27 data/ne_np/audio/train.tar.gz (11s)
+[prefetch] 11/27 data/asr_nepali_0.zip (11s)
+[prefetch] 12/27 data/asr_nepali_2.zip (13s)
+[prefetch] 13/27 data/asr_nepali_3.zip (13s)
+[prefetch] 14/27 data/asr_nepali_4.zip (14s)
+[prefetch] 15/27 data/asr_nepali_5.zip (16s)
+[prefetch] 16/27 data/asr_nepali_7.zip (17s)
+[prefetch] 17/27 data/asr_nepali_6.zip (17s)
+[prefetch] 18/27 data/asr_nepali_8.zip (19s)
+[prefetch] 19/27 data/asr_nepali_a.zip (20s)
+[prefetch] 20/27 data/asr_nepali_9.zip (20s)
+[prefetch] 21/27 data/asr_nepali_b.zip (24s)
+[prefetch] 22/27 data/asr_nepali_c.zip (24s)
+[prefetch] 23/27 data/asr_nepali_d.zip (24s)
+[prefetch] 24/27 data/asr_nepali_e.zip (24s)
+[prefetch] 25/27 data/utt_spk_text_orig.tsv (24s)
+[prefetch] 26/27 data/asr_nepali_f.zip (25s)
+[prefetch] 27/27 data/utt_spk_text_clean.tsv (28s)
+[prefetch] ALL_DONE
+[slr54] 156763 clips from 16 zips
+[fleurs] train: 3332 clips
+[fleurs] dev: 305 clips
+[fleurs] test: 726 clips
+[cv17] 283 clips decoded
+{
+ "excluded": {
+  "excluded_eval_speaker": 6270,
+  "excluded_quality_rate": 327,
+  "excluded_quality_script": 80,
+  "excluded_text_overlap": 3940
+ },
+ "slr54_decode_failures": 1142,
+ "fleurs_text_overlap": {
+  "train&test": 0,
+  "train&dev": 0,
+  "dev&test": 0
+ },
+ "splits": {
+  "dev_fleurs": {
+   "clips": 305,
+   "hours": 0.91,
+   "speakers": 146,
+   "unique_texts": 146
+  },
+  "dev_slr54": {
+   "clips": 1000,
+   "hours": 0.63,
+   "speakers": 11,
+   "unique_texts": 1000
+  },
+  "excluded_eval_speaker": {
+   "clips": 6270,
+   "hours": 3.89,
+   "speakers": 31,
+   "unique_texts": 6091
+  },
+  "excluded_quality_rate": {
+   "clips": 327,
+   "hours": 0.41,
+   "speakers": 190,
+   "unique_texts": 315
+  },
+  "excluded_quality_script": {
+   "clips": 80,
+   "hours": 0.25,
+   "speakers": 36,
+   "unique_texts": 35
+  },
+  "excluded_text_overlap": {
+   "clips": 3940,
+   "hours": 2.52,
+   "speakers": 491,
+   "unique_texts": 2136
+  },
+  "test_cv17": {
+   "clips": 283,
+   "hours": 0.27,
+   "speakers": 283,
+   "unique_texts": 283
+  },
+  "test_fleurs": {
+   "clips": 726,
+   "hours": 2.28,
+   "speakers": 343,
+   "unique_texts": 343
+  },
+  "test_slr54": {
+   "clips": 2000,
+   "hours": 1.23,
+   "speakers": 20,
+   "unique_texts": 2000
+  },
+  "train": {
+   "clips": 146478,
+   "hours": 105.63,
+   "speakers": 1968,
+   "unique_texts": 82323
+  }
+ },
+ "leak_checks": {
+  "speaker_overlap_train_vs_dev_test_slr54": 0,
+  "text_overlap_train_vs_test_fleurs": 0,
+  "text_overlap_train_vs_test_slr54": 0,
+  "text_overlap_train_vs_dev_slr54": 0,
+  "text_overlap_train_vs_test_cv17": 0
+ },
+ "slr54_unique_text_ratio": 0.5465
+}
+[build_shards] ALL_DONE
+[cmvn] 1,041,071 frames  mean[0..3]=[-10.708877131517637, -10.360447230174582, -9.778563843495824] std[0..3]=[2.4901745678325975, 3.0118523618734967, 3.0145150368549674]
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796246421.583914    1035 sentencepiece_trainer.cc:149] Starts training with : 
+trainer_spec {
+  input_format: 
+  model_prefix: /work/shrota3/cache/spm256
+  model_type: UNIGRAM
+  vocab_size: 256
+  character_coverage: 1
+  input_sentence_size: 2000000
+  shuffle_input_sentence: 1
+  seed_sentencepiece_size: 1000000
+  shrinking_factor: 0.75
+  max_sentence_length: 4192
+  num_threads: 16
+  num_sub_iterations: 2
+  max_sentencepiece_length: 12
+  split_by_unicode_script: 0
+  split_by_number: 1
+  split_by_whitespace: 1
+  split_digits: 0
+  pretokenization_delimiter: 
+  treat_whitespace_as_suffix: 0
+  allow_whitespace_only_pieces: 0
+  required_chars: 
+  byte_fallback: 0
+  auto_character_coverage: 0
+  vocabulary_output_piece_score: 1
+  seed_sentencepieces_file: 
+  hard_vocab_limit: 0
+  use_all_vocab: 0
+  unk_id: 1
+  bos_id: -1
+  eos_id: -1
+  pad_id: 0
+  unk_piece: <unk>
+  bos_piece: <s>
+  eos_piece: </s>
+  pad_piece: <blank>
+  unk_surface:  ⁇ 
+}
+normalizer_spec {
+  name: identity
+  add_dummy_prefix: 1
+  remove_extra_whitespaces: 1
+  escape_whitespaces: 1
+  normalization_rule_tsv: 
+}
+denormalizer_spec {}
+I0000 00:00:1796246422.153491    1035 trainer_interface.cc:446] Loaded all 82323 sentences
+I0000 00:00:1796246422.153652    1035 trainer_interface.cc:461] Adding meta_piece: <blank>
+I0000 00:00:1796246422.153827    1035 trainer_interface.cc:461] Adding meta_piece: <unk>
+I0000 00:00:1796246422.153897    1035 trainer_interface.cc:466] Normalizing sentences...
+I0000 00:00:1796246422.196394    1035 trainer_interface.cc:575] all chars count=1771007
+I0000 00:00:1796246422.196604    1035 trainer_interface.cc:601] Alphabet size=102
+I0000 00:00:1796246422.196651    1035 trainer_interface.cc:602] Final character coverage=1
+I0000 00:00:1796246422.202443    1035 trainer_interface.cc:655] Done! preprocessed 82323 sentences.
+I0000 00:00:1796246422.248749    1035 unigram_model_trainer.cc:319] Using explicit seed_sentencepiece_size=1000000
+I0000 00:00:1796246422.248811    1035 unigram_model_trainer.cc:327] Extracting seed sentencepieces (libsais_omp, 16 threads)
+I0000 00:00:1796246422.258225    1035 unigram_model_trainer.cc:373] [Chunk #1] Start processing 5394320 bytes (base_min_freq=2)...
+I0000 00:00:1796246422.522696    1035 unigram_model_trainer.cc:498] [Chunk #1] Finished: Traversed 3118946 LCP nodes -> total unique candidates in heap=75896
+I0000 00:00:1796246422.525968    1035 unigram_model_trainer.cc:503] Finished processing all 1 chunks. Filtering and sorting top candidates into seed pieces...
+I0000 00:00:1796246422.548536    1035 unigram_model_trainer.cc:514] Initialized 75998 seed pieces
+I0000 00:00:1796246422.637188    1035 trainer_interface.cc:661] Tokenizing input sentences with whitespace: 82323
+I0000 00:00:1796246422.685998    1035 trainer_interface.cc:692] Done! 51306
+I0000 00:00:1796246422.689129    1035 unigram_model_trainer.cc:854] Using 51306 sentences for EM training
+I0000 00:00:1796246422.748026    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=30325 obj=11.8742 num_tokens=326050 bytes/tok=16.292
+I0000 00:00:1796246422.795071    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=27612 obj=10.376 num_tokens=326313 bytes/tok=16.2788
+I0000 00:00:1796246422.947490    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=20709 obj=10.4467 num_tokens=335300 bytes/tok=15.8425
+I0000 00:00:1796246422.986049    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=20699 obj=10.3945 num_tokens=335319 bytes/tok=15.8416
+I0000 00:00:1796246423.103368    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=15524 obj=10.621 num_tokens=349605 bytes/tok=15.1943
+I0000 00:00:1796246423.135246    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=15524 obj=10.551 num_tokens=349661 bytes/tok=15.1918
+I0000 00:00:1796246423.230250    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=11643 obj=10.8648 num_tokens=367964 bytes/tok=14.4362
+I0000 00:00:1796246423.257798    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=11643 obj=10.7829 num_tokens=367994 bytes/tok=14.435
+I0000 00:00:1796246423.335045    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=8732 obj=11.1614 num_tokens=389058 bytes/tok=13.6535
+I0000 00:00:1796246423.359856    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=8732 obj=11.078 num_tokens=389085 bytes/tok=13.6525
+I0000 00:00:1796246423.422918    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=6549 obj=11.5441 num_tokens=413302 bytes/tok=12.8526
+I0000 00:00:1796246423.443066    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=6549 obj=11.4543 num_tokens=413329 bytes/tok=12.8517
+I0000 00:00:1796246423.495793    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=4911 obj=12.0012 num_tokens=441870 bytes/tok=12.0216
+I0000 00:00:1796246423.513976    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=4911 obj=11.9006 num_tokens=442559 bytes/tok=12.0029
+I0000 00:00:1796246423.557318    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=3683 obj=12.4823 num_tokens=474761 bytes/tok=11.1888
+I0000 00:00:1796246423.575291    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=3683 obj=12.3744 num_tokens=474786 bytes/tok=11.1882
+I0000 00:00:1796246423.612866    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=2762 obj=13.0033 num_tokens=511329 bytes/tok=10.3886
+I0000 00:00:1796246423.627603    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=2762 obj=12.8818 num_tokens=511351 bytes/tok=10.3882
+I0000 00:00:1796246423.660640    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=2071 obj=13.5406 num_tokens=552353 bytes/tok=9.61703
+I0000 00:00:1796246423.674292    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=2071 obj=13.4101 num_tokens=552407 bytes/tok=9.61609
+I0000 00:00:1796246423.702972    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=1553 obj=14.126 num_tokens=601142 bytes/tok=8.83651
+I0000 00:00:1796246423.715913    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=1553 obj=13.9745 num_tokens=601218 bytes/tok=8.83539
+I0000 00:00:1796246423.741840    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=1164 obj=14.7561 num_tokens=655204 bytes/tok=8.10739
+I0000 00:00:1796246423.753872    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=1164 obj=14.6015 num_tokens=655241 bytes/tok=8.10694
+I0000 00:00:1796246423.777293    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=873 obj=15.3987 num_tokens=716803 bytes/tok=7.41068
+I0000 00:00:1796246423.788601    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=873 obj=15.2242 num_tokens=718631 bytes/tok=7.39183
+I0000 00:00:1796246423.810490    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=654 obj=16.0549 num_tokens=784418 bytes/tok=6.7719
+I0000 00:00:1796246423.820815    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=654 obj=15.8601 num_tokens=784437 bytes/tok=6.77173
+I0000 00:00:1796246423.841738    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=490 obj=16.7452 num_tokens=859305 bytes/tok=6.18174
+I0000 00:00:1796246423.852226    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=490 obj=16.5342 num_tokens=859425 bytes/tok=6.18087
+I0000 00:00:1796246423.871799    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=367 obj=17.4731 num_tokens=938851 bytes/tok=5.65798
+I0000 00:00:1796246423.882874    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=367 obj=17.2728 num_tokens=938245 bytes/tok=5.66163
+I0000 00:00:1796246423.891832    1035 unigram_model_trainer.cc:775] PruneUnreachableSentencePieces pruned 0 unreachable pieces out of 281
+I0000 00:00:1796246423.892211    1035 trainer_interface.cc:755] Saving model: /work/shrota3/cache/spm256.model
+I0000 00:00:1796246423.892485    1035 trainer_interface.cc:767] Saving vocabs: /work/shrota3/cache/spm256.vocab
+[spm256] {'ctc_infeasible_pct': 0.015, 'frames_per_token_mean': 5.58, 'frames_per_token_p05': 2.45, 'tokens_per_sec': 4.94}
+I0000 00:00:1796246424.142066    1035 sentencepiece_trainer.cc:149] Starts training with : 
+trainer_spec {
+  input_format: 
+  model_prefix: /work/shrota3/cache/spm512
+  model_type: UNIGRAM
+  vocab_size: 512
+  character_coverage: 1
+  input_sentence_size: 2000000
+  shuffle_input_sentence: 1
+  seed_sentencepiece_size: 1000000
+  shrinking_factor: 0.75
+  max_sentence_length: 4192
+  num_threads: 16
+  num_sub_iterations: 2
+  max_sentencepiece_length: 12
+  split_by_unicode_script: 0
+  split_by_number: 1
+  split_by_whitespace: 1
+  split_digits: 0
+  pretokenization_delimiter: 
+  treat_whitespace_as_suffix: 0
+  allow_whitespace_only_pieces: 0
+  required_chars: 
+  byte_fallback: 0
+  auto_character_coverage: 0
+  vocabulary_output_piece_score: 1
+  seed_sentencepieces_file: 
+  hard_vocab_limit: 0
+  use_all_vocab: 0
+  unk_id: 1
+  bos_id: -1
+  eos_id: -1
+  pad_id: 0
+  unk_piece: <unk>
+  bos_piece: <s>
+  eos_piece: </s>
+  pad_piece: <blank>
+  unk_surface:  ⁇ 
+}
+normalizer_spec {
+  name: identity
+  add_dummy_prefix: 1
+  remove_extra_whitespaces: 1
+  escape_whitespaces: 1
+  normalization_rule_tsv: 
+}
+denormalizer_spec {}
+I0000 00:00:1796246424.714831    1035 trainer_interface.cc:446] Loaded all 82323 sentences
+I0000 00:00:1796246424.714904    1035 trainer_interface.cc:461] Adding meta_piece: <blank>
+I0000 00:00:1796246424.714951    1035 trainer_interface.cc:461] Adding meta_piece: <unk>
+I0000 00:00:1796246424.715014    1035 trainer_interface.cc:466] Normalizing sentences...
+I0000 00:00:1796246424.737622    1035 trainer_interface.cc:575] all chars count=1771007
+I0000 00:00:1796246424.737729    1035 trainer_interface.cc:601] Alphabet size=102
+I0000 00:00:1796246424.737791    1035 trainer_interface.cc:602] Final character coverage=1
+I0000 00:00:1796246424.743452    1035 trainer_interface.cc:655] Done! preprocessed 82323 sentences.
+I0000 00:00:1796246424.791131    1035 unigram_model_trainer.cc:319] Using explicit seed_sentencepiece_size=1000000
+I0000 00:00:1796246424.791207    1035 unigram_model_trainer.cc:327] Extracting seed sentencepieces (libsais_omp, 16 threads)
+I0000 00:00:1796246424.795135    1035 unigram_model_trainer.cc:373] [Chunk #1] Start processing 5394320 bytes (base_min_freq=2)...
+I0000 00:00:1796246425.039712    1035 unigram_model_trainer.cc:498] [Chunk #1] Finished: Traversed 3118946 LCP nodes -> total unique candidates in heap=75896
+I0000 00:00:1796246425.039923    1035 unigram_model_trainer.cc:503] Finished processing all 1 chunks. Filtering and sorting top candidates into seed pieces...
+I0000 00:00:1796246425.069510    1035 unigram_model_trainer.cc:514] Initialized 75998 seed pieces
+I0000 00:00:1796246425.159799    1035 trainer_interface.cc:661] Tokenizing input sentences with whitespace: 82323
+I0000 00:00:1796246425.206232    1035 trainer_interface.cc:692] Done! 51306
+I0000 00:00:1796246425.210221    1035 unigram_model_trainer.cc:854] Using 51306 sentences for EM training
+I0000 00:00:1796246425.268837    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=30325 obj=11.8742 num_tokens=326050 bytes/tok=16.292
+I0000 00:00:1796246425.315190    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=27612 obj=10.376 num_tokens=326313 bytes/tok=16.2788
+I0000 00:00:1796246425.467929    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=20709 obj=10.4467 num_tokens=335300 bytes/tok=15.8425
+I0000 00:00:1796246425.509648    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=20699 obj=10.3945 num_tokens=335319 bytes/tok=15.8416
+I0000 00:00:1796246425.631615    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=15524 obj=10.621 num_tokens=349605 bytes/tok=15.1943
+I0000 00:00:1796246425.665000    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=15524 obj=10.551 num_tokens=349661 bytes/tok=15.1918
+I0000 00:00:1796246425.757899    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=11643 obj=10.8648 num_tokens=367964 bytes/tok=14.4362
+I0000 00:00:1796246425.786980    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=11643 obj=10.7829 num_tokens=367994 bytes/tok=14.435
+I0000 00:00:1796246425.866075    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=8732 obj=11.1614 num_tokens=389058 bytes/tok=13.6535
+I0000 00:00:1796246425.893635    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=8732 obj=11.078 num_tokens=389085 bytes/tok=13.6525
+I0000 00:00:1796246425.961597    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=6549 obj=11.5441 num_tokens=413302 bytes/tok=12.8526
+I0000 00:00:1796246425.982268    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=6549 obj=11.4543 num_tokens=413329 bytes/tok=12.8517
+I0000 00:00:1796246426.039991    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=4911 obj=12.0012 num_tokens=441870 bytes/tok=12.0216
+I0000 00:00:1796246426.061478    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=4911 obj=11.9006 num_tokens=442559 bytes/tok=12.0029
+I0000 00:00:1796246426.109771    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=3683 obj=12.4823 num_tokens=474761 bytes/tok=11.1888
+I0000 00:00:1796246426.128401    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=3683 obj=12.3744 num_tokens=474786 bytes/tok=11.1882
+I0000 00:00:1796246426.167585    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=2762 obj=13.0033 num_tokens=511329 bytes/tok=10.3886
+I0000 00:00:1796246426.185446    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=2762 obj=12.8818 num_tokens=511351 bytes/tok=10.3882
+I0000 00:00:1796246426.224010    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=2071 obj=13.5406 num_tokens=552353 bytes/tok=9.61703
+I0000 00:00:1796246426.240584    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=2071 obj=13.4101 num_tokens=552407 bytes/tok=9.61609
+I0000 00:00:1796246426.269883    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=1553 obj=14.126 num_tokens=601142 bytes/tok=8.83651
+I0000 00:00:1796246426.282325    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=1553 obj=13.9745 num_tokens=601218 bytes/tok=8.83539
+I0000 00:00:1796246426.311167    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=1164 obj=14.7561 num_tokens=655204 bytes/tok=8.10739
+I0000 00:00:1796246426.322958    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=1164 obj=14.6015 num_tokens=655241 bytes/tok=8.10694
+I0000 00:00:1796246426.346843    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=873 obj=15.3987 num_tokens=716803 bytes/tok=7.41068
+I0000 00:00:1796246426.358356    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=873 obj=15.2242 num_tokens=718631 bytes/tok=7.39183
+I0000 00:00:1796246426.381402    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=654 obj=16.0549 num_tokens=784418 bytes/tok=6.7719
+I0000 00:00:1796246426.395240    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=654 obj=15.8601 num_tokens=784437 bytes/tok=6.77173
+I0000 00:00:1796246426.406913    1035 unigram_model_trainer.cc:775] PruneUnreachableSentencePieces pruned 0 unreachable pieces out of 563
+I0000 00:00:1796246426.407834    1035 trainer_interface.cc:755] Saving model: /work/shrota3/cache/spm512.model
+I0000 00:00:1796246426.408386    1035 trainer_interface.cc:767] Saving vocabs: /work/shrota3/cache/spm512.vocab
+[spm512] {'ctc_infeasible_pct': 0.0, 'frames_per_token_mean': 7.28, 'frames_per_token_p05': 3.0, 'tokens_per_sec': 3.94}
+I0000 00:00:1796246426.634714    1035 sentencepiece_trainer.cc:149] Starts training with : 
+trainer_spec {
+  input_format: 
+  model_prefix: /work/shrota3/cache/spm1024
+  model_type: UNIGRAM
+  vocab_size: 1024
+  character_coverage: 1
+  input_sentence_size: 2000000
+  shuffle_input_sentence: 1
+  seed_sentencepiece_size: 1000000
+  shrinking_factor: 0.75
+  max_sentence_length: 4192
+  num_threads: 16
+  num_sub_iterations: 2
+  max_sentencepiece_length: 12
+  split_by_unicode_script: 0
+  split_by_number: 1
+  split_by_whitespace: 1
+  split_digits: 0
+  pretokenization_delimiter: 
+  treat_whitespace_as_suffix: 0
+  allow_whitespace_only_pieces: 0
+  required_chars: 
+  byte_fallback: 0
+  auto_character_coverage: 0
+  vocabulary_output_piece_score: 1
+  seed_sentencepieces_file: 
+  hard_vocab_limit: 0
+  use_all_vocab: 0
+  unk_id: 1
+  bos_id: -1
+  eos_id: -1
+  pad_id: 0
+  unk_piece: <unk>
+  bos_piece: <s>
+  eos_piece: </s>
+  pad_piece: <blank>
+  unk_surface:  ⁇ 
+}
+normalizer_spec {
+  name: identity
+  add_dummy_prefix: 1
+  remove_extra_whitespaces: 1
+  escape_whitespaces: 1
+  normalization_rule_tsv: 
+}
+denormalizer_spec {}
+I0000 00:00:1796246427.200601    1035 trainer_interface.cc:446] Loaded all 82323 sentences
+I0000 00:00:1796246427.200744    1035 trainer_interface.cc:461] Adding meta_piece: <blank>
+I0000 00:00:1796246427.200798    1035 trainer_interface.cc:461] Adding meta_piece: <unk>
+I0000 00:00:1796246427.200855    1035 trainer_interface.cc:466] Normalizing sentences...
+I0000 00:00:1796246427.224134    1035 trainer_interface.cc:575] all chars count=1771007
+I0000 00:00:1796246427.224240    1035 trainer_interface.cc:601] Alphabet size=102
+I0000 00:00:1796246427.224285    1035 trainer_interface.cc:602] Final character coverage=1
+I0000 00:00:1796246427.229798    1035 trainer_interface.cc:655] Done! preprocessed 82323 sentences.
+I0000 00:00:1796246427.275932    1035 unigram_model_trainer.cc:319] Using explicit seed_sentencepiece_size=1000000
+I0000 00:00:1796246427.275988    1035 unigram_model_trainer.cc:327] Extracting seed sentencepieces (libsais_omp, 16 threads)
+I0000 00:00:1796246427.279690    1035 unigram_model_trainer.cc:373] [Chunk #1] Start processing 5394320 bytes (base_min_freq=2)...
+I0000 00:00:1796246427.535597    1035 unigram_model_trainer.cc:498] [Chunk #1] Finished: Traversed 3118946 LCP nodes -> total unique candidates in heap=75896
+I0000 00:00:1796246427.537161    1035 unigram_model_trainer.cc:503] Finished processing all 1 chunks. Filtering and sorting top candidates into seed pieces...
+I0000 00:00:1796246427.559050    1035 unigram_model_trainer.cc:514] Initialized 75998 seed pieces
+I0000 00:00:1796246427.644340    1035 trainer_interface.cc:661] Tokenizing input sentences with whitespace: 82323
+I0000 00:00:1796246427.687345    1035 trainer_interface.cc:692] Done! 51306
+I0000 00:00:1796246427.689135    1035 unigram_model_trainer.cc:854] Using 51306 sentences for EM training
+I0000 00:00:1796246427.752138    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=30325 obj=11.8742 num_tokens=326050 bytes/tok=16.292
+I0000 00:00:1796246427.798035    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=27612 obj=10.376 num_tokens=326313 bytes/tok=16.2788
+I0000 00:00:1796246427.956619    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=20709 obj=10.4467 num_tokens=335300 bytes/tok=15.8425
+I0000 00:00:1796246427.998090    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=20699 obj=10.3945 num_tokens=335319 bytes/tok=15.8416
+I0000 00:00:1796246428.118832    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=15524 obj=10.621 num_tokens=349605 bytes/tok=15.1943
+I0000 00:00:1796246428.153164    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=15524 obj=10.551 num_tokens=349661 bytes/tok=15.1918
+I0000 00:00:1796246428.246629    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=11643 obj=10.8648 num_tokens=367964 bytes/tok=14.4362
+I0000 00:00:1796246428.273697    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=11643 obj=10.7829 num_tokens=367994 bytes/tok=14.435
+I0000 00:00:1796246428.350590    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=8732 obj=11.1614 num_tokens=389058 bytes/tok=13.6535
+I0000 00:00:1796246428.377945    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=8732 obj=11.078 num_tokens=389085 bytes/tok=13.6525
+I0000 00:00:1796246428.445705    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=6549 obj=11.5441 num_tokens=413302 bytes/tok=12.8526
+I0000 00:00:1796246428.468680    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=6549 obj=11.4543 num_tokens=413329 bytes/tok=12.8517
+I0000 00:00:1796246428.526259    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=4911 obj=12.0012 num_tokens=441870 bytes/tok=12.0216
+I0000 00:00:1796246428.548384    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=4911 obj=11.9006 num_tokens=442559 bytes/tok=12.0029
+I0000 00:00:1796246428.594109    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=3683 obj=12.4823 num_tokens=474761 bytes/tok=11.1888
+I0000 00:00:1796246428.610593    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=3683 obj=12.3744 num_tokens=474786 bytes/tok=11.1882
+I0000 00:00:1796246428.648139    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=2762 obj=13.0033 num_tokens=511329 bytes/tok=10.3886
+I0000 00:00:1796246428.663011    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=2762 obj=12.8818 num_tokens=511351 bytes/tok=10.3882
+I0000 00:00:1796246428.695726    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=2071 obj=13.5406 num_tokens=552353 bytes/tok=9.61703
+I0000 00:00:1796246428.709617    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=2071 obj=13.4101 num_tokens=552407 bytes/tok=9.61609
+I0000 00:00:1796246428.738303    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=1553 obj=14.126 num_tokens=601142 bytes/tok=8.83651
+I0000 00:00:1796246428.751138    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=1553 obj=13.9745 num_tokens=601218 bytes/tok=8.83539
+I0000 00:00:1796246428.778289    1035 unigram_model_trainer.cc:903] EM sub_iter=0 size=1164 obj=14.7561 num_tokens=655204 bytes/tok=8.10739
+I0000 00:00:1796246428.789826    1035 unigram_model_trainer.cc:903] EM sub_iter=1 size=1164 obj=14.6015 num_tokens=655241 bytes/tok=8.10694
+I0000 00:00:1796246428.804244    1035 unigram_model_trainer.cc:775] PruneUnreachableSentencePieces pruned 0 unreachable pieces out of 1126
+I0000 00:00:1796246428.806198    1035 trainer_interface.cc:755] Saving model: /work/shrota3/cache/spm1024.model
+I0000 00:00:1796246428.807389    1035 trainer_interface.cc:767] Saving vocabs: /work/shrota3/cache/spm1024.vocab
+[spm1024] {'ctc_infeasible_pct': 0.0, 'frames_per_token_mean': 9.25, 'frames_per_token_p05': 3.75, 'tokens_per_sec': 3.15}
+[prep_features] ALL_DONE
+PREP_DONE

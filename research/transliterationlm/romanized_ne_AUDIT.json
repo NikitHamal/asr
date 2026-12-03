@@ -1,0 +1,84 @@
+{
+ "rejected_sources": {
+  "Boredoom17/Nepali-Flow-Roman": "multilingual junk (Maltese/Estonian/etc), not Nepali",
+  "cloudfrm-site/nepali-roman-pretrain": "22 GB re-mix of the sources above (duplicates, mislabeled npi_Lat)",
+  "himalaya-ai/nepali-roman-pretrain": "identical mirror of cloudfrm-site/nepali-roman-pretrain",
+  "Sameer108/nepali-ai-romanized": "synthetic *code-mixed* instruction text (`romanized` is a boolean flag, no parallel target) - not usable as pairs; only as code-switch robustness text",
+  "BarshaKC/nepali-romanized-evaluation": "Roman->English, no Devanagari target (usable only as roman-side robustness text)",
+  "Saugatkafley/Nepali-Roman-Transliteration": "= Aksharantar nep valid split already used as our human gold; kept eval-only"
+ },
+ "sources": {
+  "sabin_wikipedia": {
+   "trust": "machine",
+   "kept": 280142,
+   "raw": 289084,
+   "dup": 2899,
+   "blocked_5gram": 4221,
+   "bad_script": 1671,
+   "bad_len_ratio": 151
+  },
+  "rajesh_roman_to_nepali": {
+   "trust": "human",
+   "kept": 29,
+   "raw": 500,
+   "bad_script": 48,
+   "dup": 423
+  },
+  "nepaliflow_words": {
+   "trust": "silver",
+   "kept": 19999,
+   "raw": 20000,
+   "bad_len_ratio": 1
+  },
+  "restaurant_reviews": {
+   "trust": "human (roman-only)",
+   "kept": 78,
+   "raw": 78
+  },
+  "dinesh_alpaca": {
+   "trust": "llm (roman-only)",
+   "kept": 13833,
+   "raw": 17840,
+   "dup": 4007
+  }
+ },
+ "blocklist": {
+  "dev_5grams": 162440,
+  "roman_strings": 19777
+ },
+ "mix": {
+  "banned_native_words": 21950,
+  "sources": {
+   "nepaliflow_words": {
+    "pairs_seen": 19999,
+    "kept": 19793,
+    "banned": 206
+   },
+   "rajesh_roman_to_nepali": {
+    "pairs_seen": 82,
+    "kept": 52,
+    "dup": 29,
+    "banned": 1
+   },
+   "sabin_wikipedia": {
+    "pairs_seen": 2462325,
+    "kept": 411418,
+    "banned": 247405,
+    "dup": 1741094,
+    "capped": 62408
+   },
+   "restaurant_reviews": {
+    "roman_only_rows": 78
+   },
+   "dinesh_alpaca": {
+    "roman_only_rows": 13833
+   }
+  },
+  "mix_rows": 431263,
+  "by_src": {
+   "rom_nepaliflow": 19793,
+   "rom_rajesh": 52,
+   "rom_sabin": 411418
+  }
+ }
+}

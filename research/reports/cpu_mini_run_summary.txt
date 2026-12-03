@@ -1,0 +1,16 @@
+[data] train=146,328 clips 104.7 h | dev=dev_slr54:150, dev_fleurs:150
+[model] tiny 5.10 M params | device=cpu
+[eval step=175] dev_slr54: WER 100.0 CER 100.0 lenient 100.0 | stream(320ms) WER 100.0 | e.g. REF २००९ मा ललित कलामा | HYP 
+[eval step=175] dev_fleurs: WER 100.0 CER 100.0 lenient 100.0 | stream(320ms) WER 100.0 | e.g. REF यो मौसममा यो रोगका पहिलो बिरामीहरूजुलाईको अन्त्यतिर रिपोर्�
+[eval] new best dev WER 100.00 @ 175
+---- B
+[data] train=146,328 clips 104.7 h | dev=dev_slr54:150, dev_fleurs:150
+[model] tiny 5.10 M params | device=cpu
+[eval step=150] dev_slr54: WER 100.0 CER 100.0 lenient 100.0 | stream(320ms) WER 100.0 | e.g. REF २००९ मा ललित कलामा | HYP 
+[eval step=150] dev_fleurs: WER 100.0 CER 100.0 lenient 100.0 | stream(320ms) WER 100.0 | e.g. REF यो मौसममा यो रोगका पहिलो बिरामीहरूजुलाईको अन्त्यतिर रिपोर्�
+[eval] new best dev WER 100.00 @ 150
+[train] step=50 epoch=0 loss=5.5517 ctc=5.5439 inter=5.5698 gnorm=1.794 lr=0.0017 chunk=0 audio_h_per_h=132.5 bs=177 t=1796201251.0
+[train] step=100 epoch=0 loss=5.4392 ctc=5.4322 inter=5.4555 gnorm=0.96 lr=0.0019889 chunk=0 audio_h_per_h=143.2 bs=160 t=1796201311.8
+[train] step=150 epoch=0 loss=5.3688 ctc=5.3661 inter=5.375 gnorm=0.896 lr=0.0019442 chunk=0 audio_h_per_h=150.5 bs=133 t=1796201373.4
+[train] step=200 epoch=0 loss=5.2258 ctc=5.2226 inter=5.2332 gnorm=0.572 lr=0.0018667 chunk=0 audio_h_per_h=154.7 bs=123 t=1796201438.6
+[train] step=250 epoch=0 loss=5.342 ctc=5.325 inter=5.3818 gnorm=1.226 lr=0.0017592 chunk=0 audio_h_per_h=156.1 bs=117 t=1796201506.4

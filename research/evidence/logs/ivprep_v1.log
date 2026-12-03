@@ -1,0 +1,162 @@
+[v1] recordings=100 segments=2332
+[v1] recordings=200 segments=3349
+[shard] iv_v1_000.npy: 3205 clips, 4.65 h
+[v1] recordings=300 segments=3808
+[v1] recordings=400 segments=4280
+[v1] recordings=500 segments=4727
+[v1] recordings=600 segments=5245
+[shard] iv_v1_001.npy: 1853 clips, 4.65 h
+[v1] recordings=700 segments=5798
+[v1] recordings=800 segments=6083
+[v1] recordings=900 segments=6344
+[v1] recordings=1100 segments=6928
+[v1] recordings=1200 segments=7243
+[v1] recordings=1300 segments=7719
+[shard] iv_v1_002.npy: 2123 clips, 4.65 h
+[v1] recordings=1400 segments=8039
+[v1] recordings=1500 segments=8611
+[v1] recordings=1600 segments=8816
+[v1] recordings=1700 segments=9139
+[v1] recordings=1800 segments=9438
+[v1] recordings=1900 segments=9806
+[v1] recordings=2000 segments=10146
+[shard] iv_v1_003.npy: 2092 clips, 4.65 h
+[v1] recordings=2100 segments=10491
+[v1] recordings=2200 segments=10902
+[v1] recordings=2400 segments=11600
+[v1] recordings=2500 segments=11977
+[v1] recordings=2600 segments=12286
+[shard] iv_v1_004.npy: 2075 clips, 4.65 h
+[v1] recordings=2700 segments=12660
+[v1] recordings=2800 segments=13104
+[v1] recordings=2900 segments=13353
+[v1] recordings=3000 segments=13636
+[v1] recordings=3100 segments=14173
+[v1] recordings=3200 segments=14515
+[shard] iv_v1_005.npy: 2154 clips, 4.65 h
+[v1] recordings=3300 segments=14914
+[v1] recordings=3500 segments=15635
+[v1] recordings=3600 segments=15915
+[v1] recordings=3700 segments=16206
+[v1] recordings=3800 segments=16493
+[shard] iv_v1_006.npy: 1976 clips, 4.65 h
+[v1] recordings=3900 segments=16731
+[v1] recordings=4000 segments=17010
+[v1] recordings=4100 segments=17335
+[v1] recordings=4200 segments=17583
+[v1] recordings=4400 segments=18219
+[v1] recordings=4500 segments=18370
+[v1] recordings=4600 segments=18653
+[v1] recordings=4700 segments=18944
+[shard] iv_v1_007.npy: 2283 clips, 4.65 h
+[v1] recordings=4800 segments=19259
+[v1] recordings=4900 segments=19506
+[v1] recordings=5000 segments=19759
+[v1] recordings=5100 segments=19957
+[v1] recordings=5200 segments=20304
+[v1] recordings=5300 segments=20521
+[v1] recordings=5400 segments=20641
+[v1] recordings=5500 segments=20741
+[v1] recordings=5600 segments=20864
+[v1] recordings=5700 segments=21067
+[v1] recordings=5800 segments=21250
+[v1] recordings=5900 segments=21570
+[shard] iv_v1_008.npy: 2323 clips, 4.65 h
+[v1] recordings=6000 segments=21792
+[v1] recordings=6100 segments=22239
+[v1] recordings=6200 segments=22613
+[v1] recordings=6300 segments=22900
+[v1] recordings=6400 segments=23110
+[v1] recordings=6500 segments=23569
+[v1] recordings=6600 segments=23910
+[shard] iv_v1_009.npy: 2308 clips, 4.65 h
+[v1] recordings=6700 segments=24253
+[v1] recordings=6800 segments=24632
+[v1] recordings=6900 segments=24976
+[v1] recordings=7000 segments=25267
+[v1] recordings=7100 segments=25566
+[v1] recordings=7200 segments=25950
+[v1] recordings=7300 segments=26348
+[shard] iv_v1_010.npy: 2371 clips, 4.66 h
+[v1] recordings=7400 segments=26774
+[v1] recordings=7500 segments=27075
+[v1] recordings=7600 segments=27358
+[v1] recordings=7700 segments=27629
+[v1] recordings=7800 segments=27899
+[v1] recordings=7900 segments=28129
+[v1] recordings=8000 segments=28293
+[v1] recordings=8100 segments=28400
+[v1] recordings=8200 segments=28592
+[shard] iv_v1_011.npy: 2274 clips, 4.65 h
+[v1] recordings=8300 segments=29045
+[v1] recordings=8400 segments=29427
+[v1] recordings=8500 segments=29810
+[v1] recordings=8600 segments=30309
+[v1] recordings=8700 segments=30771
+[shard] iv_v1_012.npy: 1964 clips, 4.65 h
+[v1] recordings=8800 segments=31382
+[v1] recordings=8900 segments=31957
+[v1] recordings=9000 segments=32613
+[v1] recordings=9100 segments=33314
+[shard] iv_v1_013.npy: 2407 clips, 4.65 h
+[v1] recordings=9200 segments=33850
+[v1] recordings=9300 segments=34473
+[v1] recordings=9400 segments=34966
+[v1] recordings=9500 segments=35444
+[shard] iv_v1_014.npy: 2000 clips, 4.66 h
+[v1] recordings=9600 segments=36004
+[v1] recordings=9700 segments=36476
+[v1] recordings=9800 segments=36619
+[v1] recordings=9900 segments=36729
+[v1] recordings=10000 segments=36841
+[v1] recordings=10100 segments=36939
+[v1] recordings=10200 segments=37068
+[v1] recordings=10300 segments=37163
+[v1] recordings=10400 segments=37413
+[shard] iv_v1_015.npy: 2162 clips, 4.65 h
+[v1] recordings=10500 segments=38024
+[v1] recordings=10700 segments=39528
+[shard] iv_v1_016.npy: 2961 clips, 4.65 h
+[v1] recordings=10800 segments=41747
+[v1] recordings=10900 segments=44085
+[shard] iv_v1_017.npy: 3997 clips, 4.65 h
+[v1] recordings=11000 segments=46576
+[v1] recordings=11100 segments=48592
+[shard] iv_v1_018.npy: 3800 clips, 4.65 h
+[v1] recordings=11200 segments=50923
+[shard] iv_v1_019.npy: 729 clips, 1.01 h
+[v1] done {'recordings': 11217, 'segments': 51283, 'accepted_train': 45321, 'rejected_text': 1419, 'bad_duration_or_empty': 2807, 'accepted_dev_iv': 941, 'rejected_recordings': 388, 'accepted_test_iv': 795}
+{
+ "splits": {
+  "dev_iv": {
+   "clips": 941,
+   "hours": 1.82,
+   "speakers": 12,
+   "unique_texts": 879
+  },
+  "excluded_text_overlap": {
+   "clips": 4307,
+   "hours": 0.97,
+   "speakers": 445,
+   "unique_texts": 95
+  },
+  "test_iv": {
+   "clips": 794,
+   "hours": 1.48,
+   "speakers": 14,
+   "unique_texts": 725
+  },
+  "train": {
+   "clips": 41015,
+   "hours": 85.16,
+   "speakers": 516,
+   "unique_texts": 39790
+  }
+ },
+ "leak_checks": {
+  "speaker_overlap_iv_train_vs_iv_dev_test": 0,
+  "text_overlap_iv_train_vs_iv_dev_test": 0,
+  "text_overlap_iv_train_vs_existing_dev_test": 0,
+  "text_overlap_existing_train_vs_iv_dev_test": 0
+ }
+}

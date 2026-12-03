@@ -1,0 +1,61 @@
+test_cv17_08.wav  (3.4s, RTF 0.008)
+  deva: ढेडोओर्ल्या हो कि के हो
+  roman: dhedoorlya ho ki ke ho
+  ref :  ढिँडो ओडल्या हो कि के हो
+  WER 33.3%
+test_cv17_09.wav  (3.1s, RTF 0.007)
+  deva: युजनिकै रोमाच खेल भएको थियो
+  roman: yujanikai romach khel bhaeko thiyo
+  ref :  हिजो निकै रोमाञ्चक खेल भएको थियो
+  WER 50.0%
+test_cv17_10.wav  (3.2s, RTF 0.007)
+  deva: विस्कोुट र चिियाखाना पनि मिटो हुन्छ
+  roman: biskout ra chiiyakhana pani mito hunchha
+  ref :  बिस्कुट र चिया खान पनि मिठो हुन्छ
+  WER 57.1%
+test_cv17_11.wav  (3.5s, RTF 0.007)
+  deva: उनीहरूलाई लाग्यो बजार विस्तार गरी त्यो सम्भव छ
+  roman: uniharulai lagyo bajar bistar gari tyo sambhaw chha
+  ref :  उनीहरूलाई लाग्यो बजार विस्तार गरे त्यो सम्भव छ
+  WER 12.5%
+test_fleurs_00.wav  (8.0s, RTF 0.007)
+  deva: मानिसहरू अहिले कम्प्युटर स्क्रिनमा सन्देशहरू लेख्छन् कहिले पनि तिखार््ने सापनरको नजिक आउँदैनन्
+  roman: manisaharu ahile computer screenma sandeshaharu lekhchhan kahile pani tikhar्ne sapanarako najik aaundainan
+  ref :  मानिसहरू अहिले कम्प्युटर स्क्रिनमा सन्देशहरू लेख्छन् कहिल्यै पनि तिखार्ने शार्पनरको नजिक आउँदैनन्
+  WER 25.0%
+test_fleurs_01.wav  (4.7s, RTF 0.007)
+  deva: िट समूहहरूका लागि बत्सहु७ औपचारिक अर्थमा प्रयोग गरिन्छ
+  roman: it samuhaharuka lagi batsahu7 aupacharik arthama prayog garinchha
+  ref :  किट समूहका लागि बग शब्द औपचारिक अर्थमा प्रयोग गरिन्छ
+  WER 44.4%
+test_fleurs_02.wav  (8.8s, RTF 0.007)
+  deva: वैज्ञानिक र निष्कर्षमा पुग्न सक्षम भए कि अध्या र पदार्थले अन्य अध्यारो पदार्थलाई नियमित पदार्थले पार्ने जस्तै तरिकामा प्रभाव पार्दछ
+  roman: baigyanik ra nishkarshama pugna saksham bhae ki adhya ra padarthale anya adhyaro padarthalai niyamit padarthale parne jastai tarikama prabhaw pardachh
+  ref :  वैज्ञानिकहरू यो निष्कर्षमा पुग्न सक्षम भए कि अँध्यारो पदार्थले अन्य अँध्यारो पदार्थलाई नियमित पदार्थले पार्ने जस्तै तरिकामा प्रभाव पार्दछ
+  WER 26.3%
+test_fleurs_03.wav  (5.7s, RTF 0.007)
+  deva: पिरामिडहरूमा दृश्यहरू देखाइन्छ र विभिन्न पिरामिडहरू बदलिन्छ
+  roman: piramidaharuma drishyaharu dekhainchha ra bibhinna piramidaharu badalinchha
+  ref :  पिरामिडहरूमा दृश्यहरू देखाइन्छ र विभिन्न पिरामिडहरू बालिन्छ
+  WER 14.3%
+test_slr54_04.wav  (3.5s, RTF 0.008)
+  deva: चारवटा आँखा भएको
+  roman: charawata aankha bhaeko
+  ref :  चारवटा आँखा भएको
+  WER 0.0%
+test_slr54_05.wav  (3.2s, RTF 0.008)
+  deva: सङ्कलन र सम्पादनमा
+  roman: sankalan ra sampadanama
+  ref :  सङ्कलन र सम्पादनमा
+  WER 0.0%
+test_slr54_06.wav  (3.2s, RTF 0.008)
+  deva: अङ्ग्रेज पल्टनको भारतीय
+  roman: angrej paltanako bharatiy
+  ref :  अङ्ग्रेज पल्टनको भारतीय
+  WER 0.0%
+test_slr54_07.wav  (3.0s, RTF 0.007)
+  deva: स्टिवर्टनाउमा जे
+  roman: stiwartanauma je
+  ref :  स्टीवर्ड चुनाउमा जय
+  WER 100.0%
+TOTAL strict WER over 12 clips: 30.23%  (12 clips = a smoke test, NOT a benchmark)

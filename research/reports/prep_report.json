@@ -1,0 +1,24 @@
+{
+ "cmvn_frames": 1041071,
+ "train_unique_texts": 82323,
+ "vocab": {
+  "256": {
+   "ctc_infeasible_pct": 0.015,
+   "frames_per_token_mean": 5.58,
+   "frames_per_token_p05": 2.45,
+   "tokens_per_sec": 4.94
+  },
+  "512": {
+   "ctc_infeasible_pct": 0.0,
+   "frames_per_token_mean": 7.28,
+   "frames_per_token_p05": 3.0,
+   "tokens_per_sec": 3.94
+  },
+  "1024": {
+   "ctc_infeasible_pct": 0.0,
+   "frames_per_token_mean": 9.25,
+   "frames_per_token_p05": 3.75,
+   "tokens_per_sec": 3.15
+  }
+ }
+}

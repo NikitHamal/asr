@@ -1,0 +1,1 @@
+{"preset": "large", "vocab": 512, "spm": "/work/shrota3/cache/spm512.model", "max_batch_sec": 2400, "max_bs": 512, "lr": 8e-4, "warmup": 6000, "max_steps": 150000, "eval_every": 3000, "ckpt_every": 500, "num_workers": 14, "ema": 0.9995, "hf_repo": "NikitHamal/shrota-v3"}

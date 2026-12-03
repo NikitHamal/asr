@@ -1,0 +1,132 @@
+{
+ "samples": [
+  {
+   "file": "samples/test_fleurs_00.wav",
+   "greedy": "मानिसहरू अहिले कम्प्युटर स्क्रिनमा सन्देशहरू लेख्छन् कहिले पनि तिखार््ने सापनरको नजिक आउँदैनन्",
+   "beam": "मानिसहरू अहिले कम्प्युटर स्क्रिनमा सन्देशहरू लेख्छन् कहिले पनि तिखार्ने सापनरको नजिक आउँदैनन्",
+   "rom_standard": "manisaharu ahile computer screenma sandeshaharu lekhchhan kahile pani tikharne sapanarako najik aaundainan",
+   "rom_casual": "manisaharu ahile computer screenma sandesaharu lekhxan kahile pani tikharne sapanarako najik aundainan"
+  },
+  {
+   "file": "samples/test_fleurs_01.wav",
+   "greedy": "िट समूहहरूका लागि बत्सहु७ औपचारिक अर्थमा प्रयोग गरिन्छ",
+   "beam": "फिट समूहहरूका लागि बत्सहु७ औपचारिक अर्थमा प्रयोग गरिन्छ",
+   "rom_standard": "phit samuhaharuka lagi batsahu7 aupacharik arthama prayog garinchha",
+   "rom_casual": "fit samuhaharuka lagi batsahu7 aupacharik arthama prayog garinxa"
+  },
+  {
+   "file": "samples/test_fleurs_02.wav",
+   "greedy": "वैज्ञानिक र निष्कर्षमा पुग्न सक्षम भए कि अध्या र पदार्थले अन्य अध्यारो पदार्थलाई नियमित पदार्थले पार्ने जस्तै तरिकामा प्रभाव पार्दछ",
+   "beam": "वैज्ञानिक र निष्कर्षमा पुग्न सक्षम भए कि अध्या र पदार्थले अन्य अध्यारो पदार्थलाई नियमित पदार्थले पार्ने जस्तै तरिकामा प्रभाव पार्दछ",
+   "rom_standard": "baigyanik ra nishkarshama pugna saksham bhae ki adhya ra padarthale anya adhyaro padarthalai niyamit padarthale parne jastai tarikama prabhaw pardachh",
+   "rom_casual": "baigyanik ra niskarsama pugna saksham bhae ki adhya ra padarthale anya adhyaro padarthalai niyamit padarthale parne jastai tarikama prabhaw pardax"
+  },
+  {
+   "file": "samples/test_fleurs_03.wav",
+   "greedy": "पिरामिडहरूमा दृश्यहरू देखाइन्छ र विभिन्न पिरामिडहरू बदलिन्छ",
+   "beam": "पिरामिडहरूमा दृश्यहरू देखाइन्छ र विभिन्न पिरामिडहरू बदलिन्छ",
+   "rom_standard": "piramidaharuma drishyaharu dekhainchha ra bibhinna piramidaharu badalinchha",
+   "rom_casual": "piramidaharuma drisyaharu dekhainxa ra bibhinna piramidaharu badalinxa"
+  },
+  {
+   "file": "samples/test_slr54_04.wav",
+   "greedy": "चारवटा आँखा भएको",
+   "beam": "चारवटा आँखा भएको",
+   "rom_standard": "charawata aankha bhaeko",
+   "rom_casual": "charawata ankha bhaeko"
+  },
+  {
+   "file": "samples/test_slr54_05.wav",
+   "greedy": "सङ्कलन र सम्पादनमा",
+   "beam": "सङ्कलन र सम्पादनमा",
+   "rom_standard": "sankalan ra sampadanama",
+   "rom_casual": "sankalan ra sampadanama"
+  },
+  {
+   "file": "samples/test_slr54_06.wav",
+   "greedy": "अङ्ग्रेज पल्टनको भारतीय",
+   "beam": "अङ्ग्रेज पल्टनको भारतीय",
+   "rom_standard": "angrej paltanako bharatiy",
+   "rom_casual": "angrej paltanako bharatiy"
+  },
+  {
+   "file": "samples/test_slr54_07.wav",
+   "greedy": "स्टिवर्टनाउमा जे",
+   "beam": "स्टिवर्टनाउमा जे",
+   "rom_standard": "stiwartanauma je",
+   "rom_casual": "stiwartanauma je"
+  },
+  {
+   "file": "samples/test_cv17_08.wav",
+   "greedy": "ढेडोओर्ल्या हो कि के हो",
+   "beam": "ढेँडोओर्ल्या हो कि के हो",
+   "rom_standard": "dhendoorlya ho ki ke ho",
+   "rom_casual": "dhendoorlya ho ki ke ho"
+  },
+  {
+   "file": "samples/test_cv17_09.wav",
+   "greedy": "युजनिकै रोमाच खेल भएको थियो",
+   "beam": "जन निकै रोमाच खेल भएको थियो",
+   "rom_standard": "jan nikai romach khel bhaeko thiyo",
+   "rom_casual": "jan nikai romach khel bhaeko thiyo"
+  },
+  {
+   "file": "samples/test_cv17_10.wav",
+   "greedy": "विस्कोुट र चिियाखाना पनि मिटो हुन्छ",
+   "beam": "विस्कोुट र चिियाखाना पनि मिटो हुन्छ",
+   "rom_standard": "biskout ra chiiyakhana pani mito hunchha",
+   "rom_casual": "biskout ra chiiyakhana pani mito hunxa"
+  },
+  {
+   "file": "samples/test_cv17_11.wav",
+   "greedy": "उनीहरूलाई लाग्यो बजार विस्तार गरी त्यो सम्भव छ",
+   "beam": "उनीहरूलाई लाग्यो बजार विस्तार गरी त्यो सम्भव छ",
+   "rom_standard": "uniharulai lagyo bajar bistar gari tyo sambhaw chha",
+   "rom_casual": "uniharulai lagyo bajar bistar gari tyo sambhaw xa"
+  }
+ ],
+ "rom": [
+  {
+   "in": "नेपाली भाषा राम्रो छ",
+   "standard": "nepali bhasha ramro chha",
+   "casual": "nepali bhasa ramro xa"
+  },
+  {
+   "in": "म आज कम्प्युटरमा काम गर्छु",
+   "standard": "ma aaj computerma kam garchhu",
+   "casual": "ma aja computerma kam garxu"
+  },
+  {
+   "in": "१२३ जना मानिस आए",
+   "standard": "123 jana manis aae",
+   "casual": "123 jana manis ae"
+  },
+  {
+   "in": "पञ्च संसार सम्बन्ध क्षेत्र ज्ञान",
+   "standard": "pancha sansar sambandha kshetra gyan",
+   "casual": "pancha sansar sambandha kshetra gyan"
+  },
+  {
+   "in": "तपाईंलाई कस्तो छ? hello world",
+   "standard": "tapailai kasto chha? hello world",
+   "casual": "tapailai kasto xa? hello world"
+  },
+  {
+   "in": "हुन्छ छैन थियो मोबाइलमा फोन गर्नुहोस्।",
+   "standard": "hunchha chhaina thiyo mobilema phone garnuhos.",
+   "casual": "hunxa xaina thiyo mobilema phone garnuhos."
+  },
+  {
+   "in": "श्रीमान् प्रधानमन्त्री काठमाडौं पोखरा",
+   "standard": "shriman pradhanmantri kathmandu pokhara",
+   "casual": "sriman pradhanmantri kathmandu pokhara"
+  },
+  {
+   "in": "हामीले स्कुलबाट अस्पताल हिँड्यौं",
+   "standard": "hamile schoolbat hospital hindyaun",
+   "casual": "hamile schoolbat hospital hindyaun"
+  }
+ ],
+ "alpha": 0.15,
+ "beta": 2.0
+}

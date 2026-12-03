@@ -1,0 +1,75 @@
+Loading weights:   0%|          | 0/516 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 294/516 [00:00<00:00, 2939.08it/s]Loading weights: 100%|██████████| 516/516 [00:00<00:00, 4559.09it/s]
+[transformers] [1mWav2Vec2BertForCTC LOAD REPORT[0m from: facebook/w2v-bert-2.0
+Key                                                                                     | Status     | 
+----------------------------------------------------------------------------------------+------------+-
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2_layer_norm.bias                    | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.depthwise_layer_norm.bias   | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.final_layer_norm.weight                 | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2.output_dense.bias                  | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_q.weight               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_out.weight             | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2.intermediate_dense.weight          | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_k.bias                 | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_k.weight               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.pointwise_conv1.weight      | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn_layer_norm.weight             | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_out.bias               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1_layer_norm.weight                  | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.layer_norm.weight           | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.layer_norm.bias             | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1.output_dense.weight                | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_v.weight               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.distance_embedding.weight     | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2.intermediate_dense.bias            | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_v.bias                 | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1_layer_norm.bias                    | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2_layer_norm.weight                  | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2.output_dense.weight                | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn_layer_norm.bias               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.depthwise_conv.weight       | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.depthwise_layer_norm.weight | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.final_layer_norm.bias                   | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_q.bias                 | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.pointwise_conv2.weight      | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1.intermediate_dense.weight          | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1.output_dense.bias                  | UNEXPECTED | 
+masked_spec_embed                                                                       | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1.intermediate_dense.bias            | UNEXPECTED | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_v.bias                                  | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn_layer_norm.weight                                    | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn_layer_norm.bias                                      | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn_layer_norm.weight                              | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_q.weight                                | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_q.bias                                  | MISSING    | 
+wav2vec2_bert.adapter.layers.0.residual_conv.weight                                     | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_k.weight                                | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn.output_dense.weight                                  | MISSING    | 
+wav2vec2_bert.adapter.layers.0.residual_conv.bias                                       | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn.output_dense.bias                                    | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_out.weight                              | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn_conv.weight                                    | MISSING    | 
+lm_head.bias                                                                            | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_out.bias                                | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn.intermediate_dense.weight                            | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn.intermediate_dense.bias                              | MISSING    | 
+wav2vec2_bert.adapter.layers.0.residual_layer_norm.bias                                 | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_k.bias                                  | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn_layer_norm.bias                                | MISSING    | 
+lm_head.weight                                                                          | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn_conv.bias                                      | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_v.weight                                | MISSING    | 
+wav2vec2_bert.adapter.layers.0.residual_layer_norm.weight                               | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[dev greedy] {'wer': 99.73, 'cer': 70.531, 'wer_lenient': 99.73, 'sent_exact': 0.0, 'n_utts': 72, 'n_words': 742, 'word_errors': 740}
+[lm] dev grid {'0.2_0.5': 100.0, '0.2_1.5': 100.0, '0.2_2.5': 99.73, '0.35_0.5': 100.0, '0.35_1.5': 100.0, '0.35_2.5': 100.0, '0.5_0.5': 100.0, '0.5_1.5': 100.0, '0.5_2.5': 100.0, '0.7_0.5': 100.0, '0.7_1.5': 100.0, '0.7_2.5': 100.0} -> 0.2 2.5
+test_slr54 {'n': 24, 'greedy': {'wer': 100.0, 'cer': 71.852, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 24, 'n_words': 68, 'word_errors': 68}, 'beam_lm': {'wer': 94.118, 'cer': 67.407, 'wer_lenient': 94.118, 'sent_exact': 0.0, 'n_utts': 24, 'n_words': 68, 'word_errors': 64}} 0s
+test_fleurs {'n': 24, 'greedy': {'wer': 99.775, 'cer': 71.093, 'wer_lenient': 99.775, 'sent_exact': 0.0, 'n_utts': 24, 'n_words': 445, 'word_errors': 444}, 'beam_lm': {'wer': 100.0, 'cer': 69.669, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 24, 'n_words': 445, 'word_errors': 445}} 1s
+test_cv17 {'n': 24, 'greedy': {'wer': 99.296, 'cer': 69.697, 'wer_lenient': 99.296, 'sent_exact': 0.0, 'n_utts': 24, 'n_words': 142, 'word_errors': 141}, 'beam_lm': {'wer': 96.479, 'cer': 65.289, 'wer_lenient': 96.479, 'sent_exact': 0.0, 'n_utts': 24, 'n_words': 142, 'word_errors': 137}} 0s
+test_iv {'n': 24, 'greedy': {'wer': 100.0, 'cer': 92.265, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 24, 'n_words': 402, 'word_errors': 402}, 'beam_lm': {'wer': 100.0, 'cer': 89.571, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 24, 'n_words': 402, 'word_errors': 402}} 1s
+[int8] test_fleurs {'n': 4, 'torch_greedy': {'wer': 100.0, 'cer': 75.696, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 4, 'n_words': 62, 'word_errors': 62}, 'onnx_int8_greedy': {'wer': 100.0, 'cer': 74.937, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 4, 'n_words': 62, 'word_errors': 62}, 'rtf_8threads': 0.10160314053311253}
+[int8] test_iv {'n': 4, 'torch_greedy': {'wer': 100.0, 'cer': 99.057, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 4, 'n_words': 51, 'word_errors': 51}, 'onnx_int8_greedy': {'wer': 100.0, 'cer': 98.113, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 4, 'n_words': 51, 'word_errors': 51}, 'rtf_8threads': 0.055341034494375545}
+[int8] test_slr54 {'n': 4, 'torch_greedy': {'wer': 100.0, 'cer': 60.606, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 4, 'n_words': 12, 'word_errors': 12}, 'onnx_int8_greedy': {'wer': 100.0, 'cer': 60.606, 'wer_lenient': 100.0, 'sent_exact': 0.0, 'n_utts': 4, 'n_words': 12, 'word_errors': 12}, 'rtf_8threads': 0.04406118668572751}
+[done] /work/release/test16_smoke

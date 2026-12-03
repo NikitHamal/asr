@@ -1,0 +1,17 @@
+{
+ "params_M": 5.1,
+ "fp32_MB": 20.64,
+ "int8_MB": 6.61,
+ "fp32": {
+  "max_abs_diff": 3.4332275390625e-05,
+  "argmax_agree_pct": 100.0,
+  "rtf_1thread": 0.0024,
+  "has_ConvInteger": false
+ },
+ "int8": {
+  "max_abs_diff": 1.8090190887451172,
+  "argmax_agree_pct": 100.0,
+  "rtf_1thread": 0.0018,
+  "has_ConvInteger": false
+ }
+}

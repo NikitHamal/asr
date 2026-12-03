@@ -1,0 +1,6 @@
+22:10:42 restart keepalive
+22:10:42 restart ckpt_sync
+22:10:43 restart iv3_prep
+22:10:43 restart pipeline
+22:11:43 restart keepalive
+22:25:06 restart pipeline

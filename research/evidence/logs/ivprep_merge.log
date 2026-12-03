@@ -1,0 +1,7 @@
+merged 161,409 base + 110,022 IndicVoices rows -> /work/shrota3/cache_iv/manifest.jsonl
+{
+ "speaker_overlap_iv_train_vs_iv_dev_test": 0,
+ "text_overlap_iv_train_vs_iv_dev_test": 0,
+ "text_overlap_iv_train_vs_existing_dev_test": 0,
+ "text_overlap_existing_train_vs_iv_dev_test": 0
+}

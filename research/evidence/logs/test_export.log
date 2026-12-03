@@ -1,0 +1,79 @@
+Loading weights:   0%|          | 0/516 [00:00<?, ?it/s]Loading weights:  56%|█████▌    | 287/516 [00:00<00:00, 2868.94it/s]Loading weights: 100%|██████████| 516/516 [00:00<00:00, 3693.45it/s]
+[transformers] [1mWav2Vec2BertForCTC LOAD REPORT[0m from: facebook/w2v-bert-2.0
+Key                                                                                     | Status     | 
+----------------------------------------------------------------------------------------+------------+-
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2.output_dense.weight                | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.pointwise_conv1.weight      | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1_layer_norm.weight                  | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1_layer_norm.bias                    | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.final_layer_norm.bias                   | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_q.bias                 | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.distance_embedding.weight     | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.depthwise_layer_norm.weight | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2_layer_norm.weight                  | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.pointwise_conv2.weight      | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2.intermediate_dense.weight          | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1.intermediate_dense.weight          | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2.intermediate_dense.bias            | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_out.bias               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.depthwise_conv.weight       | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_v.weight               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.depthwise_layer_norm.bias   | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.layer_norm.bias             | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_q.weight               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_k.bias                 | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2.output_dense.bias                  | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1.output_dense.bias                  | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_out.weight             | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1.intermediate_dense.bias            | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn_layer_norm.weight             | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.conv_module.layer_norm.weight           | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_k.weight               | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.final_layer_norm.weight                 | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn1.output_dense.weight                | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.ffn2_layer_norm.bias                    | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn.linear_v.bias                 | UNEXPECTED | 
+encoder.layers.{16, 17, 18, 19, 20, 21, 22, 23}.self_attn_layer_norm.bias               | UNEXPECTED | 
+masked_spec_embed                                                                       | UNEXPECTED | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_q.bias                                  | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn_layer_norm.bias                                | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_q.weight                                | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn_conv.bias                                      | MISSING    | 
+wav2vec2_bert.adapter.layers.0.residual_layer_norm.weight                               | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn_layer_norm.bias                                      | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn.output_dense.weight                                  | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn_conv.weight                                    | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_out.bias                                | MISSING    | 
+lm_head.bias                                                                            | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn_layer_norm.weight                              | MISSING    | 
+wav2vec2_bert.adapter.layers.0.residual_layer_norm.bias                                 | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn.output_dense.bias                                    | MISSING    | 
+wav2vec2_bert.adapter.layers.0.residual_conv.weight                                     | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_k.weight                                | MISSING    | 
+lm_head.weight                                                                          | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn.intermediate_dense.bias                              | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_k.bias                                  | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_v.bias                                  | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn_layer_norm.weight                                    | MISSING    | 
+wav2vec2_bert.adapter.layers.0.residual_conv.bias                                       | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_v.weight                                | MISSING    | 
+wav2vec2_bert.adapter.layers.0.ffn.intermediate_dense.weight                            | MISSING    | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_out.weight                              | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+/work/Shrota/scripts/w2v_tools.py:115: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(w, (x,), str(fp), input_names=["feats"], output_names=["logp"], opset_version=17, dynamo=False,
+/usr/local/lib/python3.13/site-packages/transformers/integrations/sdpa_attention.py:136: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  is_causal = q_length > 1 and attention_mask is None and is_causal
+/usr/local/lib/python3.13/site-packages/torch/onnx/_internal/torchscript_exporter/jit_utils.py:308: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_node_shape_type_inference(node, params_dict, opset_version)
+/usr/local/lib/python3.13/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:714: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_graph_shape_type_inference(
+/usr/local/lib/python3.13/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:1187: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_graph_shape_type_inference(
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+[surgery] k1 convs 32, stride convs 2; torch max|d| after surgery = 7.63e-06
+[onnx fp32] parity max|d| vs torch = 1.14e-05 shapes (1, 389, 103)
+[onnx int8] {'fp32_parity': 1.1444091796875e-05, 'chars': 103, 'int8_mb': 418.0, 'int8_argmax_agree': 1.0, 'int8_ops_integer': True}

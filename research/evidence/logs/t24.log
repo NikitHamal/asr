@@ -1,0 +1,481 @@
+Loading weights:   0%|          | 0/773 [00:00<?, ?it/s]Loading weights:  20%|█▉        | 153/773 [00:00<00:00, 1524.38it/s]Loading weights:  40%|███▉      | 306/773 [00:00<00:00, 1505.21it/s]Loading weights: 100%|██████████| 773/773 [00:00<00:00, 2660.64it/s]
+[transformers] [1mWav2Vec2BertForCTC LOAD REPORT[0m from: facebook/w2v-bert-2.0
+Key                                                          | Status  | 
+-------------------------------------------------------------+---------+-
+wav2vec2_bert.adapter.layers.0.self_attn.linear_q.weight     | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_out.weight   | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn_layer_norm.bias     | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn.output_dense.bias         | MISSING | 
+wav2vec2_bert.adapter.layers.0.residual_layer_norm.bias      | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn.intermediate_dense.bias   | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_out.bias     | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn.output_dense.weight       | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn_layer_norm.weight         | MISSING | 
+lm_head.weight                                               | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_v.weight     | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn_layer_norm.bias           | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn_layer_norm.weight   | MISSING | 
+wav2vec2_bert.adapter.layers.0.residual_conv.weight          | MISSING | 
+wav2vec2_bert.adapter.layers.0.residual_conv.bias            | MISSING | 
+wav2vec2_bert.adapter.layers.0.residual_layer_norm.weight    | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn_conv.weight         | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn.intermediate_dense.weight | MISSING | 
+lm_head.bias                                                 | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn_conv.bias           | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_k.weight     | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_q.bias       | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_v.bias       | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_k.bias       | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[teacher] initialized from /work/runs/teacher/last.pt step=4000 layers=24
+/work/Shrota/scripts/teacher_w2vbert_ctc.py:199: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  print(f"[teacher] step={step} loss={float(loss):.4f} gnorm={float(gn):.2f} lr={lr:.2e} bs={len(b['ids'])} {(time.time()-t0)/60:.1f}min", flush=True)
+[teacher] step=10 loss=0.2791 gnorm=1.79 lr=2.00e-06 bs=128 0.2min
+[teacher] step=20 loss=0.9394 gnorm=2.36 lr=4.00e-06 bs=25 0.3min
+[teacher] step=30 loss=1.1423 gnorm=1.78 lr=6.00e-06 bs=31 0.4min
+[teacher] step=40 loss=0.9558 gnorm=2.35 lr=8.00e-06 bs=46 0.6min
+[teacher] step=50 loss=0.9363 gnorm=1.82 lr=1.00e-05 bs=34 0.7min
+[teacher] step=60 loss=0.1827 gnorm=1.72 lr=1.20e-05 bs=128 0.9min
+[teacher] step=70 loss=0.3863 gnorm=5.63 lr=1.40e-05 bs=128 1.0min
+[teacher] step=80 loss=0.3021 gnorm=1.44 lr=1.60e-05 bs=128 1.1min
+[teacher] step=90 loss=0.7572 gnorm=1.88 lr=1.80e-05 bs=70 1.2min
+[teacher] step=100 loss=0.8092 gnorm=2.27 lr=2.00e-05 bs=66 1.3min
+[teacher] step=110 loss=0.6462 gnorm=1.73 lr=2.20e-05 bs=25 1.5min
+[teacher] step=120 loss=0.6360 gnorm=1.30 lr=2.40e-05 bs=39 1.6min
+[teacher] step=130 loss=0.6761 gnorm=1.91 lr=2.60e-05 bs=48 1.7min
+[teacher] step=140 loss=0.3587 gnorm=1.75 lr=2.80e-05 bs=108 1.9min
+[teacher] step=150 loss=0.5616 gnorm=1.95 lr=3.00e-05 bs=50 2.0min
+[teacher] step=160 loss=0.6179 gnorm=2.47 lr=3.20e-05 bs=61 2.1min
+[teacher] step=170 loss=0.6238 gnorm=1.52 lr=3.40e-05 bs=54 2.2min
+[teacher] step=180 loss=0.5416 gnorm=3.95 lr=3.60e-05 bs=87 2.4min
+[teacher] step=190 loss=0.5363 gnorm=1.70 lr=3.80e-05 bs=29 2.5min
+[teacher] step=200 loss=0.7087 gnorm=2.98 lr=4.00e-05 bs=20 2.6min
+[teacher] step=210 loss=0.2902 gnorm=1.55 lr=3.97e-05 bs=128 2.8min
+[teacher] step=220 loss=0.6128 gnorm=2.01 lr=3.97e-05 bs=24 2.9min
+[teacher] step=230 loss=0.1849 gnorm=0.94 lr=3.97e-05 bs=128 3.0min
+[teacher] step=240 loss=0.2168 gnorm=1.19 lr=3.96e-05 bs=111 3.2min
+[teacher] step=250 loss=0.2274 gnorm=1.28 lr=3.96e-05 bs=128 3.3min
+[teacher] step=260 loss=0.6014 gnorm=1.99 lr=3.96e-05 bs=29 3.4min
+[teacher] step=270 loss=0.2005 gnorm=1.88 lr=3.96e-05 bs=128 3.5min
+[teacher] step=280 loss=0.2655 gnorm=1.78 lr=3.95e-05 bs=128 3.6min
+[teacher] step=290 loss=0.2987 gnorm=1.60 lr=3.95e-05 bs=128 3.8min
+[teacher] step=300 loss=0.4875 gnorm=1.44 lr=3.95e-05 bs=51 3.9min
+[teacher] step=310 loss=0.2481 gnorm=2.00 lr=3.94e-05 bs=128 4.0min
+[teacher] step=320 loss=0.2904 gnorm=1.52 lr=3.94e-05 bs=109 4.1min
+[teacher] step=330 loss=0.1906 gnorm=1.42 lr=3.93e-05 bs=128 4.2min
+[teacher] step=340 loss=0.1598 gnorm=1.14 lr=3.93e-05 bs=128 4.4min
+[teacher] step=350 loss=0.2053 gnorm=1.58 lr=3.93e-05 bs=128 4.5min
+[teacher] step=360 loss=0.2830 gnorm=2.50 lr=3.92e-05 bs=128 4.6min
+[teacher] step=370 loss=0.4521 gnorm=1.43 lr=3.92e-05 bs=53 4.7min
+[teacher] step=380 loss=0.6861 gnorm=4.11 lr=3.91e-05 bs=128 4.8min
+[teacher] step=390 loss=0.2213 gnorm=1.33 lr=3.91e-05 bs=128 5.0min
+[teacher] step=400 loss=0.6604 gnorm=2.01 lr=3.90e-05 bs=40 5.1min
+[teacher] step=410 loss=0.7130 gnorm=1.79 lr=3.90e-05 bs=75 5.2min
+[teacher] step=420 loss=0.8948 gnorm=2.66 lr=3.89e-05 bs=27 5.4min
+[teacher] step=430 loss=0.2961 gnorm=1.80 lr=3.89e-05 bs=128 5.5min
+[teacher] step=440 loss=0.5511 gnorm=6.29 lr=3.88e-05 bs=81 5.6min
+[teacher] step=450 loss=0.6317 gnorm=1.48 lr=3.88e-05 bs=36 5.7min
+[teacher] step=460 loss=2.1381 gnorm=5.78 lr=3.87e-05 bs=128 5.8min
+[teacher] step=470 loss=0.5580 gnorm=1.53 lr=3.87e-05 bs=24 6.0min
+[teacher] step=480 loss=0.4936 gnorm=1.65 lr=3.86e-05 bs=45 6.1min
+[teacher] step=490 loss=0.6282 gnorm=1.40 lr=3.85e-05 bs=23 6.2min
+[teacher] step=500 loss=0.6012 gnorm=2.07 lr=3.85e-05 bs=27 6.4min
+[teacher] step=510 loss=0.2167 gnorm=1.68 lr=3.84e-05 bs=128 6.5min
+[teacher] step=520 loss=0.4955 gnorm=1.96 lr=3.84e-05 bs=70 6.6min
+[teacher] step=530 loss=0.6265 gnorm=1.72 lr=3.83e-05 bs=35 6.8min
+[teacher] step=540 loss=0.1720 gnorm=1.21 lr=3.82e-05 bs=125 6.9min
+[teacher] step=550 loss=0.4745 gnorm=1.68 lr=3.82e-05 bs=53 7.0min
+[teacher] step=560 loss=0.1771 gnorm=1.73 lr=3.81e-05 bs=128 7.2min
+[teacher] step=570 loss=0.6732 gnorm=1.43 lr=3.80e-05 bs=23 7.3min
+[teacher] step=580 loss=0.5665 gnorm=2.80 lr=3.80e-05 bs=69 7.4min
+[teacher] step=590 loss=0.6398 gnorm=1.35 lr=3.79e-05 bs=23 7.5min
+[teacher] step=600 loss=2.0269 gnorm=3.35 lr=3.78e-05 bs=128 7.6min
+[teacher] step=610 loss=1.7547 gnorm=2.70 lr=3.78e-05 bs=128 7.7min
+[teacher] step=620 loss=2.1266 gnorm=2.97 lr=3.77e-05 bs=128 7.9min
+[teacher] step=630 loss=0.6050 gnorm=1.32 lr=3.76e-05 bs=20 8.0min
+[teacher] step=640 loss=0.2035 gnorm=0.89 lr=3.75e-05 bs=106 8.1min
+[teacher] step=650 loss=0.2069 gnorm=1.29 lr=3.75e-05 bs=121 8.2min
+[teacher] step=660 loss=0.4663 gnorm=1.42 lr=3.74e-05 bs=27 8.4min
+[teacher] step=670 loss=0.6834 gnorm=1.49 lr=3.73e-05 bs=49 8.5min
+[teacher] step=680 loss=0.2238 gnorm=2.16 lr=3.72e-05 bs=126 8.6min
+[teacher] step=690 loss=0.1479 gnorm=1.32 lr=3.71e-05 bs=128 8.8min
+[teacher] step=700 loss=0.3922 gnorm=7.77 lr=3.71e-05 bs=95 8.9min
+[teacher] step=710 loss=0.7146 gnorm=2.19 lr=3.70e-05 bs=20 9.0min
+[teacher] step=720 loss=0.2603 gnorm=1.55 lr=3.69e-05 bs=128 9.1min
+[teacher] step=730 loss=0.4286 gnorm=1.14 lr=3.68e-05 bs=23 9.2min
+[teacher] step=740 loss=0.6951 gnorm=1.79 lr=3.67e-05 bs=31 9.4min
+[teacher] step=750 loss=0.4922 gnorm=1.58 lr=3.66e-05 bs=43 9.5min
+[teacher] step=760 loss=0.6315 gnorm=1.26 lr=3.66e-05 bs=46 9.7min
+[teacher] step=770 loss=0.4205 gnorm=1.42 lr=3.65e-05 bs=55 9.8min
+[teacher] step=780 loss=0.2644 gnorm=2.96 lr=3.64e-05 bs=128 9.9min
+[teacher] step=790 loss=0.1473 gnorm=0.99 lr=3.63e-05 bs=115 10.0min
+[teacher] step=800 loss=0.6372 gnorm=2.24 lr=3.62e-05 bs=39 10.1min
+[teacher] step=810 loss=0.1880 gnorm=1.28 lr=3.61e-05 bs=128 10.3min
+[teacher] step=820 loss=0.8763 gnorm=1.66 lr=3.60e-05 bs=29 10.4min
+[teacher] step=830 loss=2.3871 gnorm=3.83 lr=3.59e-05 bs=128 10.5min
+[teacher] step=840 loss=0.2174 gnorm=1.25 lr=3.58e-05 bs=128 10.6min
+[teacher] step=850 loss=0.1964 gnorm=1.59 lr=3.57e-05 bs=128 10.8min
+[teacher] step=860 loss=0.4847 gnorm=1.42 lr=3.56e-05 bs=42 10.9min
+[teacher] step=870 loss=0.1770 gnorm=1.39 lr=3.55e-05 bs=102 11.0min
+[teacher] step=880 loss=2.2232 gnorm=3.35 lr=3.54e-05 bs=128 11.1min
+[teacher] step=890 loss=0.8002 gnorm=2.14 lr=3.53e-05 bs=28 11.3min
+[teacher] step=900 loss=0.2285 gnorm=3.24 lr=3.52e-05 bs=128 11.4min
+[teacher] step=910 loss=0.4739 gnorm=1.65 lr=3.51e-05 bs=40 11.5min
+[teacher] step=920 loss=0.5929 gnorm=1.59 lr=3.50e-05 bs=30 11.6min
+[teacher] step=930 loss=0.5778 gnorm=1.63 lr=3.49e-05 bs=21 11.8min
+[teacher] step=940 loss=0.5485 gnorm=1.47 lr=3.48e-05 bs=27 11.9min
+[teacher] step=950 loss=0.6176 gnorm=1.81 lr=3.47e-05 bs=23 12.1min
+[teacher] step=960 loss=0.2102 gnorm=2.57 lr=3.46e-05 bs=128 12.2min
+[teacher] step=970 loss=0.6461 gnorm=2.31 lr=3.45e-05 bs=49 12.3min
+[teacher] step=980 loss=0.5095 gnorm=1.73 lr=3.44e-05 bs=56 12.4min
+[teacher] step=990 loss=0.3656 gnorm=1.15 lr=3.43e-05 bs=113 12.6min
+[teacher] step=1000 loss=0.4936 gnorm=1.29 lr=3.42e-05 bs=20 12.7min
+[teacher eval step=1000] {"dev_slr54": {"wer": 39.621, "cer": 24.215, "wer_lenient": 38.846, "sent_exact": 43.0, "n_utts": 400, "n_words": 1161, "word_errors": 460}, "dev_fleurs": {"wer": 32.726, "cer": 10.576, "wer_lenient": 30.943, "sent_exact": 1.97, "n_utts": 305, "n_words": 5216, "word_errors": 1707}, "dev_iv": {"wer": 40.203, "cer": 13.285, "wer_lenient": 39.761, "sent_exact": 7.5, "n_utts": 400, "n_words": 6788, "word_errors": 2729}}
+[teacher] step=1010 loss=0.1757 gnorm=1.33 lr=3.40e-05 bs=128 13.4min
+[teacher] step=1020 loss=2.2544 gnorm=3.48 lr=3.39e-05 bs=128 13.5min
+[teacher] step=1030 loss=0.5114 gnorm=1.23 lr=3.38e-05 bs=20 13.6min
+[teacher] step=1040 loss=0.5432 gnorm=1.48 lr=3.37e-05 bs=28 13.8min
+[teacher] step=1050 loss=0.1896 gnorm=1.27 lr=3.36e-05 bs=128 13.9min
+Loading weights:   0%|          | 0/773 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 256/773 [00:00<00:00, 2548.81it/s]Loading weights: 100%|██████████| 773/773 [00:00<00:00, 3889.95it/s]
+[transformers] [1mWav2Vec2BertForCTC LOAD REPORT[0m from: facebook/w2v-bert-2.0
+Key                                                          | Status  | 
+-------------------------------------------------------------+---------+-
+wav2vec2_bert.adapter.layers.0.residual_layer_norm.bias      | MISSING | 
+lm_head.bias                                                 | MISSING | 
+wav2vec2_bert.adapter.layers.0.residual_conv.bias            | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_v.weight     | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_out.bias     | MISSING | 
+lm_head.weight                                               | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_out.weight   | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn_conv.weight         | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn.output_dense.weight       | MISSING | 
+wav2vec2_bert.adapter.layers.0.residual_conv.weight          | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn_layer_norm.bias     | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn_layer_norm.weight         | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_v.bias       | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_q.bias       | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn.intermediate_dense.weight | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn_conv.bias           | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_q.weight     | MISSING | 
+wav2vec2_bert.adapter.layers.0.residual_layer_norm.weight    | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn_layer_norm.weight   | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn.intermediate_dense.bias   | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn_layer_norm.bias           | MISSING | 
+wav2vec2_bert.adapter.layers.0.ffn.output_dense.bias         | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_k.bias       | MISSING | 
+wav2vec2_bert.adapter.layers.0.self_attn.linear_k.weight     | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[teacher] initialized from /work/runs/teacher/last.pt step=4000 layers=24
+[teacher] RESUMED from /work/runs/t24/last.pt step=1000 best_dev_wer=37.52
+/work/Shrota/scripts/teacher_w2vbert_ctc.py:199: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  print(f"[teacher] step={step} loss={float(loss):.4f} gnorm={float(gn):.2f} lr={lr:.2e} bs={len(b['ids'])} {(time.time()-t0)/60:.1f}min", flush=True)
+[teacher] step=1010 loss=0.3919 gnorm=1.98 lr=3.40e-05 bs=95 0.3min
+[teacher] step=1020 loss=2.2202 gnorm=3.23 lr=3.39e-05 bs=128 0.4min
+[teacher] step=1030 loss=0.1782 gnorm=1.52 lr=3.38e-05 bs=125 0.5min
+[teacher] step=1040 loss=0.4894 gnorm=1.79 lr=3.37e-05 bs=33 0.7min
+[teacher] step=1050 loss=0.1698 gnorm=1.09 lr=3.36e-05 bs=128 0.8min
+[teacher] step=1060 loss=0.5470 gnorm=1.57 lr=3.35e-05 bs=39 0.9min
+[teacher] step=1070 loss=0.7292 gnorm=1.82 lr=3.34e-05 bs=24 1.0min
+[teacher] step=1080 loss=0.6659 gnorm=1.50 lr=3.32e-05 bs=30 1.2min
+[teacher] step=1090 loss=0.2029 gnorm=1.00 lr=3.31e-05 bs=128 1.3min
+[teacher] step=1100 loss=0.3729 gnorm=1.83 lr=3.30e-05 bs=22 1.4min
+[teacher] step=1110 loss=0.3753 gnorm=2.50 lr=3.29e-05 bs=38 1.5min
+[teacher] step=1120 loss=0.4198 gnorm=1.60 lr=3.28e-05 bs=25 1.7min
+[teacher] step=1130 loss=0.4498 gnorm=3.19 lr=3.26e-05 bs=33 1.8min
+[teacher] step=1140 loss=0.4923 gnorm=1.87 lr=3.25e-05 bs=78 1.9min
+[teacher] step=1150 loss=0.1846 gnorm=1.14 lr=3.24e-05 bs=128 2.1min
+[teacher] step=1160 loss=0.6628 gnorm=1.89 lr=3.23e-05 bs=21 2.2min
+[teacher] step=1170 loss=0.1825 gnorm=0.87 lr=3.21e-05 bs=128 2.3min
+[teacher] step=1180 loss=0.2260 gnorm=1.66 lr=3.20e-05 bs=128 2.4min
+[teacher] step=1190 loss=0.5401 gnorm=1.45 lr=3.19e-05 bs=22 2.6min
+[teacher] step=1200 loss=0.2629 gnorm=1.34 lr=3.18e-05 bs=128 2.7min
+[teacher] step=1210 loss=1.0944 gnorm=19.41 lr=3.16e-05 bs=128 2.8min
+[teacher] step=1220 loss=0.5331 gnorm=1.38 lr=3.15e-05 bs=64 2.9min
+[teacher] step=1230 loss=0.7483 gnorm=1.88 lr=3.14e-05 bs=21 3.1min
+[teacher] step=1240 loss=0.7398 gnorm=3.50 lr=3.13e-05 bs=30 3.2min
+[teacher] step=1250 loss=0.3705 gnorm=1.70 lr=3.11e-05 bs=43 3.4min
+[teacher] step=1260 loss=0.6886 gnorm=1.86 lr=3.10e-05 bs=29 3.5min
+[teacher] step=1270 loss=0.4528 gnorm=1.79 lr=3.09e-05 bs=55 3.6min
+[teacher] step=1280 loss=0.5446 gnorm=1.74 lr=3.07e-05 bs=28 3.7min
+[teacher] step=1290 loss=0.4184 gnorm=2.81 lr=3.06e-05 bs=64 3.9min
+[teacher] step=1300 loss=0.4961 gnorm=1.54 lr=3.05e-05 bs=66 4.0min
+[teacher] step=1310 loss=0.5118 gnorm=1.55 lr=3.03e-05 bs=27 4.2min
+[teacher] step=1320 loss=0.1796 gnorm=1.18 lr=3.02e-05 bs=128 4.3min
+[teacher] step=1330 loss=1.8995 gnorm=3.20 lr=3.01e-05 bs=128 4.4min
+[teacher] step=1340 loss=0.2247 gnorm=2.81 lr=2.99e-05 bs=106 4.5min
+[teacher] step=1350 loss=0.5921 gnorm=2.22 lr=2.98e-05 bs=26 4.6min
+[teacher] step=1360 loss=0.2093 gnorm=1.99 lr=2.96e-05 bs=128 4.7min
+[teacher] step=1370 loss=0.6036 gnorm=2.13 lr=2.95e-05 bs=20 4.9min
+[teacher] step=1380 loss=0.5419 gnorm=1.96 lr=2.94e-05 bs=26 5.0min
+[teacher] step=1390 loss=0.2560 gnorm=1.86 lr=2.92e-05 bs=128 5.1min
+[teacher] step=1400 loss=0.6112 gnorm=3.05 lr=2.91e-05 bs=33 5.2min
+[teacher] step=1410 loss=0.3653 gnorm=1.42 lr=2.90e-05 bs=52 5.4min
+[teacher] step=1420 loss=2.2503 gnorm=2.84 lr=2.88e-05 bs=128 5.5min
+[teacher] step=1430 loss=0.4002 gnorm=1.88 lr=2.87e-05 bs=45 5.6min
+[teacher] step=1440 loss=0.4784 gnorm=1.60 lr=2.85e-05 bs=26 5.7min
+[teacher] step=1450 loss=2.0016 gnorm=3.38 lr=2.84e-05 bs=128 5.8min
+[teacher] step=1460 loss=0.4961 gnorm=1.75 lr=2.82e-05 bs=58 6.0min
+[teacher] step=1470 loss=0.4508 gnorm=2.54 lr=2.81e-05 bs=43 6.1min
+[teacher] step=1480 loss=0.4745 gnorm=1.61 lr=2.80e-05 bs=64 6.2min
+[teacher] step=1490 loss=0.4788 gnorm=1.61 lr=2.78e-05 bs=35 6.3min
+[teacher] step=1500 loss=0.4588 gnorm=1.49 lr=2.77e-05 bs=67 6.5min
+[teacher] step=1510 loss=0.7325 gnorm=3.21 lr=2.75e-05 bs=52 6.6min
+[teacher] step=1520 loss=0.1012 gnorm=0.78 lr=2.74e-05 bs=128 6.8min
+[teacher] step=1530 loss=0.1084 gnorm=1.28 lr=2.72e-05 bs=128 6.9min
+[teacher] step=1540 loss=0.2066 gnorm=1.91 lr=2.71e-05 bs=128 7.0min
+[teacher] step=1550 loss=0.5811 gnorm=2.59 lr=2.69e-05 bs=33 7.2min
+[teacher] step=1560 loss=0.2447 gnorm=3.19 lr=2.68e-05 bs=128 7.3min
+[teacher] step=1570 loss=0.5372 gnorm=3.36 lr=2.66e-05 bs=24 7.4min
+[teacher] step=1580 loss=0.1225 gnorm=0.81 lr=2.65e-05 bs=128 7.5min
+[teacher] step=1590 loss=0.2567 gnorm=1.48 lr=2.63e-05 bs=128 7.6min
+[teacher] step=1600 loss=0.6781 gnorm=1.99 lr=2.62e-05 bs=25 7.8min
+[teacher] step=1610 loss=0.3755 gnorm=1.45 lr=2.60e-05 bs=43 7.9min
+[teacher] step=1620 loss=2.0044 gnorm=4.57 lr=2.59e-05 bs=128 8.0min
+[teacher] step=1630 loss=0.1927 gnorm=0.88 lr=2.57e-05 bs=128 8.2min
+[teacher] step=1640 loss=0.5058 gnorm=1.43 lr=2.56e-05 bs=49 8.3min
+[teacher] step=1650 loss=0.7468 gnorm=1.46 lr=2.54e-05 bs=26 8.4min
+[teacher] step=1660 loss=0.5266 gnorm=2.27 lr=2.53e-05 bs=68 8.6min
+[teacher] step=1670 loss=0.3930 gnorm=2.53 lr=2.51e-05 bs=73 8.7min
+[teacher] step=1680 loss=0.5268 gnorm=1.67 lr=2.50e-05 bs=74 8.8min
+[teacher] step=1690 loss=0.1482 gnorm=1.00 lr=2.48e-05 bs=123 9.0min
+[teacher] step=1700 loss=0.1543 gnorm=0.98 lr=2.47e-05 bs=128 9.1min
+[teacher] step=1710 loss=0.6789 gnorm=1.74 lr=2.45e-05 bs=29 9.2min
+[teacher] step=1720 loss=0.4911 gnorm=1.68 lr=2.44e-05 bs=21 9.4min
+[teacher] step=1730 loss=0.1331 gnorm=1.29 lr=2.42e-05 bs=128 9.5min
+[teacher] step=1740 loss=1.6427 gnorm=5.45 lr=2.41e-05 bs=128 9.6min
+[teacher] step=1750 loss=0.6458 gnorm=1.67 lr=2.39e-05 bs=22 9.8min
+[teacher] step=1760 loss=0.4850 gnorm=1.62 lr=2.38e-05 bs=51 9.9min
+[teacher] step=1770 loss=0.5070 gnorm=1.55 lr=2.36e-05 bs=50 10.0min
+[teacher] step=1780 loss=0.7180 gnorm=1.56 lr=2.35e-05 bs=37 10.1min
+[teacher] step=1790 loss=0.1129 gnorm=0.88 lr=2.33e-05 bs=128 10.2min
+[teacher] step=1800 loss=0.2354 gnorm=1.76 lr=2.31e-05 bs=85 10.4min
+[teacher] step=1810 loss=0.4338 gnorm=1.25 lr=2.30e-05 bs=57 10.5min
+[teacher] step=1820 loss=0.1692 gnorm=0.99 lr=2.28e-05 bs=128 10.6min
+[teacher] step=1830 loss=0.5755 gnorm=2.17 lr=2.27e-05 bs=24 10.8min
+[teacher] step=1840 loss=0.7118 gnorm=2.43 lr=2.25e-05 bs=29 10.9min
+[teacher] step=1850 loss=0.2723 gnorm=1.14 lr=2.24e-05 bs=106 11.0min
+[teacher] step=1860 loss=0.4654 gnorm=1.40 lr=2.22e-05 bs=66 11.1min
+[teacher] step=1870 loss=0.2840 gnorm=2.86 lr=2.21e-05 bs=128 11.3min
+[teacher] step=1880 loss=0.5053 gnorm=1.40 lr=2.19e-05 bs=61 11.4min
+[teacher] step=1890 loss=0.2479 gnorm=1.22 lr=2.17e-05 bs=116 11.5min
+[teacher] step=1900 loss=0.4992 gnorm=1.56 lr=2.16e-05 bs=68 11.6min
+[teacher] step=1910 loss=0.4643 gnorm=1.37 lr=2.14e-05 bs=39 11.8min
+[teacher] step=1920 loss=0.5269 gnorm=1.40 lr=2.13e-05 bs=30 11.9min
+[teacher] step=1930 loss=0.5563 gnorm=1.27 lr=2.11e-05 bs=30 12.1min
+[teacher] step=1940 loss=0.2143 gnorm=1.44 lr=2.10e-05 bs=128 12.2min
+[teacher] step=1950 loss=0.4527 gnorm=1.15 lr=2.08e-05 bs=38 12.3min
+[teacher] step=1960 loss=0.5129 gnorm=1.57 lr=2.06e-05 bs=20 12.4min
+[teacher] step=1970 loss=0.4731 gnorm=1.68 lr=2.05e-05 bs=74 12.5min
+[teacher] step=1980 loss=0.2108 gnorm=1.14 lr=2.03e-05 bs=126 12.7min
+[teacher] step=1990 loss=0.1754 gnorm=1.28 lr=2.02e-05 bs=128 12.8min
+[teacher] step=2000 loss=0.5528 gnorm=1.11 lr=2.00e-05 bs=21 12.9min
+[teacher eval step=2000] {"dev_slr54": {"wer": 37.295, "cer": 22.945, "wer_lenient": 36.606, "sent_exact": 47.75, "n_utts": 400, "n_words": 1161, "word_errors": 433}, "dev_fleurs": {"wer": 29.218, "cer": 9.48, "wer_lenient": 27.531, "sent_exact": 2.95, "n_utts": 305, "n_words": 5216, "word_errors": 1524}, "dev_iv": {"wer": 34.296, "cer": 11.194, "wer_lenient": 33.854, "sent_exact": 9.0, "n_utts": 400, "n_words": 6788, "word_errors": 2328}}
+[teacher] step=2010 loss=0.4854 gnorm=1.73 lr=1.99e-05 bs=26 13.4min
+[teacher] step=2020 loss=0.1757 gnorm=3.70 lr=1.97e-05 bs=128 13.5min
+[teacher] step=2030 loss=0.3370 gnorm=1.07 lr=1.95e-05 bs=29 13.7min
+[teacher] step=2040 loss=0.4720 gnorm=1.55 lr=1.94e-05 bs=75 13.8min
+[teacher] step=2050 loss=0.4392 gnorm=1.49 lr=1.92e-05 bs=41 13.9min
+[teacher] step=2060 loss=2.0375 gnorm=3.86 lr=1.91e-05 bs=128 14.0min
+[teacher] step=2070 loss=0.1943 gnorm=1.67 lr=1.89e-05 bs=128 14.1min
+[teacher] step=2080 loss=0.6677 gnorm=1.96 lr=1.88e-05 bs=33 14.2min
+[teacher] step=2090 loss=0.2471 gnorm=1.05 lr=1.86e-05 bs=96 14.4min
+[teacher] step=2100 loss=0.5136 gnorm=2.14 lr=1.84e-05 bs=69 14.5min
+[teacher] step=2110 loss=0.1518 gnorm=1.29 lr=1.83e-05 bs=126 14.6min
+[teacher] step=2120 loss=0.2245 gnorm=0.91 lr=1.81e-05 bs=116 14.7min
+[teacher] step=2130 loss=0.8556 gnorm=2.43 lr=1.80e-05 bs=38 14.8min
+[teacher] step=2140 loss=0.6797 gnorm=1.62 lr=1.78e-05 bs=25 15.0min
+[teacher] step=2150 loss=0.0836 gnorm=1.11 lr=1.77e-05 bs=128 15.1min
+[teacher] step=2160 loss=0.4172 gnorm=1.37 lr=1.75e-05 bs=42 15.2min
+[teacher] step=2170 loss=0.3991 gnorm=1.38 lr=1.74e-05 bs=25 15.4min
+[teacher] step=2180 loss=2.1182 gnorm=3.20 lr=1.72e-05 bs=128 15.5min
+[teacher] step=2190 loss=0.3969 gnorm=1.48 lr=1.70e-05 bs=25 15.6min
+[teacher] step=2200 loss=0.1478 gnorm=1.05 lr=1.69e-05 bs=128 15.8min
+[teacher] step=2210 loss=0.5424 gnorm=2.21 lr=1.67e-05 bs=34 15.9min
+[teacher] step=2220 loss=0.4978 gnorm=1.84 lr=1.66e-05 bs=41 16.0min
+[teacher] step=2230 loss=0.2104 gnorm=1.54 lr=1.64e-05 bs=100 16.2min
+[teacher] step=2240 loss=0.1768 gnorm=1.96 lr=1.63e-05 bs=128 16.3min
+[teacher] step=2250 loss=0.2514 gnorm=1.34 lr=1.61e-05 bs=94 16.4min
+[teacher] step=2260 loss=0.2503 gnorm=2.80 lr=1.60e-05 bs=103 16.6min
+[teacher] step=2270 loss=0.4395 gnorm=1.41 lr=1.58e-05 bs=40 16.7min
+[teacher] step=2280 loss=0.1592 gnorm=2.31 lr=1.57e-05 bs=128 16.8min
+[teacher] step=2290 loss=0.3618 gnorm=1.72 lr=1.55e-05 bs=76 16.9min
+[teacher] step=2300 loss=0.2239 gnorm=1.58 lr=1.53e-05 bs=128 17.0min
+[teacher] step=2310 loss=0.7072 gnorm=2.33 lr=1.52e-05 bs=22 17.2min
+[teacher] step=2320 loss=0.1359 gnorm=1.17 lr=1.50e-05 bs=128 17.3min
+[teacher] step=2330 loss=0.4366 gnorm=1.45 lr=1.49e-05 bs=22 17.4min
+[teacher] step=2340 loss=0.2283 gnorm=2.36 lr=1.47e-05 bs=128 17.6min
+[teacher] step=2350 loss=1.9996 gnorm=6.63 lr=1.46e-05 bs=128 17.7min
+[teacher] step=2360 loss=0.3407 gnorm=1.63 lr=1.44e-05 bs=58 17.8min
+[teacher] step=2370 loss=0.2031 gnorm=1.29 lr=1.43e-05 bs=94 17.9min
+[teacher] step=2380 loss=0.3777 gnorm=1.55 lr=1.41e-05 bs=26 18.1min
+[teacher] step=2390 loss=0.3811 gnorm=1.95 lr=1.40e-05 bs=82 18.2min
+[teacher] step=2400 loss=0.1088 gnorm=1.00 lr=1.38e-05 bs=128 18.3min
+[teacher] step=2410 loss=0.3073 gnorm=1.57 lr=1.37e-05 bs=90 18.5min
+[teacher] step=2420 loss=0.5773 gnorm=1.79 lr=1.35e-05 bs=21 18.6min
+[teacher] step=2430 loss=2.1289 gnorm=3.46 lr=1.34e-05 bs=128 18.7min
+[teacher] step=2440 loss=0.4712 gnorm=2.87 lr=1.32e-05 bs=69 18.8min
+[teacher] step=2450 loss=0.4058 gnorm=1.85 lr=1.31e-05 bs=36 19.0min
+[teacher] step=2460 loss=0.1007 gnorm=1.81 lr=1.29e-05 bs=128 19.1min
+[teacher] step=2470 loss=2.2286 gnorm=3.32 lr=1.28e-05 bs=128 19.2min
+[teacher] step=2480 loss=0.6946 gnorm=1.63 lr=1.27e-05 bs=20 19.3min
+[teacher] step=2490 loss=0.6434 gnorm=2.38 lr=1.25e-05 bs=21 19.5min
+[teacher] step=2500 loss=0.6671 gnorm=2.47 lr=1.24e-05 bs=25 19.6min
+[teacher] step=2510 loss=0.3603 gnorm=1.81 lr=1.22e-05 bs=61 19.8min
+[teacher] step=2520 loss=0.4215 gnorm=2.15 lr=1.21e-05 bs=62 19.9min
+[teacher] step=2530 loss=0.4210 gnorm=1.85 lr=1.19e-05 bs=40 20.0min
+[teacher] step=2540 loss=0.4557 gnorm=1.35 lr=1.18e-05 bs=27 20.2min
+[teacher] step=2550 loss=0.4262 gnorm=1.22 lr=1.16e-05 bs=21 20.3min
+[teacher] step=2560 loss=0.0879 gnorm=1.42 lr=1.15e-05 bs=128 20.4min
+[teacher] step=2570 loss=0.4359 gnorm=2.05 lr=1.14e-05 bs=42 20.5min
+[teacher] step=2580 loss=0.2099 gnorm=0.98 lr=1.12e-05 bs=128 20.7min
+[teacher] step=2590 loss=0.4475 gnorm=1.38 lr=1.11e-05 bs=21 20.8min
+[teacher] step=2600 loss=0.2467 gnorm=1.04 lr=1.09e-05 bs=28 21.0min
+[teacher] step=2610 loss=0.1276 gnorm=2.06 lr=1.08e-05 bs=128 21.1min
+[teacher] step=2620 loss=0.1699 gnorm=1.74 lr=1.07e-05 bs=128 21.2min
+[teacher] step=2630 loss=0.2815 gnorm=1.41 lr=1.05e-05 bs=128 21.3min
+[teacher] step=2640 loss=0.1205 gnorm=1.01 lr=1.04e-05 bs=126 21.4min
+[teacher] step=2650 loss=0.4709 gnorm=1.83 lr=1.02e-05 bs=34 21.5min
+[teacher] step=2660 loss=0.4376 gnorm=1.77 lr=1.01e-05 bs=56 21.7min
+[teacher] step=2670 loss=0.3947 gnorm=1.59 lr=9.97e-06 bs=56 21.8min
+[teacher] step=2680 loss=0.4494 gnorm=3.68 lr=9.83e-06 bs=128 21.9min
+[teacher] step=2690 loss=0.3978 gnorm=2.43 lr=9.70e-06 bs=40 22.0min
+[teacher] step=2700 loss=0.1983 gnorm=2.89 lr=9.56e-06 bs=128 22.1min
+[teacher] step=2710 loss=0.4816 gnorm=2.67 lr=9.43e-06 bs=28 22.3min
+[teacher] step=2720 loss=0.4125 gnorm=1.11 lr=9.30e-06 bs=44 22.4min
+[teacher] step=2730 loss=0.5369 gnorm=2.67 lr=9.16e-06 bs=46 22.5min
+[teacher] step=2740 loss=0.0807 gnorm=0.97 lr=9.03e-06 bs=128 22.7min
+[teacher] step=2750 loss=0.6423 gnorm=1.66 lr=8.90e-06 bs=28 22.8min
+[teacher] step=2760 loss=0.4168 gnorm=2.15 lr=8.77e-06 bs=87 22.9min
+[teacher] step=2770 loss=0.1310 gnorm=1.24 lr=8.64e-06 bs=127 23.0min
+[teacher] step=2780 loss=1.9118 gnorm=2.67 lr=8.51e-06 bs=128 23.1min
+[teacher] step=2790 loss=0.4014 gnorm=1.47 lr=8.38e-06 bs=37 23.3min
+[teacher] step=2800 loss=0.1458 gnorm=1.85 lr=8.26e-06 bs=128 23.4min
+[teacher] step=2810 loss=0.1101 gnorm=1.55 lr=8.13e-06 bs=128 23.5min
+[teacher] step=2820 loss=0.5315 gnorm=2.35 lr=8.00e-06 bs=23 23.6min
+[teacher] step=2830 loss=0.3741 gnorm=1.80 lr=7.88e-06 bs=27 23.7min
+[teacher] step=2840 loss=0.1403 gnorm=2.10 lr=7.75e-06 bs=128 23.9min
+[teacher] step=2850 loss=0.3822 gnorm=2.36 lr=7.63e-06 bs=38 24.0min
+[teacher] step=2860 loss=0.1314 gnorm=1.22 lr=7.51e-06 bs=128 24.1min
+[teacher] step=2870 loss=0.3684 gnorm=1.08 lr=7.39e-06 bs=41 24.2min
+[teacher] step=2880 loss=0.4903 gnorm=3.86 lr=7.26e-06 bs=48 24.3min
+[teacher] step=2890 loss=0.8152 gnorm=3.20 lr=7.14e-06 bs=21 24.5min
+[teacher] step=2900 loss=0.3968 gnorm=1.94 lr=7.02e-06 bs=53 24.6min
+[teacher] step=2910 loss=0.3232 gnorm=1.30 lr=6.90e-06 bs=50 24.7min
+[teacher] step=2920 loss=0.1828 gnorm=1.50 lr=6.79e-06 bs=128 24.9min
+[teacher] step=2930 loss=0.5301 gnorm=1.80 lr=6.67e-06 bs=31 25.0min
+[teacher] step=2940 loss=0.6130 gnorm=1.31 lr=6.55e-06 bs=20 25.2min
+[teacher] step=2950 loss=0.3574 gnorm=1.61 lr=6.44e-06 bs=21 25.3min
+[teacher] step=2960 loss=0.4078 gnorm=1.39 lr=6.32e-06 bs=37 25.4min
+[teacher] step=2970 loss=0.4316 gnorm=1.07 lr=6.21e-06 bs=59 25.6min
+[teacher] step=2980 loss=0.5598 gnorm=1.95 lr=6.09e-06 bs=21 25.7min
+[teacher] step=2990 loss=0.4545 gnorm=1.49 lr=5.98e-06 bs=63 25.8min
+[teacher] step=3000 loss=0.5529 gnorm=2.02 lr=5.87e-06 bs=29 25.9min
+[teacher eval step=3000] {"dev_slr54": {"wer": 36.693, "cer": 22.232, "wer_lenient": 35.831, "sent_exact": 48.5, "n_utts": 400, "n_words": 1161, "word_errors": 426}, "dev_fleurs": {"wer": 27.799, "cer": 9.039, "wer_lenient": 26.323, "sent_exact": 3.93, "n_utts": 305, "n_words": 5216, "word_errors": 1450}, "dev_iv": {"wer": 33.397, "cer": 10.604, "wer_lenient": 33.014, "sent_exact": 10.0, "n_utts": 400, "n_words": 6788, "word_errors": 2267}}
+[teacher] step=3010 loss=0.3951 gnorm=4.17 lr=5.76e-06 bs=41 26.4min
+[teacher] step=3020 loss=0.5364 gnorm=2.03 lr=5.65e-06 bs=37 26.5min
+[teacher] step=3030 loss=0.0847 gnorm=1.15 lr=5.54e-06 bs=128 26.7min
+[teacher] step=3040 loss=0.3969 gnorm=1.10 lr=5.43e-06 bs=28 26.8min
+[teacher] step=3050 loss=0.5033 gnorm=9.44 lr=5.32e-06 bs=59 26.9min
+[teacher] step=3060 loss=0.4617 gnorm=1.07 lr=5.22e-06 bs=24 27.1min
+[teacher] step=3070 loss=0.5227 gnorm=2.08 lr=5.11e-06 bs=32 27.2min
+[teacher] step=3080 loss=0.1323 gnorm=0.84 lr=5.01e-06 bs=126 27.3min
+[teacher] step=3090 loss=0.2406 gnorm=1.88 lr=4.90e-06 bs=101 27.5min
+[teacher] step=3100 loss=0.3658 gnorm=1.43 lr=4.80e-06 bs=36 27.6min
+[teacher] step=3110 loss=0.5516 gnorm=2.77 lr=4.70e-06 bs=44 27.7min
+[teacher] step=3120 loss=0.3998 gnorm=1.55 lr=4.60e-06 bs=34 27.8min
+[teacher] step=3130 loss=0.4515 gnorm=1.33 lr=4.50e-06 bs=20 28.0min
+[teacher] step=3140 loss=0.2087 gnorm=1.25 lr=4.40e-06 bs=110 28.1min
+[teacher] step=3150 loss=0.2329 gnorm=1.51 lr=4.30e-06 bs=128 28.2min
+[teacher] step=3160 loss=0.4875 gnorm=1.57 lr=4.21e-06 bs=33 28.4min
+[teacher] step=3170 loss=0.5998 gnorm=1.79 lr=4.11e-06 bs=34 28.5min
+[teacher] step=3180 loss=0.6398 gnorm=2.69 lr=4.02e-06 bs=28 28.6min
+[teacher] step=3190 loss=0.4673 gnorm=1.73 lr=3.92e-06 bs=25 28.7min
+[teacher] step=3200 loss=0.1497 gnorm=0.96 lr=3.83e-06 bs=127 28.8min
+[teacher] step=3210 loss=1.8032 gnorm=22.61 lr=3.74e-06 bs=128 29.0min
+[teacher] step=3220 loss=0.4400 gnorm=4.87 lr=3.65e-06 bs=60 29.1min
+[teacher] step=3230 loss=0.3484 gnorm=1.69 lr=3.56e-06 bs=21 29.2min
+[teacher] step=3240 loss=0.1562 gnorm=1.09 lr=3.47e-06 bs=112 29.4min
+[teacher] step=3250 loss=0.6527 gnorm=1.31 lr=3.38e-06 bs=21 29.5min
+[teacher] step=3260 loss=0.4259 gnorm=1.58 lr=3.29e-06 bs=33 29.6min
+[teacher] step=3270 loss=0.2272 gnorm=1.53 lr=3.21e-06 bs=98 29.8min
+[teacher] step=3280 loss=0.5017 gnorm=1.80 lr=3.12e-06 bs=25 29.9min
+[teacher] step=3290 loss=0.1162 gnorm=7.98 lr=3.04e-06 bs=128 30.0min
+[teacher] step=3300 loss=0.1795 gnorm=1.00 lr=2.96e-06 bs=128 30.1min
+[teacher] step=3310 loss=0.3882 gnorm=2.13 lr=2.87e-06 bs=68 30.2min
+[teacher] step=3320 loss=0.3859 gnorm=1.57 lr=2.79e-06 bs=31 30.4min
+[teacher] step=3330 loss=0.4365 gnorm=1.66 lr=2.71e-06 bs=67 30.5min
+[teacher] step=3340 loss=0.3525 gnorm=1.56 lr=2.64e-06 bs=128 30.6min
+[teacher] step=3350 loss=0.2106 gnorm=1.73 lr=2.56e-06 bs=128 30.7min
+[teacher] step=3360 loss=0.3626 gnorm=1.63 lr=2.48e-06 bs=65 30.8min
+[teacher] step=3370 loss=0.7014 gnorm=12.78 lr=2.41e-06 bs=128 31.0min
+[teacher] step=3380 loss=0.7541 gnorm=4.89 lr=2.33e-06 bs=128 31.1min
+[teacher] step=3390 loss=0.4515 gnorm=3.61 lr=2.26e-06 bs=69 31.2min
+[teacher] step=3400 loss=0.6429 gnorm=1.67 lr=2.19e-06 bs=40 31.3min
+[teacher] step=3410 loss=0.1104 gnorm=1.37 lr=2.12e-06 bs=114 31.5min
+[teacher] step=3420 loss=0.1354 gnorm=1.18 lr=2.05e-06 bs=128 31.6min
+[teacher] step=3430 loss=0.1926 gnorm=3.72 lr=1.98e-06 bs=128 31.7min
+[teacher] step=3440 loss=0.2575 gnorm=2.50 lr=1.91e-06 bs=128 31.8min
+[teacher] step=3450 loss=0.2123 gnorm=1.48 lr=1.84e-06 bs=128 31.9min
+[teacher] step=3460 loss=0.3881 gnorm=1.62 lr=1.78e-06 bs=61 32.1min
+[teacher] step=3470 loss=0.4881 gnorm=5.02 lr=1.71e-06 bs=23 32.2min
+[teacher] step=3480 loss=0.1495 gnorm=1.14 lr=1.65e-06 bs=128 32.3min
+[teacher] step=3490 loss=0.1427 gnorm=1.09 lr=1.59e-06 bs=128 32.5min
+[teacher] step=3500 loss=0.5819 gnorm=1.72 lr=1.53e-06 bs=20 32.6min
+[teacher] step=3510 loss=0.1068 gnorm=0.77 lr=1.47e-06 bs=128 32.7min
+[teacher] step=3520 loss=0.4621 gnorm=2.68 lr=1.41e-06 bs=25 32.9min
+[teacher] step=3530 loss=1.9027 gnorm=4.90 lr=1.35e-06 bs=128 33.0min
+[teacher] step=3540 loss=0.2080 gnorm=1.25 lr=1.30e-06 bs=128 33.1min
+[teacher] step=3550 loss=0.4642 gnorm=2.36 lr=1.24e-06 bs=24 33.2min
+[teacher] step=3560 loss=0.1761 gnorm=1.70 lr=1.19e-06 bs=128 33.3min
+[teacher] step=3570 loss=0.0930 gnorm=1.52 lr=1.13e-06 bs=128 33.5min
+[teacher] step=3580 loss=0.1214 gnorm=1.37 lr=1.08e-06 bs=128 33.6min
+[teacher] step=3590 loss=0.6596 gnorm=2.80 lr=1.03e-06 bs=20 33.7min
+[teacher] step=3600 loss=0.5172 gnorm=2.04 lr=9.84e-07 bs=44 33.9min
+[teacher] step=3610 loss=0.6673 gnorm=1.71 lr=9.36e-07 bs=21 34.0min
+[teacher] step=3620 loss=0.1465 gnorm=1.33 lr=8.89e-07 bs=128 34.1min
+[teacher] step=3630 loss=0.4180 gnorm=1.19 lr=8.43e-07 bs=27 34.2min
+[teacher] step=3640 loss=0.4723 gnorm=1.58 lr=7.99e-07 bs=22 34.4min
+[teacher] step=3650 loss=0.1116 gnorm=0.87 lr=7.55e-07 bs=128 34.5min
+[teacher] step=3660 loss=0.1381 gnorm=2.14 lr=7.13e-07 bs=128 34.6min
+[teacher] step=3670 loss=0.1695 gnorm=1.35 lr=6.72e-07 bs=128 34.7min
+[teacher] step=3680 loss=0.4945 gnorm=1.43 lr=6.32e-07 bs=32 34.9min
+[teacher] step=3690 loss=0.0828 gnorm=0.80 lr=5.94e-07 bs=126 35.0min
+[teacher] step=3700 loss=0.5049 gnorm=1.47 lr=5.56e-07 bs=53 35.1min
+[teacher] step=3710 loss=0.3769 gnorm=1.28 lr=5.20e-07 bs=33 35.2min
+[teacher] step=3720 loss=0.5892 gnorm=4.44 lr=4.85e-07 bs=28 35.4min
+[teacher] step=3730 loss=0.4018 gnorm=1.72 lr=4.51e-07 bs=40 35.5min
+[teacher] step=3740 loss=0.6489 gnorm=1.49 lr=4.19e-07 bs=27 35.6min
+[teacher] step=3750 loss=1.5411 gnorm=3.67 lr=3.87e-07 bs=128 35.8min
+[teacher] step=3760 loss=0.5614 gnorm=2.53 lr=3.57e-07 bs=24 35.9min
+[teacher] step=3770 loss=0.4749 gnorm=2.33 lr=3.28e-07 bs=36 36.0min
+[teacher] step=3780 loss=2.0018 gnorm=3.30 lr=3.01e-07 bs=128 36.1min
+[teacher] step=3790 loss=0.6188 gnorm=4.30 lr=2.74e-07 bs=35 36.3min
+[teacher] step=3800 loss=0.4508 gnorm=1.13 lr=2.49e-07 bs=54 36.4min
+[teacher] step=3810 loss=0.2894 gnorm=3.11 lr=2.25e-07 bs=86 36.5min
+[teacher] step=3820 loss=0.2487 gnorm=1.82 lr=2.02e-07 bs=128 36.6min
+[teacher] step=3830 loss=0.1934 gnorm=0.95 lr=1.80e-07 bs=128 36.8min
+[teacher] step=3840 loss=1.8884 gnorm=3.16 lr=1.60e-07 bs=128 36.9min
+[teacher] step=3850 loss=0.2376 gnorm=11.10 lr=1.40e-07 bs=128 37.0min
+[teacher] step=3860 loss=0.4672 gnorm=1.23 lr=1.23e-07 bs=32 37.2min
+[teacher] step=3870 loss=0.1706 gnorm=0.78 lr=1.06e-07 bs=128 37.3min
+[teacher] step=3880 loss=0.2116 gnorm=1.57 lr=9.02e-08 bs=102 37.4min
+[teacher] step=3890 loss=0.3268 gnorm=1.54 lr=7.60e-08 bs=21 37.6min
+[teacher] step=3900 loss=0.4940 gnorm=1.27 lr=6.29e-08 bs=42 37.7min
+[teacher] step=3910 loss=0.6865 gnorm=1.81 lr=5.11e-08 bs=35 37.8min
+[teacher] step=3920 loss=0.5785 gnorm=1.67 lr=4.05e-08 bs=29 37.9min
+[teacher] step=3930 loss=0.6289 gnorm=9.91 lr=3.11e-08 bs=44 38.1min
+[teacher] step=3940 loss=0.4294 gnorm=1.16 lr=2.29e-08 bs=30 38.2min
+[teacher] step=3950 loss=0.1285 gnorm=1.02 lr=1.60e-08 bs=128 38.3min
+[teacher] step=3960 loss=0.1095 gnorm=1.51 lr=1.04e-08 bs=117 38.4min
+[teacher] step=3970 loss=0.3969 gnorm=1.67 lr=5.93e-09 bs=49 38.6min
+[teacher] step=3980 loss=0.5518 gnorm=1.68 lr=2.72e-09 bs=22 38.7min
+[teacher] step=3990 loss=0.2705 gnorm=2.02 lr=7.46e-10 bs=128 38.8min
+[teacher] step=4000 loss=0.4664 gnorm=1.54 lr=6.17e-12 bs=61 38.9min
+[teacher eval step=4000] {"dev_slr54": {"wer": 36.693, "cer": 22.189, "wer_lenient": 35.917, "sent_exact": 49.25, "n_utts": 400, "n_words": 1161, "word_errors": 426}, "dev_fleurs": {"wer": 27.109, "cer": 8.857, "wer_lenient": 25.556, "sent_exact": 2.62, "n_utts": 305, "n_words": 5216, "word_errors": 1414}, "dev_iv": {"wer": 32.616, "cer": 10.455, "wer_lenient": 32.263, "sent_exact": 9.0, "n_utts": 400, "n_words": 6788, "word_errors": 2214}}
+[teacher done] step=4000 best_dev_wer=32.14
