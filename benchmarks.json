@@ -1,0 +1,168 @@
+{
+  "schema_version": "shrota-benchmarks.v1",
+  "updated": "2026-12-11",
+  "metric": "Strict normalized word error rate (WER %); lower is better",
+  "methodology": "Frozen, unseen evaluation audio; identical text normalization and strict Levenshtein WER across all compared systems. Language-model weights are tuned on dev splits only. No test or dev text is used for training. Blank cells were not measured and are never estimated.",
+  "baseline_status": "Shrota Tiny v9 (27.7M parameters, 31.1 MB int8) is evaluated directly on the shipped int8 ONNX model + browser 3-gram LM across all 5 frozen splits.",
+  "iv_note": "IndicVoices text-disjoint (2,181 clips) and IndicVoices official valid (125 clips, text- and speaker-disjoint) are both measured on the shipped int8 model + 3-gram LM.",
+  "exams": [
+    {
+      "id": "slr54",
+      "label": "OpenSLR54",
+      "short": "SLR54",
+      "description": "Read Nepali, frozen speaker- and text-disjoint test split"
+    },
+    {
+      "id": "fleurs",
+      "label": "FLEURS ne_np",
+      "short": "FLEURS",
+      "description": "Frozen FLEURS Nepali test split"
+    },
+    {
+      "id": "cv17",
+      "label": "Common Voice 17",
+      "short": "CV17",
+      "description": "Frozen Common Voice 17 Nepali test split"
+    },
+    {
+      "id": "iv_text",
+      "label": "IndicVoices · text-disjoint",
+      "short": "IV text",
+      "description": "IndicVoices valid, training-text-disjoint split (2,181 clips)"
+    },
+    {
+      "id": "iv_official",
+      "label": "IndicVoices · official",
+      "short": "IV official",
+      "description": "Official valid, text- and speaker-disjoint split"
+    }
+  ],
+  "systems": [
+    {
+      "id": "shrota_tiny_v8",
+      "name": "Shrota Tiny v9",
+      "family": "tiny",
+      "mine": true,
+      "size": "31.1 MB int8",
+      "detail": "27.65M-parameter streaming Conformer-CTC · 320 ms chunks · 14L k=31",
+      "decoder": "Beam + pruned word 3-gram (all 5 frozen splits)",
+      "availability": "Run in your browser",
+      "evidence": "model_tiny_v8/bench.json",
+      "metrics": {
+        "slr54": 19.9,
+        "fleurs": 32.0,
+        "cv17": 32.7,
+        "iv_text": 34.8,
+        "iv_official": 34.5
+      }
+    },
+    {
+      "id": "shruti",
+      "name": "Shruti · Udgam Labs",
+      "family": "tiny",
+      "mine": false,
+      "size": "≈29 MB",
+      "detail": "Nepali and English compact ASR baseline",
+      "decoder": "Published baseline decoder",
+      "availability": "Comparison only",
+      "evidence": "model_tiny_v8/bench.json (2026-12-09 identical-audio eval)",
+      "metrics": {
+        "slr54": null,
+        "fleurs": 42.6,
+        "cv17": 50.3,
+        "iv_text": 43.0,
+        "iv_official": null
+      }
+    },
+    {
+      "id": "indic_conformer",
+      "name": "IndicConformer-ne int8",
+      "family": "both",
+      "mine": false,
+      "size": "Much larger",
+      "detail": "Strong Indic ASR baseline; not size-matched to Tiny",
+      "decoder": "Baseline report decoder",
+      "availability": "Comparison only",
+      "evidence": "model_tiny_v8/bench.json (2026-12-09 identical-audio eval)",
+      "metrics": {
+        "slr54": null,
+        "fleurs": 29.0,
+        "cv17": 30.0,
+        "iv_text": 34.7,
+        "iv_official": null
+      }
+    },
+    {
+      "id": "shrota_large",
+      "name": "Shrota Large (research)",
+      "family": "large",
+      "mine": true,
+      "size": "580M params",
+      "detail": "580M-parameter research model · not released",
+      "decoder": "Greedy CTC",
+      "availability": "Not released · benchmarks only",
+      "evidence": "Same frozen test audio and scoring as every other row",
+      "metrics": {
+        "slr54": 15.6,
+        "fleurs": 26.0,
+        "cv17": 29.7,
+        "iv_text": null,
+        "iv_official": null
+      }
+    },
+    {
+      "id": "mms_1b",
+      "name": "MMS-1b-all · zero-shot",
+      "family": "large",
+      "mine": false,
+      "size": "1B params",
+      "detail": "Meta multilingual ASR; no Nepali fine-tuning in this comparison",
+      "decoder": "Zero-shot baseline",
+      "availability": "Comparison only",
+      "evidence": "Archived pre-v5 frozen evaluation (slr54/fleurs/cv17)",
+      "metrics": {
+        "slr54": 73.2,
+        "fleurs": 31.3,
+        "cv17": 52.8,
+        "iv_text": null,
+        "iv_official": null
+      }
+    },
+    {
+      "id": "whisper_large_v3",
+      "name": "Whisper large-v3 · zero-shot",
+      "family": "large",
+      "mine": false,
+      "size": "1.55B params",
+      "detail": "OpenAI general-purpose ASR; zero-shot Nepali",
+      "decoder": "Zero-shot baseline",
+      "availability": "Comparison only",
+      "evidence": "Archived pre-v5 frozen evaluation (slr54/fleurs/cv17)",
+      "metrics": {
+        "slr54": 98.0,
+        "fleurs": 89.8,
+        "cv17": 81.4,
+        "iv_text": null,
+        "iv_official": null
+      }
+    },
+    {
+      "id": "anish_w2v2_ne",
+      "name": "Wav2Vec2-Nepali (Anish Shilpakar)",
+      "family": "large",
+      "mine": false,
+      "size": "315M params",
+      "detail": "Nepal-built Wav2Vec2-XLSR CTC fine-tune (anish-shilpakar/wav2vec2-nepali)",
+      "decoder": "Greedy CTC",
+      "availability": "Open weights (HF)",
+      "evidence": "Frozen 5-split evaluation on identical audio",
+      "metrics": {
+        "slr54": 34.4,
+        "fleurs": 47.6,
+        "cv17": 60.3,
+        "iv_text": 79.6,
+        "iv_official": 84.3
+      }
+    }
+  ]
+}

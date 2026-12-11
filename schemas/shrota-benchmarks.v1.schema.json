@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nikithamal.github.io/asr/schemas/shrota-benchmarks.v1.schema.json",
+  "title": "Shrota Benchmarks v1",
+  "description": "Canonical schema for asr/benchmarks.json consumed by the Shrota web scoreboard and benchmark publisher.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated",
+    "metric",
+    "methodology",
+    "baseline_status",
+    "iv_note",
+    "exams",
+    "systems"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "shrota-benchmarks.v1"
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1
+    },
+    "methodology": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline_status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "iv_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split_manifest": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "string" },
+        "sha256": { "type": ["string", "null"] },
+        "splits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["clips", "train_text_overlap"],
+            "additionalProperties": true,
+            "properties": {
+              "clips": { "type": "integer", "minimum": 0 },
+              "train_text_overlap": { "type": "integer", "const": 0 },
+              "train_speaker_overlap": { "type": "integer", "minimum": 0 },
+              "refs_sha256": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "exams": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/examEntry"
+      }
+    },
+    "systems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/systemEntry"
+      }
+    }
+  },
+  "$defs": {
+    "examEntry": {
+      "type": "object",
+      "required": ["id", "label", "short", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "short": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "systemEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "family",
+        "mine",
+        "size",
+        "detail",
+        "decoder",
+        "availability",
+        "evidence",
+        "metrics"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "enum": ["tiny", "large", "both"] },
+        "mine": { "type": "boolean" },
+        "size": { "type": "string", "minLength": 1 },
+        "detail": { "type": "string", "minLength": 1 },
+        "decoder": { "type": "string", "minLength": 1 },
+        "availability": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "string", "minLength": 1 },
+        "metrics": {
+          "type": "object",
+          "required": ["slr54", "fleurs", "cv17", "iv_text", "iv_official"],
+          "additionalProperties": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 200
+          },
+          "properties": {
+            "slr54": { "type": ["number", "null"], "minimum": 0, "maximum": 200 },
+            "fleurs": { "type": ["number", "null"], "minimum": 0, "maximum": 200 },
+            "cv17": { "type": ["number", "null"], "minimum": 0, "maximum": 200 },
+            "iv_text": { "type": ["number", "null"], "minimum": 0, "maximum": 200 },
+            "iv_official": { "type": ["number", "null"], "minimum": 0, "maximum": 200 }
+          }
+        }
+      }
+    }
+  }
+}

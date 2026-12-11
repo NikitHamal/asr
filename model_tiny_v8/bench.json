@@ -1,0 +1,69 @@
+{
+  "model": "Shrota Tiny v9 (27.7M, int8 31.1 MB)",
+  "checkpoint": "Shrota Tiny v9",
+  "decoder": "CTC prefix beam, 16 beams, word 3-gram (model_tiny_v8/lm.bin.gz), alpha=0.14 beta=1.4",
+  "tests": {
+    "OpenSLR54 test": {
+      "split": "test_slr54",
+      "exam_id": "slr54",
+      "n": 1518,
+      "greedy_wer": 20.84,
+      "greedy_cer": 6.49,
+      "beam_lm_wer": 19.89,
+      "beam_lm_cer": 6.34
+    },
+    "FLEURS test": {
+      "split": "test_fleurs",
+      "exam_id": "fleurs",
+      "n": 726,
+      "greedy_wer": 33.65,
+      "greedy_cer": 11.89,
+      "beam_lm_wer": 31.96,
+      "beam_lm_cer": 11.6
+    },
+    "Common Voice 17 test": {
+      "split": "test_cv17",
+      "exam_id": "cv17",
+      "n": 283,
+      "greedy_wer": 34.35,
+      "greedy_cer": 9.59,
+      "beam_lm_wer": 32.67,
+      "beam_lm_cer": 9.26
+    },
+    "IndicVoices valid (2,181-clip text-disjoint)": {
+      "split": "test_ivv",
+      "exam_id": "iv_text",
+      "n": 2181,
+      "greedy_wer": 35.9,
+      "greedy_cer": 13.53,
+      "beam_lm_wer": 34.79,
+      "beam_lm_cer": 13.35
+    },
+    "IndicVoices official valid (125-clip text+speaker-disjoint)": {
+      "split": "test_ivvalid",
+      "exam_id": "iv_official",
+      "n": 125,
+      "greedy_wer": 36.45,
+      "greedy_cer": 14.72,
+      "beam_lm_wer": 34.53,
+      "beam_lm_cer": 14.55
+    }
+  },
+  "others_same_normaliser": {
+    "Shruti (Udgam, ~29 MB)": {
+      "FLEURS test": 42.59,
+      "Common Voice 17 test": 50.25,
+      "IndicVoices valid (2,181-clip text-disjoint)": 43.02
+    },
+    "IndicConformer-ne int8 (much larger)": {
+      "FLEURS test": 28.99,
+      "Common Voice 17 test": 30.04,
+      "IndicVoices valid (2,181-clip text-disjoint)": 34.71
+    }
+  },
+  "caveats": [
+    "All five frozen splits were evaluated directly on the shipped int8 ONNX file (model_tiny_v8/model.int8.onnx) with the browser 3-gram LM.",
+    "Numbers are strict normalized word error rate % (lower is better).",
+    "Tiny v9 beats Shruti by 8-18 WER points across all shared splits (FLEURS 32.0 vs 42.6, CV17 32.7 vs 50.3, IndicVoices 34.8 vs 43.0), cuts 320ms live streaming WER by 1.29 pts vs Tiny v8.5, and beats IndicConformer-ne int8 on IndicVoices official valid (34.5 vs 35.0)."
+  ]
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shrota — Nepali speech to text</title>
+  <meta name="description" content="Nepali speech recognition that runs in your browser. Devanagari and Romanized output, no uploads.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cpath d='M6 17h3l3-8 4 14 4-11 2 5h4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#transcribe">Skip to content</a>
+
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="logo" href="#top" aria-label="Shrota">shrota</a>
+      <nav aria-label="Sections">
+        <a href="#transcribe">Transcribe</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#samples">Samples</a>
+      </nav>
+      <a class="bar-link" href="https://github.com/NikitHamal/asr" rel="noreferrer">GitHub</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <p class="kicker mono">Nepali ASR · Tiny v9 &amp; v8.5</p>
+      <h1>Nepali speech to text.<br>On your device.</h1>
+      <p class="lede">Record or upload audio and get Devanagari and Romanized text. The model runs in your browser, so your audio is never uploaded.</p>
+      <ul class="facts mono" aria-label="Key facts">
+        <li><b>31 MB</b> acoustic model + <b>11 MB</b> runtime</li>
+        <li><b>+29 MB</b> optional LM</li>
+        <li><b>0</b> uploads</li>
+        <li><b>2</b> scripts</li>
+      </ul>
+    </section>
+
+    <section class="wrap block" id="transcribe" aria-labelledby="t-h">
+      <h2 id="t-h" class="sr-only">Transcribe</h2>
+      <div class="panel">
+        <div class="model-row">
+          <div class="model-id">
+            <span class="dot" id="modelDot" aria-hidden="true"></span>
+            <div>
+              <select id="modelSelect" class="select model-select" aria-label="Model version"><option value="model_tiny_v8">Shrota Tiny v9 (Latest)</option><option value="model_tiny_v85">Shrota Tiny v8.5</option></select>
+              <span class="muted" id="modelState">Not loaded · 31 MB model + 11 MB runtime (cached locally)</span>
+              <span class="model-sub" id="modelSub">LM (+29 MB) downloads only for Beam + LM</span>
+            </div>
+          </div>
+          <div class="model-actions">
+            <button class="btn primary" id="loadBtn" type="button">Load model</button>
+            <button class="btn" id="cancelBtn" type="button" hidden>Cancel</button>
+          </div>
+        </div>
+        <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
+
+        <div class="inputs">
+          <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an audio file or drop one here">
+            <input id="file" type="file" accept="audio/*,video/*" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <strong>Drop audio or choose a file</strong>
+            <span class="muted">WAV, MP3, M4A, OGG, WebM · up to 200 MB</span>
+          </div>
+          <div class="rec">
+            <button class="rec-btn" id="recBtn" type="button" aria-label="Start recording">
+              <span class="rec-ico" aria-hidden="true"></span>
+            </button>
+            <strong id="recLabel">Record</strong>
+            <span class="muted" id="recHint">Tap to start · transcribed when you stop</span>
+            <div class="meter" aria-hidden="true"><i id="level"></i></div>
+          </div>
+        </div>
+
+        <div class="tools">
+          <div class="tools-inline">
+            <div class="seg" role="group" aria-label="Decoder" id="decoderSeg">
+              <button type="button" data-mode="greedy" aria-pressed="true">Greedy</button>
+              <button type="button" data-mode="beam" aria-pressed="false">Beam + LM (+29 MB)</button>
+            </div>
+            <span class="muted tools-label" id="liveLabel">Live captions</span>
+            <div class="seg" id="liveSeg" role="group" aria-labelledby="liveLabel" title="Off: record, then transcribe the whole clip (most accurate). On: see text while you speak (a little less accurate).">
+              <button type="button" data-live="off" aria-pressed="true">Off</button>
+              <button type="button" data-live="on" aria-pressed="false">On</button>
+            </div>
+          </div>
+          <div class="tools-right">
+            <span class="muted tools-label">Romanization</span>
+            <div class="seg" id="styleSeg" role="group" aria-label="Romanization style">
+              <button type="button" data-style="standard" aria-pressed="true">Standard</button>
+              <button type="button" data-style="casual" aria-pressed="false">Casual</button>
+            </div>
+          </div>
+        </div>
+        <p class="status mono" id="status" role="status" aria-live="polite" hidden></p>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="result-head">
+          <h3>Transcript</h3>
+          <div class="chips mono" id="stats"></div>
+        </div>
+        <div class="cols">
+          <article class="card">
+            <header><span>Devanagari</span><button class="link" type="button" data-copy="deva">Copy</button></header>
+            <p class="text deva" id="deva" lang="ne"></p>
+          </article>
+          <article class="card">
+            <header>
+              <span id="romHead">Romanized · Standard</span>
+              <button class="link" type="button" data-copy="rom">Copy</button>
+            </header>
+            <p class="text" id="rom"></p>
+          </article>
+        </div>
+        <audio id="player" controls hidden></audio>
+      </div>
+      <p class="note muted">Works in current Chrome, Edge, Firefox and Safari. Recording needs HTTPS or localhost and microphone permission.</p>
+    </section>
+
+    <section class="wrap block" id="benchmarks" aria-labelledby="b-h">
+      <div class="head">
+        <h2 id="b-h">Benchmarks</h2>
+        <p class="muted">Word error rate in percent, lower is better. A dash means not measured.</p>
+      </div>
+      <div class="controls">
+        <div class="seg" id="familySeg" role="group" aria-label="Which systems">
+          <button type="button" data-family="tiny" aria-pressed="true">Tiny size</button>
+          <button type="button" data-family="all" aria-pressed="false">All systems</button>
+        </div>
+        <label class="select">
+          <span class="muted">Chart</span>
+          <select id="examSelect" aria-label="Dataset for the chart"></select>
+        </label>
+      </div>
+      <div class="bench">
+        <div class="chart card" id="chart" aria-live="polite"></div>
+        <div class="table-wrap card" tabindex="0" role="region" aria-label="Benchmark table, scrolls horizontally">
+          <table id="table"></table>
+        </div>
+      </div>
+      <details class="how">
+        <summary>How these were measured</summary>
+        <p id="method"></p>
+        <p id="caveat" class="muted"></p>
+        <p class="muted">Sources: <a href="benchmarks.json">benchmarks.json</a>, <a href="model_tiny_v8/bench.json">Tiny v9 report</a>.</p>
+      </details>
+    </section>
+
+    <section class="wrap block" id="samples" aria-labelledby="s-h">
+      <div class="head">
+        <h2 id="s-h">Samples</h2>
+        <p class="muted">Clips from held-out test sets. Run Tiny on any clip and compare with the reference.</p>
+      </div>
+      <div class="controls">
+        <label class="select">
+          <span class="muted">Dataset</span>
+          <select id="sampleFilter" aria-label="Sample dataset"><option value="all">All</option></select>
+        </label>
+        <span class="muted mono" id="sampleCount"></span>
+      </div>
+      <div class="grid" id="sampleGrid"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="logo">shrota</span>
+      <span class="muted" id="foot">Tiny v8.5 · int8 · runs in your browser</span>
+      <a href="https://github.com/NikitHamal/asr" rel="noreferrer">Source</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

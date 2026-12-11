@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nikithamal.github.io/schemas/model-manifest.v1.schema.json",
+  "title": "Model Manifest v1",
+  "description": "Canonical additive manifest schema unifying ASR (Shrota) and TTS (Sakhiya) model tiers while preserving legacy keys.",
+  "type": "object",
+  "required": ["schema_version", "modality", "manifest_v1"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "model-manifest.v1"
+    },
+    "modality": {
+      "type": "string",
+      "enum": ["asr", "tts"]
+    },
+    "manifest_v1": {
+      "type": "object",
+      "required": ["schema_version", "modality", "models"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "model-manifest.v1"
+        },
+        "modality": {
+          "type": "string",
+          "enum": ["asr", "tts"]
+        },
+        "default_model": {
+          "type": ["string", "null"]
+        },
+        "note": {
+          "type": ["string", "null"]
+        },
+        "models": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/modelEntry"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nullableNumber": {
+      "type": ["number", "null"]
+    },
+    "voiceEntry": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": ["string", "null"] },
+        "gender": { "type": ["string", "null"] },
+        "language": { "type": ["string", "null"] }
+      }
+    },
+    "audioContract": {
+      "type": "object",
+      "required": ["sample_rate_hz", "channels", "amplitude_range"],
+      "additionalProperties": true,
+      "properties": {
+        "sample_rate_hz": { "type": "integer", "minimum": 8000 },
+        "channels": { "type": "integer", "minimum": 1 },
+        "amplitude_range": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number" }
+        },
+        "amplitude_scale": { "type": ["number", "null"] },
+        "mastering": { "type": ["string", "null"] },
+        "eval_clean_supported": { "type": "boolean" }
+      }
+    },
+    "modelEntry": {
+      "type": "object",
+      "required": ["id", "modality", "precision", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": ["string", "null"] },
+        "modality": { "type": "string", "enum": ["asr", "tts"] },
+        "dir": { "type": ["string", "null"] },
+        "precision": {
+          "type": "string",
+          "enum": ["int8", "fp16", "fp32", "q8_0", "mixed"]
+        },
+        "ready": { "type": "boolean" },
+        "desc": { "type": ["string", "null"] },
+        "size": {
+          "type": "object",
+          "required": ["mb"],
+          "additionalProperties": false,
+          "properties": {
+            "bytes": { "type": ["integer", "null"], "minimum": 0 },
+            "int8_bytes": { "type": ["integer", "null"], "minimum": 0 },
+            "fp16_bytes": { "type": ["integer", "null"], "minimum": 0 },
+            "mb": { "type": "number", "minimum": 0 },
+            "onnx_mb": { "type": ["number", "null"], "minimum": 0 },
+            "gguf_exact_mb": { "type": ["number", "null"], "minimum": 0 },
+            "gguf_f16_mb": { "type": ["number", "null"], "minimum": 0 }
+          }
+        },
+        "latency": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rtf": { "$ref": "#/$defs/nullableNumber" },
+            "rtf_onnx": { "$ref": "#/$defs/nullableNumber" },
+            "rtf_ggml_mt": { "$ref": "#/$defs/nullableNumber" }
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "wer": { "$ref": "#/$defs/nullableNumber" },
+            "wer_all": { "$ref": "#/$defs/nullableNumber" },
+            "cer": { "$ref": "#/$defs/nullableNumber" },
+            "utmos": { "$ref": "#/$defs/nullableNumber" },
+            "ne_pcer": { "$ref": "#/$defs/nullableNumber" },
+            "sa_pcer": { "$ref": "#/$defs/nullableNumber" },
+            "ggml_min_cosine_exact": { "$ref": "#/$defs/nullableNumber" },
+            "closed_loop_wer": { "$ref": "#/$defs/nullableNumber" },
+            "closed_loop_cer": { "$ref": "#/$defs/nullableNumber" }
+          }
+        },
+        "voices": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/voiceEntry" }
+        },
+        "artifacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "variant": { "type": ["string", "null"] },
+            "params": { "type": ["integer", "null"], "minimum": 0 },
+            "gguf_file": { "type": ["string", "null"] },
+            "parts": {
+              "type": ["array", "null"],
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "audio_contract": {
+          "$ref": "#/$defs/audioContract"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "default": "model_tiny_v8",
+  "models": [
+    "model_tiny_v8",
+    "shrota_large"
+  ],
+  "note": "Shrota ASR model manifest (model-manifest.v1). Metrics are populated atomically by tools/publish_benchmarks.py.",
+  "schema_version": "model-manifest.v1",
+  "modality": "asr",
+  "manifest_v1": {
+    "schema_version": "model-manifest.v1",
+    "modality": "asr",
+    "default_model": "model_tiny_v8",
+    "note": "Shrota ASR model manifest (model-manifest.v1). Metrics are populated atomically by tools/publish_benchmarks.py.",
+    "models": [
+      {
+        "id": "model_tiny_v8",
+        "label": "Shrota Tiny v9 (27.7M)",
+        "modality": "asr",
+        "dir": "model_tiny_v8/",
+        "precision": "int8",
+        "ready": true,
+        "desc": "Tiny v9 · 27.7M streaming Conformer-CTC · int8 (31.1 MB) · runs locally in your browser",
+        "size": {
+          "bytes": 31131292,
+          "int8_bytes": 31131292,
+          "fp16_bytes": null,
+          "mb": 31.1,
+          "onnx_mb": 31.1
+        },
+        "latency": {
+          "rtf": null,
+          "rtf_onnx": null,
+          "rtf_ggml_mt": null
+        },
+        "metrics": {
+          "wer": 30.77,
+          "wer_all": 30.77,
+          "cer": 11.02,
+          "utmos": null,
+          "ne_pcer": null,
+          "sa_pcer": null,
+          "closed_loop_wer": null,
+          "closed_loop_cer": null
+        },
+        "voices": [],
+        "artifacts": {
+          "variant": "conformer-ctc",
+          "params": 27651680,
+          "gguf_file": null,
+          "parts": [
+            "model.int8.onnx"
+          ]
+        },
+        "audio_contract": {
+          "sample_rate_hz": 16000,
+          "channels": 1,
+          "amplitude_range": [
+            -1.0,
+            1.0
+          ],
+          "amplitude_scale": 1.0,
+          "mastering": "logmel_cmvn",
+          "eval_clean_supported": true
+        }
+      },
+      {
+        "id": "shrota_large",
+        "label": "Shrota Large (580M, research)",
+        "modality": "asr",
+        "dir": null,
+        "precision": "fp16",
+        "ready": false,
+        "desc": "580M-parameter research model · not released (benchmarks only)",
+        "size": {
+          "bytes": null,
+          "int8_bytes": null,
+          "fp16_bytes": null,
+          "mb": 0.0,
+          "onnx_mb": null
+        },
+        "latency": {
+          "rtf": null,
+          "rtf_onnx": null,
+          "rtf_ggml_mt": null
+        },
+        "metrics": {
+          "wer": 23.76,
+          "wer_all": 23.76,
+          "cer": null,
+          "utmos": null,
+          "ne_pcer": null,
+          "sa_pcer": null,
+          "closed_loop_wer": null,
+          "closed_loop_cer": null
+        },
+        "voices": [],
+        "artifacts": {
+          "variant": "w2v-ctc",
+          "params": 580000000,
+          "gguf_file": null,
+          "parts": null
+        },
+        "audio_contract": {
+          "sample_rate_hz": 16000,
+          "channels": 1,
+          "amplitude_range": [
+            -1.0,
+            1.0
+          ],
+          "amplitude_scale": 32768.0,
+          "mastering": "kaldi_fbank_32768",
+          "eval_clean_supported": true
+        }
+      }
+    ]
+  }
+}

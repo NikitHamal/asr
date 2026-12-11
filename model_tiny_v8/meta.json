@@ -1,0 +1,25 @@
+{
+  "label": "Shrota Tiny v9 (27.7M)",
+  "build": "Tiny v9 · 27.7M streaming Conformer-CTC · int8 (31.1 MB) · runs locally in your browser",
+  "type": "conformer-ctc",
+  "alpha": 0.14,
+  "beta": 1.4,
+  "size_mb": 31,
+  "parts": [
+    "model.int8.onnx"
+  ],
+  "lm_url": "model_tiny_v8/lm.bin.gz",
+  "lm_size_mb": 27,
+  "stream_onnx": "model.stream.int8.onnx",
+  "stream_size_mb": 31,
+  "stream_cfg": {
+    "chunk_frames": 8,
+    "left_chunks": 32,
+    "max_cache_len": 256,
+    "n_layers": 14,
+    "n_heads": 4,
+    "d_model": 288,
+    "conv_kernel": 31,
+    "n_mels": 80
+  }
+}

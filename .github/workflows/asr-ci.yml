@@ -1,0 +1,23 @@
+name: ASR CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-asr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked Node dependencies
+        run: npm ci
+      - name: Run ASR unit tests (CTC, features, LM)
+        run: node --test tests/ctc.test.mjs tests/features.test.mjs tests/lm.test.mjs
+      - name: Run linguistic parity test
+        run: node tests/test_linguistic_parity.mjs
