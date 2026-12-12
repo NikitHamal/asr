@@ -65,3 +65,6 @@ python3 -m unittest tests/test_publish_benchmarks.py
 | `js/ctc.js`, `js/lm.js`, `js/features.js`, `js/boundary.js`, `js/romanize.js` | Prefix beam decoder, 3-gram LM, log-mel features, boundary rules, and romanization |
 | `model_tiny_v8/`, `model_tiny_v85/` | Shipped INT8 ONNX models (Tiny v9 & Tiny v8.5), tokenizers, CMVN, and shared 3-gram LM |
 | `samples/`, `benchmarks.json`, `tiers.json` | Held-out demo clips and schema-validated benchmark/model manifests |
+## License
+
+Code is MIT (see [LICENSE](LICENSE)). Model weights and language model assets are under the [Shrota Model License](LICENSE-MODELS.md): free for personal, educational, and commercial use with credit ("Powered by Shrota" + link), no redistribution of modified weights, and no training other speech models on them.
