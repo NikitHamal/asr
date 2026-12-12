@@ -264,3 +264,5 @@ tr.mine td:first-child { background: var(--soft); font-weight: 600; }
 }
 
 .model-select { font-weight: 600; min-height: 36px; padding: 4px 10px; max-width: 100%; }
+
+.result-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

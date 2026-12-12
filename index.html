@@ -88,6 +88,11 @@
               <button type="button" data-live="off" aria-pressed="true">Off</button>
               <button type="button" data-live="on" aria-pressed="false">On</button>
             </div>
+            <span class="muted tools-label" id="whisperLabel">Whisper boost</span>
+            <div class="seg" id="whisperSeg" role="group" aria-labelledby="whisperLabel" title="Lifts quiet speech and whispers while disabling aggressive browser noise gating.">
+              <button type="button" data-whisper="on" aria-pressed="true">On</button>
+              <button type="button" data-whisper="off" aria-pressed="false">Off</button>
+            </div>
           </div>
           <div class="tools-right">
             <span class="muted tools-label">Romanization</span>
@@ -103,7 +108,11 @@
       <div class="result" id="result" hidden>
         <div class="result-head">
           <h3>Transcript</h3>
-          <div class="chips mono" id="stats"></div>
+          <div class="result-actions">
+            <div class="chips mono" id="stats"></div>
+            <button class="link" id="copyBothBtn" type="button">Copy both</button>
+            <button class="link" id="downloadTxtBtn" type="button">Download .txt</button>
+          </div>
         </div>
         <div class="cols">
           <article class="card">
@@ -120,7 +129,7 @@
         </div>
         <audio id="player" controls hidden></audio>
       </div>
-      <p class="note muted">Works in current Chrome, Edge, Firefox and Safari. Recording needs HTTPS or localhost and microphone permission.</p>
+      <p class="note muted">Works in current Chrome, Edge, Firefox and Safari. Press Space to start or stop recording. Needs HTTPS or localhost and microphone permission.</p>
     </section>
 
     <section class="wrap block" id="benchmarks" aria-labelledby="b-h">
@@ -171,7 +180,7 @@
   <footer class="foot">
     <div class="wrap foot-in">
       <span class="logo">shrota</span>
-      <span class="muted" id="foot">Tiny v8.5 · int8 · runs in your browser</span>
+      <span class="muted" id="foot">Shrota · int8 · runs in your browser</span>
       <a href="https://github.com/NikitHamal/asr" rel="noreferrer">Source</a>
     </div>
   </footer>

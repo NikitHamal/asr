@@ -1,5 +1,6 @@
 import { Shrota, decodeAudio } from "./engine.js";
 import { wer } from "./ctc.js";
+import { enhanceWave, meterPercentFromByteTimeDomain } from "./audio-enhance.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -25,6 +26,7 @@ const state = {
   style: store.get("style", "standard") === "casual" ? "casual" : "standard",
   // Live captions are opt-in: by default we record, then transcribe the whole clip offline (lower WER).
   live: store.get("live", "off") === "on",
+  whisper: store.get("whisper", "on") !== "off",
   last: null,
   playerUrl: null,
   samples: [],
@@ -116,6 +118,8 @@ function paintModel() {
         ? (state.live ? "Tap to start · live captions on" : "Tap to start · transcribed when you stop")
         : (state.live ? "Tap to start · auto-loads model, live captions on" : "Tap to start · auto-loads model, transcribed when you stop");
   $("#progress").hidden = !downloading;
+  const foot = $("#foot");
+  if (foot && MODELS[state.model]) foot.textContent = `${MODELS[state.model].label} · int8 · runs in your browser`;
 }
 function onLoadStatus(text) {
   setStatus(text);
@@ -233,8 +237,13 @@ function showResult(result, url) {
   const sec = Number(result.ms || 0) / 1000;
   const chips = $("#stats");
   chips.replaceChildren(
-    ...[`${audio.toFixed(1)}s audio`, `${sec.toFixed(2)}s compute`, sec > 0 ? `${(audio / sec).toFixed(0)}× realtime` : null, result.mode]
-      .filter(Boolean).map((t) => el("span", { text: t })),
+    ...[
+      `${audio.toFixed(1)}s audio`,
+      `${sec.toFixed(2)}s compute`,
+      sec > 0 ? `${(audio / sec).toFixed(0)}× realtime` : null,
+      result.mode,
+      result.boostDb ? `+${result.boostDb} dB whisper boost` : null,
+    ].filter(Boolean).map((t) => el("span", { text: t })),
   );
   if (url) setPlayer(url);
   $("#result").scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -268,7 +277,9 @@ async function transcribe(wave, url) {
       await loadLanguageModel();
     }
     setStatus("Transcribing…");
-    const result = await engine.transcribe(wave, { mode: state.mode, transfer: true }, onLoadStatus);
+    const enhanced = enhanceWave(wave, { enabled: state.whisper });
+    const result = await engine.transcribe(enhanced.pcm, { mode: state.mode, transfer: true }, onLoadStatus);
+    if (enhanced.boosted) result.boostDb = enhanced.gainDb;
     showResult(result, url);
     setStatus("");
   } catch (error) {
@@ -314,7 +325,7 @@ async function toggleRecording() {
   const btn = $("#recBtn");
   let stream, ctx;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: !state.whisper, autoGainControl: true, channelCount: 1 } });
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     await ctx.resume();
     if (!ctx.audioWorklet) throw new Error("AudioWorklet is not supported in this browser");
@@ -323,7 +334,7 @@ async function toggleRecording() {
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 512;
     source.connect(analyser);
-    const worklet = new AudioWorkletNode(ctx, "pcm-chunk-processor", { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
+    const worklet = new AudioWorkletNode(ctx, "pcm-chunk-processor", { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, processorOptions: { whisperBoost: state.whisper } });
     const mute = ctx.createGain();
     mute.gain.value = 0;
     source.connect(worklet); worklet.connect(mute); mute.connect(ctx.destination);
@@ -383,9 +394,7 @@ async function toggleRecording() {
     const buf = new Uint8Array(analyser.fftSize);
     const tick = () => {
       analyser.getByteTimeDomainData(buf);
-      let peak = 0;
-      for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
-      $("#level").style.width = `${Math.min(100, peak * 1.6)}%`;
+      $("#level").style.width = `${meterPercentFromByteTimeDomain(buf).toFixed(1)}%`;
       const now = performance.now();
       if (activeMode === "record-only" && !stopping && now - lastTimer > 250) {
         lastTimer = now;
@@ -636,6 +645,48 @@ $$("#liveSeg button").forEach((b) => b.addEventListener("click", () => {
   syncLive();
 }));
 syncLive();
+function syncWhisper() {
+  store.set("whisper", state.whisper ? "on" : "off");
+  setPressed($$("#whisperSeg button"), (b) => (b.dataset.whisper === "on") === state.whisper);
+}
+$$("#whisperSeg button").forEach((b) => b.addEventListener("click", () => {
+  if (state.recording) return toast("Stop the current recording first.");
+  state.whisper = b.dataset.whisper === "on";
+  syncWhisper();
+  toast(state.whisper ? "Whisper boost on (soft voices lifted)." : "Whisper boost off.");
+}));
+syncWhisper();
+$("#copyBothBtn")?.addEventListener("click", async () => {
+  if (!state.last?.devanagari) return toast("Nothing to copy yet.");
+  const deva = $("#deva").textContent.trim();
+  const rom = $("#rom").textContent.trim();
+  const text = rom ? `${deva}\n\n${rom}` : deva;
+  try { await navigator.clipboard.writeText(text); toast("Copied both scripts."); } catch { toast("Couldn't access the clipboard."); }
+});
+$("#downloadTxtBtn")?.addEventListener("click", () => {
+  if (!state.last?.devanagari) return toast("Nothing to download yet.");
+  const deva = $("#deva").textContent.trim();
+  const rom = $("#rom").textContent.trim();
+  const content = rom ? `${deva}\n\n${rom}\n` : `${deva}\n`;
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `shrota-transcript-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.txt`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && (state.loading || state.lmLoading)) {
+    cancelDownload();
+    return;
+  }
+  if (e.code === "Space" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(tag)) return;
+    e.preventDefault();
+    void toggleRecording();
+  }
+});
 $$("#styleSeg button").forEach((b) => b.addEventListener("click", () => { state.style = b.dataset.style; store.set("style", state.style); paintRoman(); }));
 $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   const text = $(b.dataset.copy === "deva" ? "#deva" : "#rom").textContent.trim();
