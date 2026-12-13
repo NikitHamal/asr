@@ -1,42 +1,42 @@
 {
- "alpha": 0.2,
- "beta": 2.5,
+ "alpha": 0.14,
+ "beta": 1.4,
  "samples": [
   {
    "file": "samples/test_fleurs_00.wav",
    "split": "test_fleurs",
    "dur": 8.7,
    "ref": "प्रायः चट्टानमा वा यस्तै प्रकारमा चीर प्रवाह समुद्र किनारमा छालहरूले छोड्दै आएको प्रवाह हो",
-   "greedy": "प्रालह चप्तानमा वा यस्तै प्रकारमा चिर प्रवाह समुद्र किनारमा छालहरूले छोड्दै आएको प्रवाहहरू",
-   "beam": "प्रालह चप्तानमा वा यस्तै प्रकारमा चिर प्रवाह समुद्र किनारमा छालहरूले छोड्दै आएको प्रवाह र",
-   "rom_standard": "pralah chaptanama ba yastai prakarama chir prawah samudra kinarama chhalaharule chhoddai aaeko prawah ra",
-   "rom_casual": "pralah chaptanama ba yastai prakarama chir prawah samudra kinarama xalaharule xoddai aeko prawah ra",
-   "wer_greedy": 35.714,
-   "wer_beam": 28.571
+   "greedy": "प्राय चट्टानमा वा यस्तै प्रकारमा चिर प्रवाह समुद्र किनारमा छालहरूले छोड्दै आएको प हो",
+   "beam": "प्रायः चट्टानमा वा यस्तै प्रकारमा चिर प्रवाह समुद्र किनारमा छालहरूले छोड्दै आएको प हो",
+   "rom_standard": "prayah chattanama ba yastai prakarama chir prabah samudra kinarama chhalaharule chhoddai aaeko pa ho",
+   "rom_casual": "prayah chattanama ba yastai prakarama chir prabah samudra kinarama xalaharule xoddai aeko pa ho",
+   "wer_greedy": 21.429,
+   "wer_beam": 14.286
   },
   {
    "file": "samples/test_fleurs_01.wav",
    "split": "test_fleurs",
    "dur": 8.28,
    "ref": "क्रान्तिकारी पेशापछि पनि सबै पुरुष आवेदकहरूलाई सबैभन्दा धेरै महत्वाकांक्षी र सफल हुनका लागि खुल्ला थियो",
-   "greedy": "कान्तिकानी पेसापछि पनि सबैन सरिदाकरलई सबैभन्दा धेरै महत्त्वा कांशी र सफल हुनका लागि कुल्ना थियो",
-   "beam": "कान ति कानी पेसा पछि पनि सबै न रिदाकरलाईसबैभन्दा धेरै महत्त्व कांशी र सफल हुनका लागि कुल्ला थियो",
-   "rom_standard": "kan ti kani pesa pachhi pani sabai na ridakaralaisabaibhanda dherai mahattwa kanshi ra saphal hunaka lagi kulla thiyo",
-   "rom_casual": "kan ti kani pesa paxi pani sabai na ridakaralaisabaibhanda dherai mahattwa kansi ra safal hunaka lagi kulla thiyo",
-   "wer_greedy": 53.333,
-   "wer_beam": 73.333
+   "greedy": "कान्तिकारी पेसापछि पनि सबै पुरुष आवेनाहरूलाई सबैभन्दा धेरै महत्त्वकांशी र सफल हुनका लागि खुल्ल थियो",
+   "beam": "कान्तिकारी पेसापछि पनि सबै पुरुष आवेनाहरूलाई सबैभन्दा धेरै महत्त्वकांशी र सफल हुनका लागि खुला थियो",
+   "rom_standard": "kantikari pesapachhi pani sabai purush aawenaharulai sabaibhanda dherai mahattwakanshi ra saphal hunaka lagi khula thiyo",
+   "rom_casual": "kantikari pesapaxi pani sabai purus awenaharulai sabaibhanda dherai mahattwakansi ra safal hunaka lagi khula thiyo",
+   "wer_greedy": 33.333,
+   "wer_beam": 33.333
   },
   {
    "file": "samples/test_fleurs_02.wav",
    "split": "test_fleurs",
    "dur": 10.26,
    "ref": "मस्तिष्क प्याथोलोजी र व्यवहारबिचको पारस्परिक सम्बन्धले वैज्ञानिकहरूलाई उनीहरूको अनुसन्धानमा सहयोग गर्दछ",
-   "greedy": "मस त्यशको व्यातको मेजी र व्यवहारव्यवहारबीचको आरसमरिक सम्बन्धरी वैज्ञानिकहरूलाई उनीहरूको अनुसन्तानमा सैनो गर्दछ",
-   "beam": "म त्यसको व्यातको मेजी र व्यवहार व्यवहार बीचको आरासमरिक सम्बन्धरी वैज्ञानिकहरूलाई उनीहरूको अनुसन्धानमा सिनो गर्दछ",
-   "rom_standard": "ma tyasako wyatako meji ra wyawahar wyawahar bichako aarasamarik sambandhari baigyanikaharulai uniharuko anusandhanama sino gardachh",
-   "rom_casual": "ma tyasako wyatako meji ra wyawahar wyawahar bichako arasamarik sambandhari baigyanikaharulai uniharuko anusandhanama sino gardax",
-   "wer_greedy": 81.818,
-   "wer_beam": 90.909
+   "greedy": "मस्तषक प्यात निजी र व्यवहारमा विभागगीचको फारसमरिक सम्बन्धले वैज्ञानिकहरूलाई उनीहरूको अनुसन्धानमा सहयोग गर्दछ",
+   "beam": "मस्तिष्क प्यात निजी र व्यवहारमा विभागगीचको फारसमरिक सम्बन्धले वैज्ञानिकहरूलाई उनीहरूको अनुसन्धानमा सहयोग गर्दछ",
+   "rom_standard": "mastishka pyat niji ra byabaharama bibhagagichako pharasamarik sambandhale baigyanikaharulai uniharuko anusandhanama sahayog gardachh",
+   "rom_casual": "mastiska pyat niji ra byabaharama bibhagagichako farasamarik sambandhale baigyanikaharulai uniharuko anusandhanama sahayog gardax",
+   "wer_greedy": 54.545,
+   "wer_beam": 45.455
   },
   {
    "file": "samples/test_slr54_03.wav",
@@ -47,8 +47,8 @@
    "beam": "धर्मशाला पनि बनाउन",
    "rom_standard": "dharmashala pani banaun",
    "rom_casual": "dharmasala pani banaun",
-   "wer_greedy": 0.0,
-   "wer_beam": 0.0
+   "wer_greedy": 0,
+   "wer_beam": 0
   },
   {
    "file": "samples/test_slr54_04.wav",
@@ -59,8 +59,8 @@
    "beam": "महाभारतमा लेखिएको छ कि",
    "rom_standard": "mahabharatama lekhieko chha ki",
    "rom_casual": "mahabharatama lekhieko xa ki",
-   "wer_greedy": 0.0,
-   "wer_beam": 0.0
+   "wer_greedy": 0,
+   "wer_beam": 0
   },
   {
    "file": "samples/test_slr54_05.wav",
@@ -71,19 +71,19 @@
    "beam": "सम्बन्धहरूको जटिल नियम",
    "rom_standard": "sambandhaharuko jatil niyam",
    "rom_casual": "sambandhaharuko jatil niyam",
-   "wer_greedy": 0.0,
-   "wer_beam": 0.0
+   "wer_greedy": 0,
+   "wer_beam": 0
   },
   {
    "file": "samples/test_cv17_06.wav",
    "split": "test_cv17",
    "dur": 3.06,
    "ref": "चल्यो हावा सरर",
-   "greedy": "चल्यो हाउरा सररग",
-   "beam": "चल्यो हारा सरर",
-   "rom_standard": "chalyo hara sarar",
-   "rom_casual": "chalyo hara sarar",
-   "wer_greedy": 66.667,
+   "greedy": "चल्यो हावा सरको",
+   "beam": "चल्यो हावा सरहको",
+   "rom_standard": "chalyo hawa sarahako",
+   "rom_casual": "chalyo hawa sarahako",
+   "wer_greedy": 33.333,
    "wer_beam": 33.333
   },
   {
@@ -91,10 +91,10 @@
    "split": "test_cv17",
    "dur": 3.24,
    "ref": "मामाघर गाउँमा छ रमाइलो ठाउँमा छ",
-   "greedy": "मामा घर गाउँमा छ रमाइलो ठाउँमा छ",
-   "beam": "मामा घर गाउँमा छ रमाइलो ठाउँमा छ",
-   "rom_standard": "mama ghar gaunma chha ramailo thaunma chha",
-   "rom_casual": "mama ghar gaunma xa ramailo thaunma xa",
+   "greedy": "मामाघरगाउँमा छ रमाइलो ठाउँमा छ",
+   "beam": "मामाघरगाउँमा छ रमाइलो ठाउँमा छ",
+   "rom_standard": "mamagharagaunma chha ramailo thaunma chha",
+   "rom_casual": "mamagharagaunma xa ramailo thaunma xa",
    "wer_greedy": 33.333,
    "wer_beam": 33.333
   },
@@ -103,12 +103,12 @@
    "split": "test_cv17",
    "dur": 3.17,
    "ref": "पानी आयो भने चाहिँ थाप्नु पर्ने छ",
-   "greedy": "पानी आयो भने चाहिँ थाप्नुपर्नेछ",
-   "beam": "पानी आयो भने चाहिँ थाप्नुपर्ने छ",
-   "rom_standard": "pani aayo bhane chahin thapnuparne chha",
-   "rom_casual": "pani ayo bhane chahin thapnuparne xa",
-   "wer_greedy": 42.857,
-   "wer_beam": 28.571
+   "greedy": "पानी आयो भने चाहिँ थाप्नु पर्ने छ",
+   "beam": "पानी आयो भने चाहिँ थाप्नुपर्नेछ",
+   "rom_standard": "pani aayo bhane chahin thapnuparnechh",
+   "rom_casual": "pani ayo bhane chahin thapnuparnex",
+   "wer_greedy": 0,
+   "wer_beam": 42.857
   }
  ]
 }
