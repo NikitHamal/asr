@@ -465,7 +465,7 @@ async function ensureLM(tier, { tierKey = null, id = null, onStatus = null, sign
       notify("Downloading language model…");
       tier.lmPromise = loadLM(tier.lmUrl, {
         signal: lmController.signal,
-        cacheVersion: tier.cacheVersion,
+        cacheVersion: tier.meta.lm_version || tier.cacheVersion,
         fallbackTotal,
         onProgress: (got, total, info) => {
           if (info && info.fromCache) {
@@ -596,7 +596,10 @@ async function loadTier({ id, tierKey, baseUrl, pageBase, loadLm = false }, sign
       ort.env.wasm.wasmBinary = undefined;
     }
   }
-  if (signal?.aborted) throw createAbortError();
+  if (signal?.aborted) {
+    await tier.session.release();
+    throw createAbortError();
+  }
 
   tiers.set(tierKey, tier);
   if (loadLm) {
@@ -932,6 +935,25 @@ async function maybeRunSlidingWindow(st, { force = false } = {}) {
   }
 }
 
+// Callers may supply arbitrary PCM packet sizes. Only advance the mel history
+// for complete model chunks, padding the last residual once at end of input.
+async function feedStateful(st, pcm, final) {
+  for (let i = 0; i < pcm.length;) {
+    const n = Math.min(st.buffer.length - st.used, pcm.length - i);
+    st.buffer.set(pcm.subarray(i, i + n), st.used);
+    i += n;
+    st.used += n;
+    if (st.used === st.buffer.length) {
+      await processStatefulChunk(st, st.buffer, false);
+      st.used = 0;
+    }
+  }
+  if (final && st.used) {
+    await processStatefulChunk(st, st.buffer.subarray(0, st.used), true);
+    st.used = 0;
+  }
+}
+
 async function drainQueue(st) {
   if (st.processing) return;
   st.processing = true;
@@ -945,16 +967,16 @@ async function drainQueue(st) {
       if (st.recordOnly) {
         // buffer only; transcribed offline on stop
       } else if (st.stateful) {
-        await processStatefulChunk(st, item.pcm, item.finalChunk);
+        if (!st.inferenceError) {
+          try {
+            await feedStateful(st, item.pcm, item.finalChunk);
+          } catch (error) {
+            st.inferenceError = String(error?.message || error);
+            self.postMessage({ type: "stream-error", error: st.inferenceError });
+          }
+        }
       } else if (!item.finalChunk) {
         maybeRunSlidingWindow(st);
-      }
-      if (item.finalChunk) {
-        st.finalReceived = true;
-        if (st.finalResolve) {
-          st.finalResolve();
-          st.finalResolve = null;
-        }
       }
     }
   } finally {
@@ -967,7 +989,13 @@ async function drainQueue(st) {
 }
 
 function enqueueAudioChunk(st, pcm, finalChunk = false) {
-  if (!st) return;
+  if (!st || st.finalReceived) return;
+  // Receipt and inference completion are separate. Slow inference must never
+  // trip the capture timeout once the final packet has arrived.
+  if (finalChunk) {
+    st.finalReceived = true;
+    st.finalResolve?.();
+  }
   const arr = pcm instanceof Float32Array ? pcm : new Float32Array(pcm || 0);
   st.queue.push({ pcm: arr, finalChunk: Boolean(finalChunk) });
   drainQueue(st);
@@ -976,20 +1004,21 @@ function enqueueAudioChunk(st, pcm, finalChunk = false) {
 async function startStream({ id, tierKey, useStreaming = true, livePreview = true }, port) {
   const tier = tiers.get(tierKey);
   if (!tier) throw new Error(`Tier ${tierKey} is not loaded`);
-  if (activeStream && activeStream.audioPort) {
-    activeStream.audioPort.onmessage = null;
-    activeStream.audioPort.close();
-  }
+  if (activeStream) throw new Error("Recording already active");
   // Record-only mode: buffer audio, decode nothing until stop, then run the full offline model.
   const recordOnly = livePreview === false;
   if (!recordOnly && useStreaming !== false && !tier.streamSession && tier.meta && tier.meta.stream_onnx) {
     await ensureStreamSession(tier, id);
   }
+  if (activeStream) throw new Error("Recording already active");
   const stateful = Boolean(!recordOnly && tier.streamSession && useStreaming !== false);
   const st = {
     tier,
     stateful,
     recordOnly,
+    buffer: stateful ? new Float32Array(tier.streamCfg.chunk_frames * SUB_SAMPLES) : null,
+    used: 0,
+    inferenceError: null,
     recorded: [],
     totalSamples: 0,
     queue: [],
@@ -1022,16 +1051,19 @@ async function startStream({ id, tierKey, useStreaming = true, livePreview = tru
   return { streamingMode: recordOnly ? "record-only" : stateful ? "stateful" : "sliding-window" };
 }
 
-async function stopStream({ id = null, mode = "beam", finalize = true, waitFlushMs = 250 }, signal = null) {
+async function stopStream({ id = null, mode = "beam", finalize = true, waitFlushMs = 5000 }, signal = null) {
   const st = activeStream;
   if (!st) return { result: null, pcm: new Float32Array(0), stats: null };
+  if (st.stopping) throw new Error("Recording already stopping");
   st.stopping = true;
-
-  if (st.audioPort && !st.finalReceived) {
+  if (!st.audioPort && !st.finalReceived) enqueueAudioChunk(st, new Float32Array(0), true);
+  if (!st.finalReceived) {
     await new Promise((resolve) => {
-      st.finalResolve = resolve;
-      setTimeout(resolve, waitFlushMs);
+      const timer = setTimeout(resolve, waitFlushMs);
+      st.finalResolve = () => { clearTimeout(timer); resolve(); };
     });
+    st.finalResolve = null;
+    if (!st.finalReceived) st.audioPort.onmessage = null;
   }
   while (st.processing || st.queue.length > 0) {
     await new Promise((resolve) => {
@@ -1049,10 +1081,13 @@ async function stopStream({ id = null, mode = "beam", finalize = true, waitFlush
     st.audioPort = null;
   }
   activeStream = null;
+  if (!st.finalReceived) throw new Error("Recording incomplete: timed out waiting for final audio");
+  if (st.inferenceError && !finalize) throw new Error(st.inferenceError);
 
   const fullWave = concatAll(st.recorded, st.totalSamples);
   const lats = st.chunkLatenciesMs;
   const stats = {
+    inferenceError: st.inferenceError,
     chunks: lats.length,
     avgChunkMs: lats.length ? lats.reduce((a, b) => a + b, 0) / lats.length : 0,
     maxChunkMs: lats.length ? Math.max(...lats) : 0,
@@ -1062,8 +1097,7 @@ async function stopStream({ id = null, mode = "beam", finalize = true, waitFlush
 
   let result = null;
   if (fullWave.length >= SAMPLE_RATE * 0.4) {
-    const shouldFinalizeOffline = finalize && !(st.stateful && mode === "greedy");
-    if (shouldFinalizeOffline) {
+    if (finalize) {
       result = await transcribeTier(st.tier, fullWave, { mode }, (text) => postStatus(id, text), signal);
     } else {
       const deva = st.lastDeva || "";
@@ -1112,7 +1146,16 @@ export async function handleWorkerMessage(e) {
   const controller = new AbortController();
   if (id != null) activeControllers.set(id, controller);
   try {
-    if (type === "load") {
+    if (type === "dispose") {
+      const tier = tiers.get(msg.tierKey);
+      if (tier) {
+        if (activeStream?.tier === tier) throw new Error("Stop recording before disposal");
+        tiers.delete(msg.tierKey);
+        tier.lmController?.abort();
+        await Promise.all([tier.session?.release(), tier.streamSession?.release()]);
+      }
+      self.postMessage({ type: "response", id, ok: true });
+    } else if (type === "load") {
       const res = await loadTier(msg, controller.signal);
       self.postMessage({ type: "response", id, ok: true, data: res });
     } else if (type === "load-lm") {

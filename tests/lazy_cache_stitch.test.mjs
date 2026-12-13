@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import http from "node:http";
 import path from "node:path";
 import test from "node:test";
@@ -120,6 +121,14 @@ async function rpc(payload, ports = []) {
   return { resp, events, id };
 }
 
+test("both models version the LM cache with the shipped file digest", () => {
+  const digest = createHash("sha256").update(fs.readFileSync(path.join(ROOT, "model_tiny_v8/lm.bin.gz"))).digest("hex");
+  for (const dir of ["model_tiny_v8", "model_tiny_v85"]) {
+    const meta = JSON.parse(fs.readFileSync(path.join(ROOT, dir, "meta.json")));
+    assert.equal(meta.lm_version, "sha256-" + digest);
+  }
+});
+
 test("lazy LM: Greedy load makes zero LM requests; Beam + LM fetches LM on demand with byte progress", async () => {
   clearTiers();
   clearLMCache();
@@ -155,6 +164,10 @@ test("lazy LM: Greedy load makes zero LM requests; Beam + LM fetches LM on deman
     const beamRes = await rpc({ type: "transcribe", tierKey, wave: wav, opts: { mode: "beam" } });
     assert.equal(beamRes.resp.ok, true, beamRes.resp.error);
     assert.equal(beamRes.resp.data.mode, "beam+LM");
+    await rpc({ type: "dispose", tierKey });
+    const switched = await rpc({ type: "load", tierKey: "other", baseUrl: srv.origin + "model_tiny_v85/", pageBase: srv.origin, loadLm: true });
+    assert.equal(switched.resp.data.lmReady, true);
+    await rpc({ type: "dispose", tierKey: "other" });
     assert.equal(
       srv.requests.filter((r) => r.path === "/model_tiny_v8/lm.bin.gz").length,
       1,

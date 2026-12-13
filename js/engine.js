@@ -6,9 +6,8 @@ let sharedWorker = null;
 let nextId = 1;
 const pending = new Map();
 const statusListeners = new Map();
-const lmStates = new Map();
-const lmListeners = new Map();
-let partialListener = null;
+const engines = new Set();
+let streamOwner = null;
 
 function makeAbortError(message = "Download cancelled") {
   const err = new Error(message);
@@ -18,23 +17,27 @@ function makeAbortError(message = "Download cancelled") {
 
 function getWorker() {
   if (sharedWorker) return sharedWorker;
-  sharedWorker = new Worker(new URL("./asr-worker.js", import.meta.url), { type: "module" });
+  const worker = new Worker(new URL("./asr-worker.js", import.meta.url), { type: "module" });
+  sharedWorker = worker;
   sharedWorker.onmessage = (e) => {
+    if (worker !== sharedWorker) return;
     const msg = e.data;
     if (!msg) return;
     if (msg.type === "status") {
       const fn = statusListeners.get(msg.id);
       if (fn) fn(msg.text);
     } else if (msg.type === "lm-status") {
-      if (!msg.aborted) lmStates.set(msg.tierKey, msg);
-      const list = lmListeners.get(msg.tierKey);
-      if (list) {
-        if (!msg.aborted) lmListeners.delete(msg.tierKey);
-        for (const fn of list) fn(msg);
+      if (!msg.aborted) {
+        for (const engine of engines) {
+          if (engine.tierKey !== msg.tierKey) continue;
+          engine.lm = Boolean(msg.ok);
+          engine.lmError = msg.ok ? null : new Error(msg.error || "LM load failed");
+        }
       }
-      if (msg.id != null && !pending.has(msg.id)) statusListeners.delete(msg.id);
     } else if (msg.type === "partial") {
-      if (partialListener) partialListener(msg);
+      streamOwner?.onPartial?.(msg);
+    } else if (msg.type === "stream-error") {
+      streamOwner?.onStatus?.("Live captions interrupted. Recovering from recorded audio on Stop.");
     } else if (msg.type === "response") {
       const p = pending.get(msg.id);
       if (!p) return;
@@ -46,8 +49,24 @@ function getWorker() {
       else p.reject(new Error(msg.error || "Worker error"));
     }
   };
-  sharedWorker.onerror = (err) => {
-    console.error("ASR Worker error:", err);
+  worker.onerror = worker.onmessageerror = (event) => {
+    if (sharedWorker !== worker) return;
+    const error = new Error(event.message || "ASR worker stopped unexpectedly");
+    sharedWorker = null;
+    streamOwner = null;
+    worker.terminate();
+    for (const job of pending.values()) {
+      job.cleanup?.();
+      job.reject(error);
+    }
+    pending.clear();
+    statusListeners.clear();
+    const failed = [...engines];
+    engines.clear();
+    for (const engine of failed) {
+      engine.disposed = true;
+      engine.onFailure?.(error);
+    }
   };
   return sharedWorker;
 }
@@ -67,7 +86,14 @@ function callWorker(payload, { transfer = [], onStatus = null, signal = null } =
     }
     pending.set(id, { resolve, reject, cleanup });
     if (onStatus) statusListeners.set(id, onStatus);
-    worker.postMessage({ ...payload, id }, transfer);
+    try {
+      worker.postMessage({ ...payload, id }, transfer);
+    } catch (error) {
+      pending.delete(id);
+      statusListeners.delete(id);
+      cleanup?.();
+      reject(error);
+    }
   });
 }
 
@@ -80,23 +106,23 @@ export class Shrota {
     this.lm = Boolean(info.lmReady);
     this.lmError = info.lmError ? new Error(info.lmError) : null;
 
-    const settled = lmStates.get(tierKey);
-    if (this.lm || this.lmError) {
-      this.lmPromise = Promise.resolve(this.lm ? true : null);
-    } else if (settled) {
-      this.lm = Boolean(settled.ok);
-      this.lmError = settled.ok ? null : new Error(settled.error || "LM load failed");
-      this.lmPromise = Promise.resolve(this.lm ? true : null);
-    } else {
-      this.lmPromise = null;
-      const list = lmListeners.get(tierKey) || [];
-      list.push((msg) => {
-        if (msg.aborted) return;
-        this.lm = Boolean(msg.ok);
-        this.lmError = msg.ok ? null : new Error(msg.error || "LM load failed");
-      });
-      lmListeners.set(tierKey, list);
-    }
+    this.lmPromise = this.lm || this.lmError ? Promise.resolve(this.lm || null) : null;
+    this.disposed = false;
+    engines.add(this);
+  }
+
+  assertReady() {
+    if (this.disposed) throw new Error("ASR engine disposed. Reload the model.");
+  }
+
+  async dispose() {
+    if (this.disposed) return;
+    if (streamOwner === this) throw new Error("Stop recording before disposal");
+    this.disposed = true;
+    this.onFailure = null;
+    engines.delete(this);
+    if ([...engines].some((engine) => engine.tierKey === this.tierKey)) return;
+    await callWorker({ type: "dispose", tierKey: this.tierKey });
   }
 
   static async load(base = "model/", onStatus = () => {}, { loadLm = false, signal = null } = {}) {
@@ -112,6 +138,7 @@ export class Shrota {
 
   /** Lazily download and initialize the optional 3-gram language model for Beam + LM decoding. */
   async loadLM(onStatus = null, { signal = null } = {}) {
+    this.assertReady();
     if (this.lm) return true;
     const res = await callWorker(
       { type: "load-lm", tierKey: this.tierKey },
@@ -125,6 +152,7 @@ export class Shrota {
 
   /** @returns {Promise<{devanagari:string, romanized:{standard:string,casual:string}, ms:number, audioSec:number, mode:string, lmError:string|null}>} */
   async transcribe(wave, opts = {}, onStatus = null) {
+    this.assertReady();
     const { transfer = false, signal = null, ...workerOpts } = opts || {};
     const canTransfer =
       Boolean(transfer) &&
@@ -150,30 +178,47 @@ export class Shrota {
   /** Start a recording session in the worker. Optionally pass a MessagePort from AudioWorklet.
    *  livePreview=false records only and transcribes the whole clip offline on stop (lowest WER). */
   async startStream({ useStreaming = true, livePreview = true, audioPort = null, onPartial = null, onStatus = null, signal = null } = {}) {
-    partialListener = onPartial;
-    const transfer = audioPort ? [audioPort] : [];
-    return callWorker(
-      { type: "start-stream", tierKey: this.tierKey, useStreaming, livePreview },
-      { transfer, onStatus, signal }
-    );
+    this.assertReady();
+    if (streamOwner) throw new Error("Recording already active");
+    streamOwner = this;
+    this.onPartial = onPartial;
+    this.onStatus = onStatus;
+    try {
+      return await callWorker(
+        { type: "start-stream", tierKey: this.tierKey, useStreaming, livePreview },
+        { transfer: audioPort ? [audioPort] : [], onStatus, signal }
+      );
+    } catch (error) {
+      if (streamOwner === this) streamOwner = null;
+      this.onPartial = this.onStatus = null;
+      throw error;
+    }
   }
 
   /** Push a 16 kHz Float32Array PCM chunk directly (used when not streaming via AudioWorklet MessagePort). */
   pushChunk(pcm, finalChunk = false) {
+    this.assertReady();
+    if (streamOwner !== this) throw new Error("No active recording");
     const worker = getWorker();
-    const arr = pcm instanceof Float32Array ? pcm : Float32Array.from(pcm);
+    const arr = pcm instanceof Float32Array && pcm.byteLength === pcm.buffer.byteLength
+      ? pcm : Float32Array.from(pcm);
     worker.postMessage({ type: "audio-chunk", pcm: arr, finalChunk }, [arr.buffer]);
   }
 
   /** Stop the active streaming session and run optional worker-side finalization. */
-  async stopStream({ mode = "beam", finalize = true, waitFlushMs = 250, onStatus = null, signal = null } = {}) {
+  async stopStream({ mode = "beam", finalize = true, waitFlushMs = 5000, onStatus = null, signal = null } = {}) {
+    this.assertReady();
+    if (streamOwner !== this || this.stopping) throw new Error("No active recording");
+    this.stopping = true;
     try {
       return await callWorker(
         { type: "stop-stream", mode, finalize, waitFlushMs },
         { onStatus, signal }
       );
     } finally {
-      partialListener = null;
+      this.stopping = false;
+      if (streamOwner === this) streamOwner = null;
+      this.onPartial = this.onStatus = null;
     }
   }
 }

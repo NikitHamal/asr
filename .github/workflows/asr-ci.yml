@@ -17,7 +17,12 @@ jobs:
           cache: npm
       - name: Install locked Node dependencies
         run: npm ci
-      - name: Run ASR unit tests (CTC, features, LM)
-        run: node --test tests/ctc.test.mjs tests/features.test.mjs tests/lm.test.mjs
-      - name: Run linguistic parity test
-        run: node tests/test_linguistic_parity.mjs
+      - name: Run all JavaScript tests
+        run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python tests and verify published benchmarks
+        run: |
+          python -m unittest discover -s tests
+          python tools/publish_benchmarks.py --source data/benchmark_source.json --check

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import test from "node:test";
+import * as ort from "../vendor/ort.wasm.min.mjs";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -84,7 +85,7 @@ async function rpc(payload, ports = []) {
   return { data: resp.data, events };
 }
 
-test("lazy-loads stream_onnx on first startStream, emits stateful partials, and skips offline finalize in greedy mode", async () => {
+test("lazy-loads stream_onnx, emits stateful captions and refines Greedy offline on stop", async () => {
   clearTiers();
   const srv = await startFixtureServer(ROOT);
   try {
@@ -146,10 +147,33 @@ test("lazy-loads stream_onnx on first startStream, emits stateful partials, and 
     assert.ok(partials.length > 0, "expected stateful partial emissions");
     assert.ok(partials.every((p) => p.streamingMode === "stateful"));
     assert.equal(stopGreedy.data.stats.streamingMode, "stateful");
-    assert.equal(stopGreedy.data.result.mode, "streaming-greedy");
+    const offline = await rpc({ type: "transcribe", tierKey, wave: slice, opts: { mode: "greedy" } });
+    assert.equal(stopGreedy.data.result.mode, "greedy");
+    assert.equal(stopGreedy.data.result.devanagari, offline.data.devanagari);
+    assert.deepEqual(stopGreedy.data.result.romanized, offline.data.romanized);
+    assert.equal(srv.requests.some(r => r.path.includes("lm.")), false);
     assert.ok(stopGreedy.data.result.devanagari.length > 0, "expected non-empty Devanagari transcript");
 
-    // 5. Second live recording reuses cached streamSession without re-fetching, and beam mode runs offline finalization
+    // Check packet invariance without letting the offline pass mask dropped frames.
+    let streamingText;
+    for (const size of [5120, 320, 997]) {
+      await rpc({ type: "start-stream", tierKey });
+      for (let i = 0; i < slice.length; i += size) {
+        await handleWorkerMessage({ data: { type: "audio-chunk", pcm: slice.subarray(i, i + size) } });
+      }
+      if (size === 320) {
+        await handleWorkerMessage({ data: { type: "audio-chunk", pcm: new Float32Array(), finalChunk: true } });
+      }
+      const { data } = await rpc({ type: "stop-stream", mode: "greedy", finalize: false });
+      assert.deepEqual(data.pcm, slice);
+      assert.equal(data.stats.chunks, stopGreedy.data.stats.chunks);
+      assert.equal(data.result.mode, "streaming-greedy");
+      streamingText ??= data.result.devanagari;
+      assert.ok(streamingText.length > 0);
+      assert.equal(data.result.devanagari, streamingText);
+    }
+
+    // Beam also reuses the streaming session and finalizes offline.
     const start2 = await rpc({ type: "start-stream", tierKey, useStreaming: true });
     assert.equal(start2.data.streamingMode, "stateful");
     assert.equal(
@@ -192,4 +216,61 @@ test("falls back gracefully to sliding-window mode when stream_onnx fails to fet
     console.warn = origWarn;
     await srv.close();
   }
+});
+
+test("failed live inference recovers offline, accepts another stream and releases sessions", async (t) => {
+  const srv = await startFixtureServer(ROOT);
+  t.after(() => srv.close());
+  const tierKey = "recovery";
+  const baseUrl = srv.origin + "model_tiny_v8/";
+  const proto = ort.InferenceSession.prototype;
+  const run = proto.run;
+  let calls = 0;
+  t.mock.method(proto, "run", function (feeds) {
+    if (feeds.cache_k && ++calls === 3) return Promise.reject(new Error("interrupted"));
+    return run.call(this, feeds);
+  });
+  const release = t.mock.method(proto, "release");
+  await rpc({ type: "load", tierKey, baseUrl, pageBase: srv.origin });
+  const wave = readWav16k(path.join(ROOT, "samples/test_fleurs_00.wav")).slice(0, 48000);
+  const expected = await rpc({ type: "transcribe", tierKey, wave, opts: { mode: "greedy" } });
+  await rpc({ type: "start-stream", tierKey });
+  await assert.rejects(rpc({ type: "start-stream", tierKey }), /already active/);
+  for (let i = 0; i < wave.length; i += 5120) {
+    await handleWorkerMessage({ data: { type: "audio-chunk", pcm: wave.subarray(i, i + 5120) } });
+  }
+  const { data } = await rpc({ type: "stop-stream", mode: "greedy" });
+  assert.equal(data.stats.inferenceError, "interrupted");
+  assert.equal(data.result.mode, "greedy");
+  assert.equal(data.result.devanagari, expected.data.devanagari);
+  assert.deepEqual(data.pcm, wave);
+  await rpc({ type: "start-stream", tierKey });
+  await handleWorkerMessage({ data: { type: "audio-chunk", pcm: wave, finalChunk: true } });
+  const retry = await rpc({ type: "stop-stream", mode: "greedy" });
+  assert.equal(retry.data.stats.inferenceError, null);
+  assert.equal(retry.data.result.mode, "greedy");
+  assert.equal(retry.data.result.devanagari, expected.data.devanagari);
+  await rpc({ type: "dispose", tierKey });
+  assert.equal(release.mock.callCount(), 2);
+  await assert.rejects(rpc({ type: "start-stream", tierKey }), /not loaded/);
+});
+
+test("stop includes a late tail, reports a missing tail and allows another recording", async (t) => {
+  const srv = await startFixtureServer(ROOT);
+  t.after(() => srv.close());
+  const tierKey = "flush";
+  await rpc({ type: "load", tierKey, baseUrl: srv.origin + "model_tiny_v8/", pageBase: srv.origin });
+  const port = { close() {} };
+  const start = () => rpc({ type: "start-stream", tierKey, livePreview: false }, [port]);
+  await start();
+  const stop = rpc({ type: "stop-stream", finalize: false });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  port.onmessage({ data: { type: "audio-chunk", pcm: Float32Array.of(0.5), finalChunk: true } });
+  assert.deepEqual((await stop).data.pcm, Float32Array.of(0.5));
+  await start();
+  await assert.rejects(rpc({ type: "stop-stream", waitFlushMs: 5 }), /Recording incomplete/);
+  await start();
+  port.onmessage({ data: { type: "audio-chunk", pcm: new Float32Array(), finalChunk: true } });
+  await rpc({ type: "stop-stream" });
+  await rpc({ type: "dispose", tierKey });
 });

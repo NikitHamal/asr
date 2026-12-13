@@ -1,6 +1,9 @@
 import { Shrota, decodeAudio } from "./engine.js";
 import { wer } from "./ctc.js";
 import { enhanceWave, meterPercentFromByteTimeDomain } from "./audio-enhance.js";
+import { Romanizer } from "./romanize.js";
+
+const romanizers = { standard: new Romanizer("standard"), casual: new Romanizer("casual") };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -103,13 +106,14 @@ function paintModel() {
   const btn = $("#loadBtn");
   const showLoadBtn = !ready || (state.mode === "beam" && !lmReady && !state.lmLoading);
   btn.hidden = !showLoadBtn || downloading;
-  btn.disabled = downloading;
+  btn.disabled = downloading || state.busy || Boolean(state.recording);
   btn.textContent = ready ? "Load LM (+29 MB)" : "Load model";
 
   const cancelBtn = $("#cancelBtn");
   cancelBtn.hidden = !downloading;
 
-  $("#recBtn").disabled = Boolean(state.loading) || (state.busy && !state.recording);
+  if (modelSel) modelSel.disabled = downloading || state.busy || Boolean(state.recording);
+  $("#recBtn").disabled = state.busy || (downloading && !state.recording) || Boolean(state.recording?.stopping);
   $("#recHint").textContent = state.recording
     ? "Recording… press to stop"
     : state.loading
@@ -144,8 +148,7 @@ function loadLanguageModel() {
   if (state.lmLoading) return state.lmLoading;
   const controller = new AbortController();
   state.downloadController = controller;
-  state.lmLoading = (async () => {
-    paintModel();
+  state.lmLoading = Promise.resolve().then(async () => {
     $("#progress").classList.add("indeterminate");
     try {
       const ok = await state.asr.loadLM(onLoadStatus, { signal: controller.signal });
@@ -176,7 +179,8 @@ function loadLanguageModel() {
       state.lmLoading = null;
       paintModel();
     }
-  })();
+  });
+  paintModel();
   state.lmLoading.catch(() => {});
   return state.lmLoading;
 }
@@ -190,13 +194,24 @@ function loadModel({ loadLm = false } = {}) {
   if (state.loading) return state.loading;
   const controller = new AbortController();
   state.downloadController = controller;
-  state.loading = (async () => {
-    paintModel();
+  state.loading = Promise.resolve().then(async () => {
     $("#progress").classList.add("indeterminate");
     try {
       const dir = (MODELS[state.model] || MODELS.model_tiny_v8).dir;
       const engine = await Shrota.load(`${dir}/`, onLoadStatus, { loadLm: false, signal: controller.signal });
+      if (controller.signal.aborted) {
+        await engine.dispose();
+        controller.signal.throwIfAborted();
+      }
       state.asr = engine;
+      engine.onFailure = (error) => {
+        if (state.asr !== engine) return;
+        state.asr = null;
+        state.recording?.fail();
+        setStatus("");
+        paintModel();
+        toast(error.message + ". Reload the model to retry.");
+      };
       $("#foot").textContent = engine.meta.build || "Tiny v9 · int8 · runs in your browser";
       setStatus("");
       toast("Model ready.");
@@ -216,7 +231,8 @@ function loadModel({ loadLm = false } = {}) {
       state.loading = null;
       paintModel();
     }
-  })();
+  });
+  paintModel();
   state.loading.catch(() => {});
   if (loadLm) {
     return state.loading.then(async (engine) => {
@@ -267,10 +283,7 @@ function setPlayer(url) {
   player.src = url;
   player.hidden = false;
 }
-async function transcribe(wave, url) {
-  if (state.busy || state.recording) return toast("Finish the current job first.");
-  state.busy = true;
-  paintModel();
+async function transcribe(wave, file) {
   try {
     const engine = await loadModel({ loadLm: false });
     if (state.mode === "beam" && !engine.lm) {
@@ -280,7 +293,7 @@ async function transcribe(wave, url) {
     const enhanced = enhanceWave(wave, { enabled: state.whisper });
     const result = await engine.transcribe(enhanced.pcm, { mode: state.mode, transfer: true }, onLoadStatus);
     if (enhanced.boosted) result.boostDb = enhanced.gainDb;
-    showResult(result, url);
+    showResult(result, URL.createObjectURL(file));
     setStatus("");
   } catch (error) {
     if (isAbort(error)) {
@@ -290,41 +303,42 @@ async function transcribe(wave, url) {
     console.error(error);
     setStatus("");
     toast(`Transcription failed: ${error.message || error}`);
-  } finally {
-    state.busy = false;
-    paintModel();
   }
 }
 async function fromFile(file) {
   if (!file) return;
   if (file.size > MAX_BYTES) return toast("That file is over 200 MB. Please trim it first.");
-  let wave;
+  if (state.busy || state.recording) return toast("Finish the current job first.");
+  state.busy = true;
+  paintModel();
   try {
     setStatus("Reading audio…");
-    wave = await decodeAudio(await file.arrayBuffer(), { clone: false });
+    const wave = await decodeAudio(await file.arrayBuffer(), { clone: false });
+    if (wave.length < 1600) return toast("That clip is too short.");
+    await transcribe(wave, file);
   } catch (error) {
     console.error(error);
+    toast("This browser can't decode that file. Try WAV, MP3 or M4A.");
+  } finally {
+    state.busy = false;
     setStatus("");
-    return toast("This browser can't decode that file. Try WAV, MP3 or M4A.");
+    paintModel();
   }
-  if (wave.length < 1600) { setStatus(""); return toast("That clip is too short."); }
-  await transcribe(wave, URL.createObjectURL(file));
 }
 
 /* ---------- recording ---------- */
 async function toggleRecording() {
   if (state.recording) return state.recording.stop();
-  if (state.busy) return toast("Wait for the current job to finish.");
-  if (!state.asr) {
-    try {
-      await loadModel({ loadLm: false });
-    } catch {
-      return;
-    }
-  }
+  if (state.busy || state.loading || state.lmLoading) return toast("Wait for the current job to finish.");
+  state.busy = true;
+  paintModel();
   const btn = $("#recBtn");
   let stream, ctx;
   try {
+    if (!state.asr) {
+      try { await loadModel(); } catch { return; }
+    }
+    const engine = state.asr;
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: !state.whisper, autoGainControl: true, channelCount: 1 } });
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     await ctx.resume();
@@ -341,13 +355,28 @@ async function toggleRecording() {
     const channel = new MessageChannel();
     worklet.port.postMessage({ type: "port", port: channel.port1 }, [channel.port1]);
 
-    let raf = 0, stopping = false;
+    let raf = 0, stopping = false, released = false, releaseTimer;
     const cleanup = () => {
+      if (released) return;
+      released = true;
+      clearTimeout(releaseTimer);
       cancelAnimationFrame(raf);
       try { worklet.disconnect(); source.disconnect(); } catch { /* already disconnected */ }
       stream.getTracks().forEach((t) => t.stop());
       void ctx.close();
       $("#level").style.width = "0";
+    };
+    worklet.port.onmessage = ({ data }) => {
+      if (data?.type === "flushed") cleanup();
+    };
+    const finish = () => {
+      cleanup();
+      state.recording = null;
+      btn.classList.remove("on");
+      $("#recLabel").textContent = "Record";
+      btn.setAttribute("aria-label", "Start recording");
+      setStatus("");
+      paintModel();
     };
     const formatLiveMode = (mode) =>
       mode === "record-only" ? "recording" : mode === "stateful" ? "live · stateful 320ms" : "live · stitched preview";
@@ -356,7 +385,7 @@ async function toggleRecording() {
     const recStart = performance.now();
     let lastTimer = 0;
     btn.disabled = true;
-    const startInfo = await state.asr.startStream({
+    const startInfo = await engine.startStream({
       useStreaming: live,
       livePreview: live,
       audioPort: channel.port2,
@@ -375,7 +404,6 @@ async function toggleRecording() {
         );
       },
     });
-    btn.disabled = false;
     $("#progress").hidden = true;
     activeMode = (startInfo && startInfo.streamingMode) || activeMode;
     state.streamingMode = activeMode;
@@ -407,6 +435,13 @@ async function toggleRecording() {
     };
     tick();
     state.recording = {
+      get stopping() { return stopping; },
+      fail() {
+        stopping = true;
+        state.last = null;
+        $("#result").hidden = true;
+        finish();
+      },
       async stop() {
         if (stopping) return;
         stopping = true;
@@ -414,24 +449,21 @@ async function toggleRecording() {
         setStatus(activeMode === "record-only" ? "Transcribing your recording…" : "Finishing transcript…");
         if (activeMode === "record-only") $("#deva").textContent = "Transcribing…";
         try {
+          releaseTimer = setTimeout(cleanup, 5000);
           worklet.port.postMessage({ type: "flush" });
-          const { result, pcm } = await state.asr.stopStream({ mode: state.mode, finalize: true, onStatus: onLoadStatus });
-          cleanup();
+          const { result, pcm, stats } = await engine.stopStream({ mode: state.mode, finalize: true, onStatus: onLoadStatus });
+          if (stats?.inferenceError) toast("Live captions interrupted. Recovered transcript from recorded audio.");
           if (!result || pcm.length < 6400) {
             $("#result").hidden = true;
             toast("That was too short. Try at least one second of speech.");
           } else showResult(result, URL.createObjectURL(toWav(pcm)));
         } catch (error) {
           console.error(error);
-          cleanup();
+          state.last = null;
+          $("#result").hidden = true;
           toast(`Recording failed: ${error.message || error}`);
         } finally {
-          state.recording = null;
-          btn.classList.remove("on");
-          $("#recLabel").textContent = "Record";
-          btn.setAttribute("aria-label", "Start recording");
-          setStatus("");
-          paintModel();
+          finish();
         }
       },
     };
@@ -446,6 +478,9 @@ async function toggleRecording() {
     if (ctx) void ctx.close();
     console.error(error);
     toast(error.name === "NotAllowedError" ? "Microphone permission was denied." : `Microphone unavailable: ${error.message}`);
+  } finally {
+    state.busy = false;
+    paintModel();
   }
 }
 
@@ -463,6 +498,8 @@ function syncDecoder({ triggerLm = false } = {}) {
 /* ---------- samples ---------- */
 function sampleCard(s) {
   let liveResult = null;
+  let liveModel = null;
+  const precomputed = new Map();
   const badge = el("span", { class: "sample-badge" });
   const devaDd = el("dd", { lang: "ne" });
   const romLabel = el("span");
@@ -477,9 +514,9 @@ function sampleCard(s) {
 
   const update = () => {
     romLabel.textContent = `Romanized · ${styleLabel()}`;
-    if (liveResult) {
+    if (liveResult && liveModel === state.model && liveResult.mode === (state.mode === "beam" ? "beam+LM" : "greedy")) {
       badge.className = "sample-badge live";
-      badge.textContent = `In-browser · ${liveResult.mode}`;
+      badge.textContent = `In-browser · ${MODELS[liveModel].label} · ${liveResult.mode}`;
       devaDd.textContent = liveResult.devanagari || "—";
       romDd.textContent = liveResult.romanized?.[state.style] || "—";
       scoreEl.textContent = `${wer(s.ref, liveResult.devanagari).toFixed(1)}% word error (live) · ${(liveResult.ms / 1000).toFixed(2)}s`;
@@ -487,9 +524,12 @@ function sampleCard(s) {
     }
     const useGreedy = state.mode === "greedy";
     badge.className = "sample-badge";
-    badge.textContent = useGreedy ? "Precomputed · Greedy" : "Precomputed · Beam + LM";
-    devaDd.textContent = (useGreedy ? s.greedy : s.beam) || s.beam || s.greedy || "—";
-    romDd.textContent = (state.style === "casual" ? s.rom_casual : s.rom_standard) || "—";
+    badge.textContent = useGreedy ? "Precomputed · Tiny v9 · Greedy" : "Precomputed · Tiny v9 · Beam + LM";
+    const text = useGreedy ? s.greedy : s.beam;
+    devaDd.textContent = text || "—";
+    const key = state.mode + state.style;
+    if (!precomputed.has(key)) precomputed.set(key, text ? romanizers[state.style].text(text) : "—");
+    romDd.textContent = precomputed.get(key);
     const werBeam = s.wer_beam != null ? `${Number(s.wer_beam).toFixed(1)}%` : "—";
     const werGreedy = s.wer_greedy != null ? `${Number(s.wer_greedy).toFixed(1)}%` : "—";
     scoreEl.textContent = `Precomputed WER · Beam + LM ${werBeam} · Greedy ${werGreedy}`;
@@ -511,6 +551,7 @@ function sampleCard(s) {
       }
       const wave = await decodeAudio(await (await fetch(s.file)).arrayBuffer(), { clone: false });
       liveResult = await engine.transcribe(wave, { mode: state.mode, transfer: true }, onLoadStatus);
+      liveModel = state.model;
       update();
       setStatus("");
       run.textContent = "Run live again";
@@ -608,19 +649,29 @@ const modelSel = $("#modelSelect");
 if (modelSel) {
   if (!MODELS[state.model]) state.model = "model_tiny_v8";
   modelSel.value = state.model;
-  modelSel.addEventListener("change", () => {
-    if (state.recording) { modelSel.value = state.model; return toast("Stop the current recording first."); }
-    const wasLoaded = Boolean(state.asr);
-    cancelDownload();
+  modelSel.addEventListener("change", async () => {
+    if (state.recording || state.busy || state.loading || state.lmLoading) {
+      modelSel.value = state.model;
+      return toast("Finish the current job first.");
+    }
+    const previous = state.asr;
+    state.busy = true;
     state.model = modelSel.value;
     store.set("model", state.model);
-    if (state.asr?.dispose) { try { state.asr.dispose(); } catch {} }
     state.asr = null;
-    state.loading = null;
-    state.lmLoading = null;
     paintModel();
-    toast(`Selected ${MODELS[state.model].label}.`);
-    if (wasLoaded) void loadModel({ loadLm: state.mode === "beam" }).catch(() => {});
+    updateSamplesInPlace();
+    try {
+      if (previous) {
+        await previous.dispose();
+        await loadModel({ loadLm: state.mode === "beam" });
+      }
+    } catch (error) {
+      if (!isAbort(error)) toast(error.message);
+    } finally {
+      state.busy = false;
+      paintModel();
+    }
   });
 }
 $("#loadBtn").addEventListener("click", () => void loadModel({ loadLm: state.mode === "beam" }).catch(() => {}));
@@ -676,13 +727,15 @@ $("#downloadTxtBtn")?.addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented) return;
   if (e.key === "Escape" && (state.loading || state.lmLoading)) {
     cancelDownload();
     return;
   }
   if (e.code === "Space" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
     const tag = (e.target && e.target.tagName) || "";
-    if (["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(tag)) return;
+    if (["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A", "AUDIO", "VIDEO"].includes(tag) ||
+        e.target?.isContentEditable || e.target?.closest?.('[role="button"]')) return;
     e.preventDefault();
     void toggleRecording();
   }

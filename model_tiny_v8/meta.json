@@ -9,6 +9,7 @@
     "model.int8.onnx"
   ],
   "lm_url": "model_tiny_v8/lm.bin.gz",
+  "lm_version": "sha256-badd22e49f73cf29394c948e0ce9e260b278dec021d5481b0379d0da244ca19b",
   "lm_size_mb": 27,
   "stream_onnx": "model.stream.int8.onnx",
   "stream_size_mb": 31,

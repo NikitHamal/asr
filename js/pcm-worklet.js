@@ -48,6 +48,7 @@ class PcmChunkProcessor extends AudioWorkletProcessor {
         const tail = this.offset > 0 ? this._applyAgc(this.buf.slice(0, this.offset)) : new Float32Array(0);
         this.offset = 0;
         this._post({ type: "audio-chunk", pcm: tail, finalChunk: true });
+        this.port.postMessage({ type: "flushed" });
       }
     };
   }

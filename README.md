@@ -43,17 +43,9 @@ Microphone access requires `https://` or `localhost`.
 ## Tests
 
 ```bash
-node tests/ctc.test.mjs
-node tests/features.test.mjs
-node tests/lm.test.mjs
-node tests/boundary.test.mjs
-node tests/engine.test.mjs
-node tests/streaming.test.mjs
-node tests/lazy_cache_stitch.test.mjs
-node tests/worker_wasm_prefetch.test.mjs
-node tests/test_linguistic_parity.mjs
+npm test
 python3 tools/publish_benchmarks.py --source data/benchmark_source.json --repo-dir . --check
-python3 -m unittest tests/test_publish_benchmarks.py
+python3 -m unittest discover -s tests
 ```
 
 ## Layout
