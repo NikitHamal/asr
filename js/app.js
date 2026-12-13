@@ -479,7 +479,7 @@ function sampleCard(s) {
     romLabel.textContent = `Romanized · ${styleLabel()}`;
     if (liveResult) {
       badge.className = "sample-badge live";
-      badge.textContent = `Live · ${liveResult.mode}`;
+      badge.textContent = `In-browser · ${liveResult.mode}`;
       devaDd.textContent = liveResult.devanagari || "—";
       romDd.textContent = liveResult.romanized?.[state.style] || "—";
       scoreEl.textContent = `${wer(s.ref, liveResult.devanagari).toFixed(1)}% word error (live) · ${(liveResult.ms / 1000).toFixed(2)}s`;
