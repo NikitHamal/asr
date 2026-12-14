@@ -1,5 +1,5 @@
 // Dedicated ES module Web Worker for Shrota ASR:
-// Hosts ONNX Runtime Web (WASM, numThreads=1 for GitHub Pages), log-mel feature extraction,
+// Hosts ONNX Runtime Web, log-mel feature extraction,
 // stateful 320 ms chunk streaming, off-main-thread sliding-window fallback, CTC decoding, and romanization.
 import * as ort from "../vendor/ort.wasm.min.mjs";
 import { logMel, StreamingLogMel, SAMPLE_RATE, HOP_LENGTH, N_MELS } from "./features.js";
@@ -8,7 +8,10 @@ import { loadLM, openShrotaCache, buildCacheKey, createAbortError, isAbortError 
 import { Romanizer } from "./romanize.js";
 
 ort.env.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
-ort.env.wasm.numThreads = 1; // GitHub Pages cannot send COOP/COEP => no SharedArrayBuffer threads
+// Let ORT choose up to four threads on isolated hosts. GitHub Pages needs one.
+if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
+  ort.env.wasm.numThreads = 1;
+}
 ort.env.wasm.proxy = false;
 
 const MAX_SEG = 22.0; // s; offline full-context encoder splits longer audio at quietest point
@@ -689,7 +692,7 @@ function segments(wave) {
   return segs;
 }
 
-async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alpha ?? 0.25, beta = tier.meta.beta ?? 2.0 } = {}, onProgress = null, signal = null) {
+async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alpha ?? 0.25, beta = tier.meta.beta ?? 2.0 } = {}, onProgress = null, signal = null, prepared = null) {
   const t0 = performance.now();
   if (signal?.aborted) throw createAbortError();
   if (mode === "beam" && !tier.lm) {
@@ -707,7 +710,7 @@ async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alp
     if (signal?.aborted) throw createAbortError();
     const [a, b] = segs[i];
     if (onProgress && segs.length > 1) onProgress(`Transcribing part ${i + 1} of ${segs.length}…`);
-    const { lp, T } = await runOfflineLogp(tier, wave.subarray(a, b));
+    const { lp, T } = prepared?.parts[i] ?? await runOfflineLogp(tier, wave.subarray(a, b));
     if (T) {
       parts.push(
         useLM
@@ -720,7 +723,7 @@ async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alp
   return {
     devanagari: deva,
     romanized: { standard: rom.standard.text(deva), casual: rom.casual.text(deva) },
-    ms: performance.now() - t0,
+    ms: performance.now() - t0 + (prepared?.ms ?? 0),
     audioSec: wave.length / SAMPLE_RATE,
     mode: useLM ? "beam+LM" : "greedy",
     lmError: tier.lmError ? String(tier.lmError.message || tier.lmError) : null,
@@ -759,6 +762,28 @@ function concatTail(chunks, totalSamples, maxSamples) {
     }
   }
   return out;
+}
+
+// Once more than MAX_SEG seconds are available, future audio cannot change
+// the first split. Keep its scores so the decoder can still be chosen at Stop.
+async function prepareRecording(st) {
+  const prepared = st.prepared;
+  const start = performance.now();
+  try {
+    const tail = concatTail(st.recorded, st.totalSamples, st.totalSamples - prepared.samples);
+    for (const [a, b] of segments(tail)) {
+      if (b === tail.length || st.stopping) break;
+      const scores = await runOfflineLogp(st.tier, tail.subarray(a, b));
+      prepared.parts.push(scores);
+      prepared.samples += b - a;
+    }
+  } catch (error) {
+    // PCM is retained. Retry the unfinished segment during finalization.
+    prepared.failed = true;
+    console.warn("Deferring remaining inference until Stop:", error);
+  } finally {
+    prepared.ms += performance.now() - start;
+  }
 }
 
 function sliceRecorded(chunks, startSample, endSample) {
@@ -965,7 +990,9 @@ async function drainQueue(st) {
         st.totalSamples += item.pcm.length;
       }
       if (st.recordOnly) {
-        // buffer only; transcribed offline on stop
+        if (!st.stopping && !st.prepared.failed && st.totalSamples - st.prepared.samples > MAX_SEG * SAMPLE_RATE) {
+          await prepareRecording(st);
+        }
       } else if (st.stateful) {
         if (!st.inferenceError) {
           try {
@@ -1005,7 +1032,7 @@ async function startStream({ id, tierKey, useStreaming = true, livePreview = tru
   const tier = tiers.get(tierKey);
   if (!tier) throw new Error(`Tier ${tierKey} is not loaded`);
   if (activeStream) throw new Error("Recording already active");
-  // Record-only mode: buffer audio, decode nothing until stop, then run the full offline model.
+  // Without live captions, use the offline model as each segment becomes final.
   const recordOnly = livePreview === false;
   if (!recordOnly && useStreaming !== false && !tier.streamSession && tier.meta && tier.meta.stream_onnx) {
     await ensureStreamSession(tier, id);
@@ -1016,6 +1043,7 @@ async function startStream({ id, tierKey, useStreaming = true, livePreview = tru
     tier,
     stateful,
     recordOnly,
+    prepared: recordOnly ? { parts: [], samples: 0, ms: 0, failed: false } : null,
     buffer: stateful ? new Float32Array(tier.streamCfg.chunk_frames * SUB_SAMPLES) : null,
     used: 0,
     inferenceError: null,
@@ -1098,7 +1126,7 @@ async function stopStream({ id = null, mode = "beam", finalize = true, waitFlush
   let result = null;
   if (fullWave.length >= SAMPLE_RATE * 0.4) {
     if (finalize) {
-      result = await transcribeTier(st.tier, fullWave, { mode }, (text) => postStatus(id, text), signal);
+      result = await transcribeTier(st.tier, fullWave, { mode }, (text) => postStatus(id, text), signal, st.prepared);
     } else {
       const deva = st.lastDeva || "";
       result = {

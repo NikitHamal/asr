@@ -34,11 +34,13 @@ All five frozen splits for Shrota Tiny v9 and Tiny v8.5 are measured directly on
 ## Run Locally
 
 ```bash
-python3 -m http.server 8000
-# open http://localhost:8000
+python3 tools/serve.py
+# open http://127.0.0.1:8000
 ```
 
-Microphone access requires `https://` or `localhost`.
+The local server enables cross-origin isolation so ONNX Runtime can use up to four WASM threads. Hosts without isolation, including GitHub Pages, use one thread. Microphone access requires HTTPS or a loopback address.
+
+With live captions off, the worker starts processing completed segments while you record. For recordings longer than 22 seconds, this reduces the wait after Stop. The reported compute time includes that background work.
 
 ## Tests
 

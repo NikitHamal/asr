@@ -27,7 +27,7 @@ const state = {
   recording: null,
   mode: store.get("decoder", "greedy") === "beam" ? "beam" : "greedy",
   style: store.get("style", "standard") === "casual" ? "casual" : "standard",
-  // Live captions are opt-in: by default we record, then transcribe the whole clip offline (lower WER).
+  // Live captions are opt-in. By default the offline transcript appears on stop.
   live: store.get("live", "off") === "on",
   whisper: store.get("whisper", "on") !== "off",
   last: null,

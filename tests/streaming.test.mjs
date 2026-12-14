@@ -255,6 +255,41 @@ test("failed live inference recovers offline, accepts another stream and release
   await assert.rejects(rpc({ type: "start-stream", tierKey }), /not loaded/);
 });
 
+test("record-only reuses completed offline segments and retries a failed segment on Stop", async (t) => {
+  const srv = await startFixtureServer(ROOT);
+  t.after(() => srv.close());
+  const tierKey = "record-ahead";
+  await rpc({ type: "load", tierKey, baseUrl: srv.origin + "model_tiny_v8/", pageBase: srv.origin });
+  const clip = readWav16k(path.join(ROOT, "samples/test_fleurs_00.wav"));
+  const wave = new Float32Array(48 * 16000);
+  for (let i = 0; i < wave.length; i += clip.length + 4000) {
+    wave.set(clip.subarray(0, wave.length - i), i);
+  }
+  const calls = t.mock.method(ort.InferenceSession.prototype, "run");
+  const expected = await rpc({ type: "transcribe", tierKey, wave, opts: { mode: "greedy" } });
+  const offlineRuns = calls.mock.callCount();
+  calls.mock.resetCalls();
+  const start = posted.length;
+  await rpc({ type: "start-stream", tierKey, livePreview: false });
+  const push = (pcm) => handleWorkerMessage({ data: { type: "audio-chunk", pcm } });
+  await push(wave.subarray(0, 22 * 16000));
+  assert.equal(calls.mock.callCount(), 0, "the split is still undecided at exactly 22 seconds");
+  await push(wave.subarray(22 * 16000, 23 * 16000));
+  assert.equal(calls.mock.callCount(), 1);
+  await calls.mock.calls[0].result;
+  await new Promise(resolve => setImmediate(resolve));
+  calls.mock.mockImplementationOnce(async () => { throw new Error("interrupted"); });
+  await push(wave.subarray(23 * 16000));
+  assert.equal(calls.mock.callCount(), 2);
+  const { data } = await rpc({ type: "stop-stream", mode: "greedy" });
+  assert.equal(calls.mock.callCount(), offlineRuns + 1, "only the failed segment should run twice");
+  assert.ok(!posted.slice(start).some(m => m.type === "partial"));
+  assert.deepEqual(data.pcm, wave);
+  assert.equal(data.result.devanagari, expected.data.devanagari);
+  assert.deepEqual(data.result.romanized, expected.data.romanized);
+  await rpc({ type: "dispose", tierKey });
+});
+
 test("stop includes a late tail, reports a missing tail and allows another recording", async (t) => {
   const srv = await startFixtureServer(ROOT);
   t.after(() => srv.close());

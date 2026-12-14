@@ -176,7 +176,7 @@ export class Shrota {
   }
 
   /** Start a recording session in the worker. Optionally pass a MessagePort from AudioWorklet.
-   *  livePreview=false records only and transcribes the whole clip offline on stop (lowest WER). */
+   *  livePreview=false runs the offline model on completed segments and returns text on stop. */
   async startStream({ useStreaming = true, livePreview = true, audioPort = null, onPartial = null, onStatus = null, signal = null } = {}) {
     this.assertReady();
     if (streamOwner) throw new Error("Recording already active");

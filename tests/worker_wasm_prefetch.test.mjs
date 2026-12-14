@@ -314,7 +314,7 @@ async function testPrefetchFailureFallsBackToWasmPaths() {
 
 function testConstraintsAndParity() {
   const asrWorker = fs.readFileSync(path.join(ROOT, "js/asr-worker.js"), "utf8");
-  assert.ok(asrWorker.includes("ort.env.wasm.numThreads = 1"), "must keep numThreads = 1");
+  assert.equal(ort.env.wasm.numThreads, 1, "non-isolated hosts must use a single WASM thread");
   assert.ok(asrWorker.includes("ort.env.wasm.proxy = false"), "must keep proxy = false");
   assert.ok(asrWorker.includes("prefetchWasmBinary()"), "must call prefetchWasmBinary()");
 
