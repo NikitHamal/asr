@@ -6,12 +6,9 @@
   <title>Shrota · Nepali speech to text</title>
   <meta name="description" content="Nepali speech recognition in the browser. Devanagari and Romanized output; audio never leaves the device.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171613'/%3E%3Cpath d='M6 17h3l3-8 4 14 4-11 2 5h4' fill='none' stroke='%23f2f1ec' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#ffffff">
+  <script src="css/theme.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -28,6 +25,7 @@
         <a href="#benchmarks"><span class="nav-num" aria-hidden="true">02</span>Benchmarks</a>
         <a href="#samples"><span class="nav-num" aria-hidden="true">03</span>Samples</a>
       </nav>
+      <button type="button" data-theme-toggle aria-label="Switch to dark theme"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" stroke="none"/></svg></button>
       <a class="bar-link" href="https://github.com/NikitHamal/asr" rel="noreferrer">GitHub</a>
     </div>
   </header>
@@ -35,7 +33,7 @@
   <main id="top">
     <section class="hero wrap" aria-labelledby="hero-h">
       <div class="hero-copy">
-        <h1 id="hero-h">Nepali in.<br>Text out.</h1>
+        <h1 id="hero-h">From speech to usable text.</h1>
         <p class="hero-line">Devanagari and Romanized transcripts, computed in this browser. Audio never leaves the device.</p>
         <div class="hero-actions">
           <a class="btn primary" href="#transcribe">Transcribe</a>

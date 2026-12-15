@@ -1,0 +1,112 @@
+/* Consica Labs portable design tokens. See ../DESIGN.md and ../DESIGN-SPECS.md. */
+:root,
+[data-consica-theme="light"],
+[data-theme="light"] {
+  color-scheme: light;
+  --cs-bg: #fff;
+  --cs-surface-1: #f6f6f8;
+  --cs-surface-2: #ededf1;
+  --cs-surface-3: #dedfe5;
+  --cs-line: #dedfe5;
+  --cs-ink: #16120e;
+  --cs-ink-secondary: #484951;
+  --cs-ink-tertiary: #676873;
+  --cs-inverse: #16120e;
+  --cs-on-inverse: #fdfcfa;
+  --cs-accent: #c4391d;
+  --cs-selection: #f7d58e;
+  --cs-translit: #e4f0e3;
+  --cs-translit-ink: #2c6741;
+  --cs-voice: #fbe5e6;
+  --cs-voice-ink: #a3384e;
+  --cs-recognition: #fcf0d5;
+  --cs-recognition-ink: #9a5e08;
+  --cs-action: #171411;
+  --cs-action-hover: #29241c;
+  --cs-action-border: #c08b33;
+  --cs-action-ink: #fff;
+  --cs-focus: 2px solid var(--cs-accent);
+  --cs-focus-offset: 3px;
+  --cs-font-sans: Poppins, system-ui, sans-serif;
+  --cs-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --cs-radius-control: 12px;
+  --cs-radius-art: 22px;
+  --cs-radius-panel: 28px;
+  --cs-radius-pill: 999px;
+  --cs-gutter: 4vw;
+  --cs-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+[data-consica-theme="dark"],
+[data-theme="dark"] {
+  color-scheme: dark;
+  --cs-bg: #0b0c10;
+  --cs-surface-1: #17181e;
+  --cs-surface-2: #212229;
+  --cs-surface-3: #30323b;
+  --cs-line: #32343e;
+  --cs-ink: #f4efe7;
+  --cs-ink-secondary: #c6c7cd;
+  --cs-ink-tertiary: #a6a8b4;
+  --cs-inverse: #f4efe7;
+  --cs-on-inverse: #0f0d0b;
+  --cs-accent: #f07454;
+  --cs-selection: #6b4b12;
+  --cs-translit: #162419;
+  --cs-translit-ink: #9ad2a8;
+  --cs-voice: #2d1a20;
+  --cs-voice-ink: #f3a8b8;
+  --cs-recognition: #2c2311;
+  --cs-recognition-ink: #f1c267;
+  --cs-action: #171411;
+  --cs-action-hover: #29241c;
+  --cs-action-border: #c08b33;
+  --cs-action-ink: #fff;
+}
+
+.cs-page-container {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--cs-gutter);
+}
+.cs-focusable:focus-visible {
+  outline: var(--cs-focus);
+  outline-offset: var(--cs-focus-offset);
+}
+.cs-primary-action {
+  min-height: 45px;
+  padding: 0 22px;
+  border: 1px solid var(--cs-action-border);
+  border-radius: var(--cs-radius-pill);
+  background: var(--cs-action);
+  color: var(--cs-action-ink);
+  box-shadow:
+    0 0 0 1px #efc16b30,
+    0 2px 12px #e4af524d,
+    inset 0 1px #fff2;
+  font: 500 15px/1 var(--cs-font-sans);
+  transition:
+    background-color 0.16s,
+    box-shadow 0.16s;
+}
+.cs-primary-action:hover {
+  background: var(--cs-action-hover);
+  box-shadow:
+    0 0 0 1px #d6aa5d99,
+    0 2px 14px #dfaa514a;
+}
+.cs-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--cs-line);
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
