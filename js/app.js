@@ -8,6 +8,7 @@ const romanizers = { standard: new Romanizer("standard"), casual: new Romanizer(
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MODELS = {
+  model_swara: { label: "Shrota Swara (27.7M)", dir: "model_swara" },
   model_tiny_v8: { label: "Shrota Tiny v9 (27.7M)", dir: "model_tiny_v8" },
   model_tiny_v85: { label: "Shrota Tiny v8.5 (27.7M)", dir: "model_tiny_v85" },
 };
@@ -36,7 +37,7 @@ const state = {
   sampleViews: [],
   bench: null,
   family: "tiny",
-  model: store.get("model", "model_tiny_v8"),
+  model: store.get("model", "model_swara"),
   exam: store.get("exam", "fleurs"),
 };
 

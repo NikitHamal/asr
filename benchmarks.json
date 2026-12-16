@@ -1,6 +1,6 @@
 {
   "schema_version": "shrota-benchmarks.v1",
-  "updated": "2026-12-11",
+  "updated": "2026-12-16",
   "metric": "Strict normalized word error rate (WER %); lower is better",
   "methodology": "Frozen, unseen evaluation audio; identical text normalization and strict Levenshtein WER across all compared systems. Language-model weights are tuned on dev splits only. No test or dev text is used for training. Blank cells were not measured and are never estimated.",
   "baseline_status": "Shrota Tiny v9 (27.7M parameters, 31.1 MB int8) is evaluated directly on the shipped int8 ONNX model + browser 3-gram LM across all 5 frozen splits.",
@@ -38,6 +38,24 @@
     }
   ],
   "systems": [
+    {
+      "id": "shrota_swara",
+      "name": "Shrota Swara",
+      "family": "tiny",
+      "mine": true,
+      "size": "31.1 MB int8",
+      "detail": "27.65M-parameter streaming Conformer-CTC · 320 ms chunks · 14L k=31",
+      "decoder": "Beam + pruned word 3-gram + neural rescoring (all 5 frozen splits)",
+      "availability": "Run in your browser",
+      "evidence": "model_swara/bench.json",
+      "metrics": {
+        "slr54": 18.7,
+        "fleurs": 31.4,
+        "cv17": 30.5,
+        "iv_text": 34.6,
+        "iv_official": 33.4
+      }
+    },
     {
       "id": "shrota_tiny_v8",
       "name": "Shrota Tiny v9",

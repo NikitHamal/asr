@@ -1,0 +1,52 @@
+{
+  "model": "Shrota Swara (27.7M, int8 31.1 MB)",
+  "checkpoint": "Shrota Swara",
+  "decoder": "CTC prefix beam, 16 beams, word 3-gram (model_tiny_v8/lm.bin.gz), alpha=0.14 beta=1.4 + neural rescoring",
+  "tests": {
+    "OpenSLR54 test": {
+      "split": "test_slr54",
+      "exam_id": "slr54",
+      "n": 1518,
+      "greedy_wer": 20.77,
+      "beam_lm_wer": 19.39,
+      "beam_lm_aed_wer": 18.71,
+      "beam_lm_aed_cer": 5.88
+    },
+    "FLEURS test": {
+      "split": "test_fleurs",
+      "exam_id": "fleurs",
+      "n": 726,
+      "greedy_wer": 33.6,
+      "beam_lm_wer": 31.97,
+      "beam_lm_aed_wer": 31.36,
+      "beam_lm_aed_cer": 11.57
+    },
+    "Common Voice 17 test": {
+      "split": "test_cv17",
+      "exam_id": "cv17",
+      "n": 283,
+      "greedy_wer": 32.54,
+      "beam_lm_wer": 30.91,
+      "beam_lm_aed_wer": 30.54,
+      "beam_lm_aed_cer": 8.01
+    },
+    "IndicVoices valid (2,181-clip text-disjoint)": {
+      "split": "test_ivv",
+      "exam_id": "iv_text",
+      "n": 2181,
+      "greedy_wer": 36.48,
+      "beam_lm_wer": 35.74,
+      "beam_lm_aed_wer": 34.62,
+      "beam_lm_aed_cer": 13.35
+    },
+    "IndicVoices official valid (125-clip text+speaker-disjoint)": {
+      "split": "test_ivvalid",
+      "exam_id": "iv_official",
+      "n": 125,
+      "greedy_wer": 37.4,
+      "beam_lm_wer": 34.65,
+      "beam_lm_aed_wer": 33.35,
+      "beam_lm_aed_cer": 14.77
+    }
+  }
+}
