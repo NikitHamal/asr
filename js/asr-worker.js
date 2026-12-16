@@ -3,7 +3,7 @@
 // stateful 320 ms chunk streaming, off-main-thread sliding-window fallback, CTC decoding, and romanization.
 import * as ort from "../vendor/ort.wasm.min.mjs";
 import { logMel, StreamingLogMel, SAMPLE_RATE, HOP_LENGTH, N_MELS } from "./features.js";
-import { greedy, beamSearch, piecesToText, postprocessBoundaries } from "./ctc.js";
+import { greedy, beamSearch, beamSearchNBest, piecesToText, postprocessBoundaries } from "./ctc.js";
 import { loadLM, openShrotaCache, buildCacheKey, createAbortError, isAbortError } from "./lm.js";
 import { Romanizer } from "./romanize.js";
 
@@ -563,6 +563,9 @@ async function loadTier({ id, tierKey, baseUrl, pageBase, loadLm = false }, sign
     streamCfg: null,
     streamPromise: null,
     streamError: null,
+    aedSession: null,
+    aedPromise: null,
+    aedError: null,
     lm: null,
     lmError: null,
     lmUrl,
@@ -658,12 +661,96 @@ async function ensureStreamSession(tier, id) {
   return tier.streamPromise;
 }
 
+async function ensureAedSession(tier, onStatus = null, signal = null) {
+  if (tier.aedSession) return tier.aedSession;
+  if (!tier.meta || !tier.meta.aed_onnx) return null;
+  if (tier.aedPromise) return tier.aedPromise;
+
+  tier.aedPromise = (async () => {
+    try {
+      const aParts = Array.isArray(tier.meta.aed_onnx) ? tier.meta.aed_onnx : [tier.meta.aed_onnx];
+      const aBytes = await fetchParts(
+        tier.baseUrl,
+        aParts,
+        (tier.meta.aed_size_mb || 0) * 1e6,
+        (m) => { if (onStatus) onStatus(m.replace("acoustic", "rescorer")); },
+        PART_CONCURRENCY,
+        { signal, cacheVersion: tier.cacheVersion }
+      );
+      if (signal?.aborted) throw createAbortError();
+      if (onStatus) onStatus("Starting rescorer…");
+      tier.aedSession = await ort.InferenceSession.create(aBytes, {
+        executionProviders: ["wasm"],
+        graphOptimizationLevel: "all",
+      });
+      tier.aedError = null;
+      return tier.aedSession;
+    } catch (e) {
+      if (signal?.aborted || isAbortError(e)) throw createAbortError();
+      console.warn("Rescorer ONNX load failed; using CTC+LM only:", e);
+      tier.aedSession = null;
+      tier.aedError = e;
+      return null;
+    } finally {
+      tier.aedPromise = null;
+    }
+  })();
+
+  return tier.aedPromise;
+}
+
+async function rescoreWithAed(tier, encHidden, hyps, lambdaAed = 0.35) {
+  if (!tier.aedSession || !encHidden || !hyps || hyps.length <= 1) {
+    return hyps && hyps.length ? hyps[0].text : "";
+  }
+  const N = hyps.length;
+  const bosId = BigInt(tier.V);
+  const padId = BigInt(tier.V + 2);
+  const maxTok = (tier.meta.aed_max_len || 512) - 1;
+  let maxL = 0;
+  for (let i = 0; i < N; i++) {
+    const l = Math.min(hyps[i].ids.length, maxTok);
+    if (l > maxL) maxL = l;
+  }
+  const S = maxL + 1;
+  const ysIn = new BigInt64Array(N * S);
+  const ysMask = new Float32Array(N * S);
+  ysIn.fill(padId);
+  for (let i = 0; i < N; i++) {
+    const off = i * S;
+    ysIn[off] = bosId;
+    ysMask[off] = 1.0;
+    const ids = hyps[i].ids;
+    const l = Math.min(ids.length, maxTok);
+    for (let j = 0; j < l; j++) {
+      ysIn[off + 1 + j] = BigInt(ids[j]);
+      ysMask[off + 1 + j] = 1.0;
+    }
+  }
+  const out = await tier.aedSession.run({
+    enc_hidden: encHidden,
+    ys_in: new ort.Tensor("int64", ysIn, [N, S]),
+    ys_mask: new ort.Tensor("float32", ysMask, [N, S]),
+  });
+  const aedScores = out.scores.data;
+  let bestIdx = 0;
+  let bestScore = -Infinity;
+  for (let i = 0; i < N; i++) {
+    const combined = hyps[i].score + lambdaAed * aedScores[i];
+    if (combined > bestScore) {
+      bestScore = combined;
+      bestIdx = i;
+    }
+  }
+  return hyps[bestIdx].text;
+}
+
 async function runOfflineLogp(tier, wave) {
   const { data, frames } = logMel(wave, tier.cmvn);
-  if (frames < 8) return { lp: new Float32Array(0), T: 0 };
+  if (frames < 8) return { lp: new Float32Array(0), T: 0, encHidden: null };
   const out = await tier.session.run({ feats: new ort.Tensor("float32", data, [1, frames, N_MELS]) });
   const t = out.logp;
-  return { lp: t.data, T: t.dims[1] };
+  return { lp: t.data, T: t.dims[1], encHidden: out.enc_hidden ?? null };
 }
 
 function segments(wave) {
@@ -695,12 +782,22 @@ function segments(wave) {
 async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alpha ?? 0.25, beta = tier.meta.beta ?? 2.0 } = {}, onProgress = null, signal = null, prepared = null) {
   const t0 = performance.now();
   if (signal?.aborted) throw createAbortError();
-  if (mode === "beam" && !tier.lm) {
-    await ensureLM(tier, { onStatus: onProgress, signal });
-    if (signal?.aborted) throw createAbortError();
-    if (onProgress && tier.lm) onProgress("Transcribing…");
+  if (mode === "beam") {
+    const loads = [];
+    if (!tier.lm) loads.push(ensureLM(tier, { onStatus: onProgress, signal }));
+    if (tier.meta?.aed_onnx && !tier.aedSession && !tier.aedError) {
+      loads.push(ensureAedSession(tier, onProgress, signal));
+    }
+    if (loads.length) {
+      await Promise.all(loads);
+      if (signal?.aborted) throw createAbortError();
+      if (onProgress && tier.lm) onProgress("Transcribing…");
+    }
   }
   const useLM = mode === "beam" && tier.lm;
+  const useAed = Boolean(useLM && tier.aedSession);
+  const aedLambda = tier.meta?.aed_lambda ?? 0.35;
+  const aedNbest = tier.meta?.aed_nbest ?? 8;
   if (mode === "beam" && !useLM && tier.lmError) {
     console.error(`Beam+LM requested but LM unavailable (${tier.lmUrl}):`, tier.lmError);
   }
@@ -710,13 +807,18 @@ async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alp
     if (signal?.aborted) throw createAbortError();
     const [a, b] = segs[i];
     if (onProgress && segs.length > 1) onProgress(`Transcribing part ${i + 1} of ${segs.length}…`);
-    const { lp, T } = prepared?.parts[i] ?? await runOfflineLogp(tier, wave.subarray(a, b));
+    const { lp, T, encHidden } = prepared?.parts[i] ?? await runOfflineLogp(tier, wave.subarray(a, b));
     if (T) {
-      parts.push(
-        useLM
-          ? beamSearch(lp, T, tier.V, tier.pieces, tier.lm, { alpha, beta })
-          : greedy(lp, T, tier.V, tier.pieces, { postprocess: true })
-      );
+      if (useAed && encHidden) {
+        const hyps = beamSearchNBest(lp, T, tier.V, tier.pieces, tier.lm, { alpha, beta, nbest: aedNbest });
+        parts.push(await rescoreWithAed(tier, encHidden, hyps, aedLambda));
+      } else {
+        parts.push(
+          useLM
+            ? beamSearch(lp, T, tier.V, tier.pieces, tier.lm, { alpha, beta })
+            : greedy(lp, T, tier.V, tier.pieces, { postprocess: true })
+        );
+      }
     }
   }
   const deva = parts.join(" ").replace(/\s+/g, " ").trim();
@@ -725,7 +827,7 @@ async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alp
     romanized: { standard: rom.standard.text(deva), casual: rom.casual.text(deva) },
     ms: performance.now() - t0 + (prepared?.ms ?? 0),
     audioSec: wave.length / SAMPLE_RATE,
-    mode: useLM ? "beam+LM" : "greedy",
+    mode: useAed ? "beam+LM+rescorer" : (useLM ? "beam+LM" : "greedy"),
     lmError: tier.lmError ? String(tier.lmError.message || tier.lmError) : null,
   };
 }

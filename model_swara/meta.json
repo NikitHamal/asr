@@ -1,6 +1,6 @@
 {
   "label": "Shrota Swara (27.7M)",
-  "build": "Swara \u00b7 27.7M streaming Conformer-CTC \u00b7 int8 (31.1 MB) \u00b7 runs locally in your browser",
+  "build": "Swara · 27.7M streaming Conformer-CTC · int8 (31.1 MB) · runs locally in your browser",
   "type": "conformer-ctc",
   "alpha": 0.14,
   "beta": 1.4,
@@ -14,7 +14,7 @@
   "stream_onnx": "model.stream.int8.onnx",
   "stream_size_mb": 31,
   "aed_onnx": "aed_rescorer.int8.onnx",
-  "aed_size_mb": 5.5,
+  "aed_size_mb": 5.49,
   "stream_cfg": {
     "chunk_frames": 8,
     "left_chunks": 32,
@@ -24,5 +24,9 @@
     "d_model": 288,
     "conv_kernel": 31,
     "n_mels": 80
-  }
+  },
+  "version": "swara-1.1",
+  "aed_lambda": 0.35,
+  "aed_nbest": 8,
+  "aed_max_len": 512
 }

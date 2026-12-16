@@ -56,7 +56,7 @@ function wordsToString(node) {
   return out.join(" ");
 }
 
-export function beamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, beam = 16, topk = 12, prune = -12.0 } = {}) {
+export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, beam = 16, topk = 12, prune = -12.0, nbest = 8 } = {}) {
   const maxB = Math.max(0, Math.floor(beam));
   const maxK = Math.min(V, Math.max(0, Math.floor(topk)));
   const topIdx = new Int32Array(Math.max(maxK, 1));
@@ -83,11 +83,13 @@ export function beamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, b
   // incoming token nodeLast[cid], and sibling pointer edgeNext[cid].
   let nodeCap = Math.max(1024, Math.min(T * Math.max(1, maxB) * 4, 65536));
   let nodeLast = new Int32Array(nodeCap);
+  let nodeParent = new Int32Array(nodeCap);
   let edgeHead = new Int32Array(nodeCap);
   let edgeNext = new Int32Array(nodeCap);
   let seenFrame = new Int32Array(nodeCap);
   let seenSlot = new Int32Array(nodeCap);
   nodeLast[0] = -1;
+  nodeParent[0] = -1;
   edgeHead[0] = -1;
   edgeNext[0] = -1;
   let nextNodeId = 1;
@@ -96,6 +98,7 @@ export function beamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, b
     const newCap = nodeCap * 2;
     const growI32 = (src) => { const dst = new Int32Array(newCap); dst.set(src); return dst; };
     nodeLast = growI32(nodeLast);
+    nodeParent = growI32(nodeParent);
     edgeHead = growI32(edgeHead);
     edgeNext = growI32(edgeNext);
     seenFrame = growI32(seenFrame);
@@ -197,6 +200,7 @@ export function beamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, b
           cid = nextNodeId++;
           if (cid === nodeCap) growTrie();
           nodeLast[cid] = c;
+          nodeParent[cid] = bId;
           edgeHead[cid] = -1;
           edgeNext[cid] = edgeHead[bId];
           edgeHead[bId] = cid;
@@ -299,7 +303,7 @@ export function beamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, b
     nBeams = nextCount;
   }
 
-  let bestWords = null, bs = NEG;
+  const hyps = [];
   for (let bi = 0; bi < nBeams; bi++) {
     let s = lse(bPb[bi], bPnb[bi]) + bLms[bi], ws = bWords[bi];
     const cur = bCur[bi];
@@ -316,9 +320,22 @@ export function beamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, b
         s += Math.max(alpha * lm.logprob(tailWords(ws, histLen), "</s>"), MIN_WORD_DELTA);
       }
     }
-    if (s > bs) { bs = s; bestWords = ws; }
+    const ids = [];
+    let nid = bNode[bi];
+    while (nid > 0) {
+      ids.push(nodeLast[nid]);
+      nid = nodeParent[nid];
+    }
+    ids.reverse();
+    hyps.push({ text: wordsToString(ws), ids, score: s });
   }
-  return wordsToString(bestWords);
+  hyps.sort((a, b) => b.score - a.score);
+  return hyps.slice(0, Math.max(1, Math.floor(nbest)));
+}
+
+export function beamSearch(logp, T, V, pieces, lm, opts = {}) {
+  const hyps = beamSearchNBest(logp, T, V, pieces, lm, { ...opts, nbest: 1 });
+  return hyps.length ? hyps[0].text : "";
 }
 
 /** word-level edit distance based WER (%) used for the live sample cards */
