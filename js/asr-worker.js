@@ -7,7 +7,7 @@ import { greedy, beamSearch, beamSearchNBest, piecesToText, postprocessBoundarie
 import { loadLM, openShrotaCache, buildCacheKey, createAbortError, isAbortError } from "./lm.js";
 import { Romanizer } from "./romanize.js";
 
-ort.env.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
+ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
 // Let ORT choose up to four threads on isolated hosts. GitHub Pages needs one.
 if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
   ort.env.wasm.numThreads = 1;
@@ -24,7 +24,7 @@ const tiers = new Map();
 const activeControllers = new Map();
 const rom = { standard: new Romanizer("standard"), casual: new Romanizer("casual") };
 let activeStream = null;
-const DEFAULT_WASM_BINARY_URL = new URL("../vendor/ort-wasm-simd-threaded.wasm", import.meta.url).href;
+const DEFAULT_WASM_BINARY_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.wasm";
 let wasmBinaryPromise = null;
 let wasmRuntimeInitialized = false;
 

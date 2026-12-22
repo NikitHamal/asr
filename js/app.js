@@ -8,9 +8,9 @@ const romanizers = { standard: new Romanizer("standard"), casual: new Romanizer(
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MODELS = {
-  model_swara: { label: "Shrota Swara (27.7M)", dir: "model_swara" },
-  model_tiny_v8: { label: "Shrota Tiny v9 (27.7M)", dir: "model_tiny_v8" },
-  model_tiny_v85: { label: "Shrota Tiny v8.5 (27.7M)", dir: "model_tiny_v85" },
+  model_swara: { label: "Shrota Swara (27.7M)", dir: "https://huggingface.co/NikitHamal/shrota-swara/resolve/main" },
+  model_tiny_v8: { label: "Shrota Tiny v9 (27.7M)", dir: "https://huggingface.co/NikitHamal/shrota-tiny-v9/resolve/main" },
+  model_tiny_v85: { label: "Shrota Tiny v8.5 (27.7M)", dir: "https://huggingface.co/NikitHamal/shrota-tiny-v8.5/resolve/main" },
 };
 const MAX_BYTES = 200 * 1024 * 1024;
 const DATASETS = { test_fleurs: "FLEURS", test_slr54: "OpenSLR54", test_cv17: "Common Voice 17", test_iv: "IndicVoices" };
