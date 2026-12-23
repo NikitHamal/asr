@@ -1,6 +1,6 @@
 {
   "schema_version": "shrota-benchmark-source.v1",
-  "updated": "2026-12-11",
+  "updated": "2026-12-16",
   "metric": "Strict normalized word error rate (WER %); lower is better",
   "methodology": "Frozen, unseen evaluation audio; identical text normalization and strict Levenshtein WER across all compared systems. Language-model weights are tuned on dev splits only. No test or dev text is used for training. Blank cells were not measured and are never estimated.",
   "baseline_status": "Shrota Tiny v9 (27.7M parameters, 31.1 MB int8) is evaluated directly on the shipped int8 ONNX model + browser 3-gram LM across all 5 frozen splits.",
@@ -260,5 +260,98 @@
     ],
     "name": "Shrota Tiny v9",
     "desc": "Tiny v9 · 27.7M streaming Conformer-CTC · int8 (31.1 MB) · runs locally in your browser"
+  },
+  "swara": {
+    "id": "shrota_swara",
+    "name": "Shrota Swara",
+    "model": "Shrota Swara (27.7M, int8 31.1 MB)",
+    "checkpoint": "Shrota Swara",
+    "size": "31.1 MB int8",
+    "detail": "27.65M-parameter streaming Conformer-CTC · 320 ms chunks · 14L k=31",
+    "decoder": "Beam + pruned word 3-gram + neural rescoring (all 5 frozen splits)",
+    "availability": "Run in your browser",
+    "evidence": "model_swara/bench.json",
+    "splits": {
+      "test_slr54": {
+        "label": "OpenSLR54 test",
+        "n": 1518,
+        "greedy": {
+          "wer": 20.77,
+          "cer": null
+        },
+        "beam_lm": {
+          "wer": 19.39,
+          "cer": null
+        },
+        "beam_lm_aed": {
+          "wer": 18.71,
+          "cer": 5.88
+        }
+      },
+      "test_fleurs": {
+        "label": "FLEURS test",
+        "n": 726,
+        "greedy": {
+          "wer": 33.6,
+          "cer": null
+        },
+        "beam_lm": {
+          "wer": 31.97,
+          "cer": null
+        },
+        "beam_lm_aed": {
+          "wer": 31.36,
+          "cer": 11.57
+        }
+      },
+      "test_cv17": {
+        "label": "Common Voice 17 test",
+        "n": 283,
+        "greedy": {
+          "wer": 32.54,
+          "cer": null
+        },
+        "beam_lm": {
+          "wer": 30.91,
+          "cer": null
+        },
+        "beam_lm_aed": {
+          "wer": 30.54,
+          "cer": 8.01
+        }
+      },
+      "test_ivv": {
+        "label": "IndicVoices valid (2,181-clip text-disjoint)",
+        "n": 2181,
+        "greedy": {
+          "wer": 36.48,
+          "cer": null
+        },
+        "beam_lm": {
+          "wer": 35.74,
+          "cer": null
+        },
+        "beam_lm_aed": {
+          "wer": 34.62,
+          "cer": 13.35
+        }
+      },
+      "test_ivvalid": {
+        "label": "IndicVoices official valid (125-clip text+speaker-disjoint)",
+        "n": 125,
+        "greedy": {
+          "wer": 37.4,
+          "cer": null
+        },
+        "beam_lm": {
+          "wer": 34.65,
+          "cer": null
+        },
+        "beam_lm_aed": {
+          "wer": 33.35,
+          "cer": 14.77
+        }
+      }
+    }
   }
 }
