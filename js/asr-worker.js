@@ -76,9 +76,9 @@ async function fetchJson(url, signal = null) {
   return r.json();
 }
 
-function deriveCacheVersion(meta) {
+export function deriveCacheVersion(meta) {
   if (!meta || typeof meta !== "object") return "v5";
-  return String(meta.version || meta.build || meta.label || "v5");
+  return String(meta.rev || meta.version || meta.build || meta.label || "v5");
 }
 
 function parseContentLength(resp) {
@@ -232,6 +232,7 @@ async function readPartIntoSlice(resp, target, baseOffset, expectedLen, partName
 async function putCachedBytes(cache, cacheKey, bytes) {
   if (!cache || !bytes) return;
   try {
+    await cache.delete?.(cacheKey, { ignoreSearch: true }); // older versions of the same file
     await cache.put(
       cacheKey,
       new Response(bytes, {

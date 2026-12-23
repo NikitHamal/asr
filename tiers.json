@@ -47,7 +47,7 @@
         "artifacts": {
           "variant": "conformer-ctc",
           "params": 27651680,
-          "gguf_file": null,
+          "gguf_file": "model.q8_0.gguf",
           "parts": [
             "model.int8.onnx"
           ]

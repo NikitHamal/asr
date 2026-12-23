@@ -24,5 +24,6 @@
     "d_model": 288,
     "conv_kernel": 31,
     "n_mels": 80
-  }
+  },
+  "rev": "3e18cb2c4932ce01"
 }

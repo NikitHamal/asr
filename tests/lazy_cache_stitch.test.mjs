@@ -48,6 +48,12 @@ function createMemoryCacheStorage() {
           const ab = await resp.arrayBuffer();
           store.set(String(key), { bytes: new Uint8Array(ab) });
         },
+        async delete(key, { ignoreSearch = false } = {}) {
+          const base = (k) => (ignoreSearch ? String(k).split("?")[0] : String(k));
+          const old = [...store.keys()].filter((k) => base(k) === base(key));
+          for (const k of old) store.delete(k);
+          return old.length > 0;
+        },
       };
     },
   };
@@ -197,6 +203,8 @@ test("Cache API (shrota-v5) persists model.int8.onnx and lm.bin.gz across reload
   try {
     const baseUrl = `${srv.origin}model_tiny_v8/`;
     const tierKey = "cache_api_test";
+    const stale = `${baseUrl}model.int8.onnx?v=older-version`;
+    await (await memCaches.open(SHROTA_CACHE_NAME)).put(stale, new Response(new Uint8Array(8)));
 
     // First load + LM load populates shrota-v5 cache
     const load1 = await rpc({ type: "load", tierKey, baseUrl, pageBase: srv.origin });
@@ -209,6 +217,7 @@ test("Cache API (shrota-v5) persists model.int8.onnx and lm.bin.gz across reload
     assert.equal(srv.requests.filter((r) => r.path === "/model_tiny_v8/lm.bin.gz").length, 1);
     assert.ok(memCaches.buckets.has(SHROTA_CACHE_NAME), "expected shrota-v5 cache bucket");
     assert.equal(memCaches.buckets.get(SHROTA_CACHE_NAME).size, 2, "expected model and LM cached");
+    assert.ok(!memCaches.buckets.get(SHROTA_CACHE_NAME).has(stale), "an older version of the model must not stay in the cache");
 
     // Simulate page reload by clearing in-memory caches
     clearTiers();

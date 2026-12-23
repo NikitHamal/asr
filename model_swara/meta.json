@@ -32,5 +32,6 @@
   "version": "swara-1.1",
   "aed_lambda": 0.35,
   "aed_nbest": 8,
-  "aed_max_len": 512
+  "aed_max_len": 512,
+  "rev": "bc51e02f85f00e38"
 }

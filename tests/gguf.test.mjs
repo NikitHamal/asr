@@ -99,17 +99,22 @@ async function testAllModelsDirect() {
   const wave = readWavF32(path.join(ROOT, "samples/test_slr54_03.wav"));
   const expected = "धर्मशाला पनि बनाउन";
 
-  for (const name of ["model_swara", "model_tiny_v8", "model_tiny_v85"]) {
+  const metaOf = name => JSON.parse(fs.readFileSync(path.join(ROOT, name, "meta.json"), "utf8"));
+  const names = fs.readdirSync(ROOT).filter(d => d.startsWith("model") && fs.existsSync(path.join(ROOT, d, "meta.json")) && metaOf(d).gguf_file);
+  assert.ok(names.length > 0, "no model has a GGUF");
+  for (const name of names) {
     const mdir = path.join(ROOT, name);
-    const ggufBytes = fs.readFileSync(path.join(mdir, "model.q8_0.gguf"));
+    const meta = metaOf(name);
+    const ggufBytes = fs.readFileSync(path.join(mdir, meta.gguf_file));
     const cmvn = JSON.parse(fs.readFileSync(path.join(mdir, "cmvn.json"), "utf8"));
     const tok = JSON.parse(fs.readFileSync(path.join(mdir, "tokenizer.json"), "utf8"));
     const { data, frames } = logMel(wave, cmvn);
 
     const sess = await createShrotaConformerSession(ggufBytes);
     assert.equal(sess.backend, "gguf-wasm");
-    assert.equal(sess.vocabSize, 512);
-    assert.equal(sess.dModel, 288);
+    const V = tok.pieces.length;
+    assert.equal(sess.vocabSize, V);
+    assert.equal(sess.dModel, meta.stream_cfg.d_model);
     assert.equal(sess.nMels, 80);
 
     const off = sess.runOffline(data, frames);
@@ -129,12 +134,11 @@ async function testAllModelsDirect() {
     }
     assert.ok(allLp.length > 0);
 
-    // AED check on model_swara
-    if (name === "model_swara") {
-      assert.ok(off.encHidden, "model_swara must expose enc_hidden");
-      const aedBytes = fs.readFileSync(path.join(mdir, "aed.q8_0.gguf"));
+    if (meta.aed_gguf) {
+      assert.ok(off.encHidden, `${name} must expose enc_hidden`);
+      const aedBytes = fs.readFileSync(path.join(mdir, meta.aed_gguf));
       const aed = await createShrotaAedSession(aedBytes);
-      const ysIn = Int32Array.from([512, 10, 20, 514, 512, 10, 514, 514]);
+      const ysIn = Int32Array.from([V, 10, 20, V + 2, V, 10, V + 2, V + 2]);
       const ysMask = Float32Array.from([1, 1, 1, 0, 1, 1, 0, 0]);
       const scores = aed.scoreAed(off.encHidden.data, off.encHidden.dims[1], ysIn, ysMask, 2, 4);
       assert.equal(scores.length, 2);
@@ -145,7 +149,7 @@ async function testAllModelsDirect() {
     sess.dispose();
     assert.throws(() => sess.streamReset(), /disposed/i);
   }
-  console.log("PASS: direct GGUF load, offline Devanagari parity, streaming, AED scoring, and dispose for all 3 models");
+  console.log("PASS: direct GGUF load, offline Devanagari parity, streaming, AED scoring, and dispose for " + names.join(", "));
 }
 
 async function testMalformedGgufRejected() {
