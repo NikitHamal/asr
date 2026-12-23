@@ -61,4 +61,4 @@ python3 -m unittest discover -s tests
 | `samples/`, `benchmarks.json`, `tiers.json` | Held-out demo clips and schema-validated benchmark/model manifests |
 ## License
 
-Code is MIT (see [LICENSE](LICENSE)). Model weights and language model assets are under the [Shrota Model License](LICENSE-MODELS.md): free for personal, educational, and commercial use with credit ("Powered by Shrota" + link), no redistribution of modified weights, and no training other speech models on them.
+Code is MIT (see [LICENSE](LICENSE)). Model weights and language model assets are [CC BY 4.0](LICENSE-MODELS.md): use, share, convert and fine-tune them, including commercially, as long as you credit Shrota by Nikit Hamal and say what you changed.

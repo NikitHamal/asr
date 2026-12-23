@@ -1,31 +1,52 @@
-# Shrota Model License
+# Shrota model license: CC BY 4.0
 
-Version 1.0, 2026. Applies to the Shrota model weights and language model assets: **Shrota Tiny v9**, **Shrota Tiny v8.5**, and the **Shrota Nepali 3-gram LM**, in every format they are published in (`model.int8.onnx`, `model.stream.int8.onnx`, `meta.json`, `cmvn.json`, `tokenizer.json`, `lm.bin.gz`, and the release assets).
+Copyright (c) 2026 Nikit Hamal
 
-The Shrota source code is licensed separately under the MIT License (see `LICENSE`).
+The Shrota model files are licensed under the **Creative Commons Attribution 4.0 International License** (CC BY 4.0).
 
-## You may
+- Summary: https://creativecommons.org/licenses/by/4.0/
+- Full license: https://creativecommons.org/licenses/by/4.0/legalcode
 
-- Use the models and the transcripts they produce for personal, educational, research, and commercial purposes, including in websites, apps, and products.
-- Ship the unmodified model files with your application, or serve them from your own server or CDN.
-- Use and publish the generated transcripts. You own the output you generate.
+The full license is what applies. The notes below only explain it.
 
-## You must
+## What it covers
 
-- **Give credit.** Show "Powered by Shrota" (or "Shrota ASR") with a link to https://github.com/NikitHamal/asr somewhere reasonable in your product, such as an about page, credits screen, or app footer.
-- Include this license file when you redistribute the model files.
+**Shrota Swara** (including its rescorer), **Shrota Tiny v9**, **Shrota Tiny v8.5** and the **Shrota Nepali 3-gram LM**, in every format they are published in: ONNX, GGUF, the language model files, and the tokenizer, CMVN and metadata files that ship with them.
 
-## You may not
+The Shrota source code is licensed separately under the MIT License: https://github.com/NikitHamal/asr/blob/main/LICENSE
 
-- Redistribute modified, converted-and-relabelled, fine-tuned, or distilled versions of the weights, or present them as your own model. (Format conversion for your own runtime is fine as long as you do not republish it.)
-- Use the models or their output to train, distil, or evaluate-for-training another speech model.
-- Use the models for unlawful surveillance, wiretapping without consent, or unlawful purposes.
-- Claim that Shrota endorses your product.
+## What you can do
+
+Use, share, convert, quantize, fine-tune and build on the models, including commercially. You can publish the result.
+
+## What you need to do
+
+- **Give credit** to Nikit Hamal and link to https://github.com/NikitHamal/asr and to the license.
+- **Say if you changed the files**, for example "quantized to INT4" or "fine-tuned on medical speech".
+- **Don't imply** that Shrota or Nikit Hamal endorses you or your product.
+
+An about page or credits screen is a good place for this. Example:
+
+> Powered by Shrota ASR by Nikit Hamal (https://github.com/NikitHamal/asr), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: none.
+
+## Earlier copies
+
+The same files were first published under the Shrota Model License 1.0. You may use those copies under CC BY 4.0 instead.
+
+## Training data
+
+The acoustic models were trained on these public datasets:
+
+| Dataset | License |
+|---|---|
+| [OpenSLR 54](https://www.openslr.org/54/) (Nepali ASR training data, Google) | CC BY-SA 4.0 |
+| [FLEURS](https://huggingface.co/datasets/google/fleurs) (Google) | CC BY 4.0 |
+| [IndicVoices](https://huggingface.co/datasets/ai4bharat/IndicVoices) (AI4Bharat) | CC BY 4.0 |
+
+The datasets are not included in the model files and keep their own licenses.
 
 ## No warranty
 
-The models are provided "as is", without warranty of any kind. Transcription is not perfect, especially for names, technical terms, noisy audio, and mixed-language speech. Do not use them in medical, legal, emergency, or other high-stakes settings without a human check. The authors are not liable for any claim arising from their use.
+The models are provided as is, without warranties, as set out in section 5 of the license. Transcription is not perfect, especially for names, technical terms, noisy audio and mixed-language speech. Have a person check the output before relying on it in medical, legal or emergency settings.
 
-## Contact
-
-Open an issue at https://github.com/NikitHamal/asr/issues for questions or for permission to do something this license does not allow.
+Questions: https://github.com/NikitHamal/asr/issues

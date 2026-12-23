@@ -21,5 +21,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 This license covers the source code in this repository. The model weights and
-language model assets (model_tiny_v8/, model_tiny_v85/, and the release assets)
-are covered by LICENSE-MODELS.md.
+language model assets (model_swara/, model_tiny_v8/, model_tiny_v85/, and the
+release assets) are licensed under CC BY 4.0. See LICENSE-MODELS.md.
