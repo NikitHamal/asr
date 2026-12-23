@@ -112,7 +112,7 @@ test("model and LM show Cancel immediately and lock model switching until cancel
     assert.equal(select.disabled, true);
     select.value = "model_tiny_v85";
     select.dispatchEvent(new Event("change"));
-    assert.equal(select.value, "model_tiny_v8");
+    assert.equal(select.value, "model_swara");
     await tick();
     get("#cancelBtn").click();
     await tick();
@@ -145,7 +145,7 @@ test("file jobs reserve decoding, prevent model switches and only retain success
   select.value = "model_tiny_v85";
   select.dispatchEvent(new Event("change"));
   assert.equal(engine.dispose.mock.callCount(), 0);
-  assert.equal(select.value, "model_tiny_v8");
+  assert.equal(select.value, "model_swara");
   inference.reject(new Error("inference failed"));
   await tick();
   assert.equal(create.mock.callCount(), 0);

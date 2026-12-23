@@ -72,6 +72,8 @@ globalThis.self = {
 };
 
 const { handleWorkerMessage, clearTiers } = await import("../js/asr-worker.js");
+// The worker loads ORT from a CDN, but Node only imports file: and data: URLs.
+ort.env.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
 
 let nextId = 1;
 async function rpc(payload, ports = []) {
