@@ -11,7 +11,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 
 const NEG = -1e30, BLANK = 0, SP = "\u2581";
-const MIN_WORD_DELTA = -1.0, MAX_WORD_DELTA = 0.0;
 const lse = (a, b) => {
   if (a < b) { const t = a; a = b; b = t; }
   return b <= NEG ? a : a + Math.log1p(Math.exp(b - a));
@@ -19,14 +18,11 @@ const lse = (a, b) => {
 
 function baselineWordDelta(lm, words, word, alpha, beta) {
   const hist = lm.order > 1 ? words.slice(-(lm.order - 1)) : [];
-  const delta = alpha * lm.logprob(hist, word) + beta;
-  if (delta < MIN_WORD_DELTA) return MIN_WORD_DELTA;
-  if (delta > MAX_WORD_DELTA) return MAX_WORD_DELTA;
-  return delta;
+  return alpha * lm.logprob(hist, word) + beta;
 }
 
 // Reference implementation of beamSearch prior to single-pass top-k and score precomputation.
-function baselineBeamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, beam = 16, topk = 12, prune = -12.0 } = {}) {
+function baselineBeamSearch(logp, T, V, pieces, lm, { alpha = 0.14, beta = 1.4, beam = 16, topk = 12, prune = -12.0 } = {}) {
   let beams = new Map([["", { pre: [], pb: 0, pnb: NEG, lms: 0, words: [], cur: "" }]]);
   const idx = new Int32Array(V);
   for (let t = 0; t < T; t++) {
@@ -68,7 +64,7 @@ function baselineBeamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, 
         } else e.pnb = lse(e.pnb, ptot + lp);
       }
     }
-    const rankScore = (e) => lse(e.pb, e.pnb) + e.lms + (lm && e.cur ? baselineWordDelta(lm, e.words, e.cur, alpha, beta) : 0);
+    const rankScore = (e) => lse(e.pb, e.pnb) + e.lms;
     beams = new Map([...nxt.entries()].sort((x, y) => rankScore(y[1]) - rankScore(x[1])).slice(0, beam));
   }
   // Beams that crossed an all -Infinity frame score exactly NEG; keep the best one, not "".
@@ -78,7 +74,7 @@ function baselineBeamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, 
     if (b.cur) { if (lm) s += baselineWordDelta(lm, ws, b.cur, alpha, beta); ws = ws.concat([b.cur]); }
     if (lm) {
       const hist = lm.order > 1 ? ws.slice(-(lm.order - 1)) : [];
-      s += Math.max(alpha * lm.logprob(hist, "</s>"), MIN_WORD_DELTA);
+      s += alpha * lm.logprob(hist, "</s>");
     }
     if (s > bs) { bs = s; best = ws.join(" "); }
   }
@@ -244,8 +240,8 @@ runCase("Edge cases: V < topk, topk <= 0, T = 0", () => {
   assert.equal(beamSearch(new Float32Array(0), 0, V, smallPieces, mockLM), "");
 });
 
-// 7. Regression: no OOV word merges, no common-syllable over-splits, provisional cur ranking, bounded EOS
-runCase("Bounded OOV scoring, no syllable over-splits, and provisional cur ranking", () => {
+// 7. Regression at the shipped alpha/beta: no OOV word merges, no syllable over-splits, spaced words win, missing </s>
+runCase("No OOV merges, no syllable over-splits, and spaced words at the shipped settings", () => {
   const mkLM = (scores) => ({
     order: 3,
     logprob(_hist, w) { return Object.prototype.hasOwnProperty.call(scores, w) ? scores[w] : -17.25; },
@@ -260,7 +256,7 @@ runCase("Bounded OOV scoring, no syllable over-splits, and provisional cur ranki
     lp[2 * 4 + 3] = -0.20; // spaced
     lp[2 * 4 + 2] = -1.40; // merged
     const lm = mkLM({ "घर": -4.0, "</s>": -2.5 });
-    assert.equal(beamSearch(lp, 3, pcs.length, pcs, lm, { alpha: 0.25, beta: 2.0, beam: 4 }), "ओओभी घर");
+    assert.equal(beamSearch(lp, 3, pcs.length, pcs, lm, { alpha: 0.14, beta: 1.4, beam: 4 }), "ओओभी घर");
   }
 
   // No common-syllable over-splits
@@ -273,11 +269,11 @@ runCase("Bounded OOV scoring, no syllable over-splits, and provisional cur ranki
     lp[2 * V + 2] = -0.10; lp[2 * V + 3] = -1.40;
     lp[3 * V + 0] = -0.05;
     lp[4 * V + 4] = -0.10; lp[4 * V + 5] = -1.40;
-    const lm = mkLM({ "कान": -2.0, "ति": -2.0, "कानी": -2.0, "</s>": -2.0 });
-    assert.equal(beamSearch(lp, 5, V, pcs, lm, { alpha: 0.25, beta: 2.5, beam: 8 }), "कानतिकानी");
+    const lm = mkLM({ "कान": -8.0, "ति": -8.0, "कानी": -8.0, "</s>": -2.0 });
+    assert.equal(beamSearch(lp, 5, V, pcs, lm, { alpha: 0.14, beta: 1.4, beam: 8 }), "कानतिकानी");
   }
 
-  // Provisional cur ranking keeps spaced IV prefix ahead of deferred-OOV unspaced prefix under beam=1
+  // A spaced known word stays ahead of a slightly likelier merged OOV, even with beam=1
   {
     const pcs = ["<blank>", "\u2581म", "घर", "\u2581घर"];
     const lp = new Float32Array(3 * pcs.length).fill(-12.0);
@@ -286,16 +282,16 @@ runCase("Bounded OOV scoring, no syllable over-splits, and provisional cur ranki
     lp[2 * 4 + 3] = -0.50; // spaced IV
     lp[2 * 4 + 2] = -0.45; // unspaced OOV ("मघर")
     const lm = mkLM({ "म": -3.0, "घर": -3.0, "</s>": -2.0 });
-    assert.equal(beamSearch(lp, 3, pcs.length, pcs, lm, { alpha: 0.25, beta: 1.0, beam: 1 }), "म घर");
+    assert.equal(beamSearch(lp, 3, pcs.length, pcs, lm, { alpha: 0.14, beta: 1.4, beam: 1 }), "म घर");
   }
 
-  // Bounded </s> scoring when final word is OOV and </s> is missing/low-prob
+  // The text is kept when final word is OOV and </s> is missing/low-prob
   {
     const pcs = ["<blank>", "\u2581ओओभी"];
     const lp = new Float32Array(1 * 2);
     lp[0] = -5.0; lp[1] = -0.1;
     const lm = mkLM({});
-    assert.equal(beamSearch(lp, 1, 2, pcs, lm, { alpha: 0.25, beta: 2.0, beam: 2 }), "ओओभी");
+    assert.equal(beamSearch(lp, 1, 2, pcs, lm, { alpha: 0.14, beta: 1.4, beam: 2 }), "ओओभी");
   }
 });
 

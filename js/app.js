@@ -349,7 +349,7 @@ async function toggleRecording() {
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 512;
     source.connect(analyser);
-    const worklet = new AudioWorkletNode(ctx, "pcm-chunk-processor", { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, processorOptions: { whisperBoost: state.whisper } });
+    const worklet = new AudioWorkletNode(ctx, "pcm-chunk-processor", { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
     const mute = ctx.createGain();
     mute.gain.value = 0;
     source.connect(worklet); worklet.connect(mute); mute.connect(ctx.destination);
@@ -389,6 +389,7 @@ async function toggleRecording() {
     const startInfo = await engine.startStream({
       useStreaming: live,
       livePreview: live,
+      whisperBoost: state.whisper,
       audioPort: channel.port2,
       onStatus: onLoadStatus,
       onPartial: (e) => {

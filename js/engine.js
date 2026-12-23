@@ -176,8 +176,9 @@ export class Shrota {
   }
 
   /** Start a recording session in the worker. Optionally pass a MessagePort from AudioWorklet.
-   *  livePreview=false runs the offline model on completed segments and returns text on stop. */
-  async startStream({ useStreaming = true, livePreview = true, audioPort = null, onPartial = null, onStatus = null, signal = null } = {}) {
+   *  livePreview=false runs the offline model on completed segments and returns text on stop.
+   *  whisperBoost lifts quiet speech and evens out loud and quiet speakers. */
+  async startStream({ useStreaming = true, livePreview = true, whisperBoost = false, audioPort = null, onPartial = null, onStatus = null, signal = null } = {}) {
     this.assertReady();
     if (streamOwner) throw new Error("Recording already active");
     streamOwner = this;
@@ -185,7 +186,7 @@ export class Shrota {
     this.onStatus = onStatus;
     try {
       return await callWorker(
-        { type: "start-stream", tierKey: this.tierKey, useStreaming, livePreview },
+        { type: "start-stream", tierKey: this.tierKey, useStreaming, livePreview, whisperBoost },
         { transfer: audioPort ? [audioPort] : [], onStatus, signal }
       );
     } catch (error) {

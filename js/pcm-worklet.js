@@ -1,20 +1,29 @@
-// AudioWorkletProcessor that resamples microphone audio to 16 kHz mono, optionally applies
-// whisper-safe soft-knee adaptive gain, and posts transferable 320 ms (5120-sample) Float32Array
-// chunks directly to the ASR Web Worker.
+// AudioWorkletProcessor that resamples microphone audio to 16 kHz mono with a 31-tap windowed-sinc
+// low-pass filter (7.2 kHz cutoff) and posts transferable 320 ms (5120-sample) Float32Array chunks
+// directly to the ASR Web Worker. Loudness is handled there, so the original sound is kept.
 const TARGET_SR = 16000;
 const CHUNK_SAMPLES = 5120; // 320 ms at 16 kHz (8 encoder frames x 4x subsample x 160 hop)
-const AGC_TARGET_RMS = 0.199526; // -14 dBFS
-const AGC_NOISE_FLOOR = 0.003162; // -50 dBFS
-const AGC_MAX_GAIN = 12.589254; // +22 dB
-const AGC_CEILING = 0.96;
-const AGC_KNEE = 0.85;
+const FIR_TAPS = 31;
+const FIR_HALF = (FIR_TAPS - 1) >> 1; // 15-sample group delay
+const CUTOFF_HZ = 7200;
 
-function softLimit(x) {
-  const ax = Math.abs(x);
-  if (ax <= AGC_KNEE) return x;
-  const span = AGC_CEILING - AGC_KNEE;
-  const shaped = AGC_KNEE + span * Math.tanh((ax - AGC_KNEE) / span);
-  return x < 0 ? -shaped : shaped;
+function buildLowPassKernel(sr, cutoffHz, taps) {
+  const half = (taps - 1) >> 1;
+  const fc = cutoffHz / sr;
+  const kernel = new Float32Array(taps);
+  let sum = 0;
+  for (let i = 0; i < taps; i++) {
+    const n = i - half;
+    const sinc = n === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * n) / (Math.PI * n);
+    const window = 0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (taps - 1)); // Hamming
+    const val = sinc * window;
+    kernel[i] = val;
+    sum += val;
+  }
+  for (let i = 0; i < taps; i++) {
+    kernel[i] /= sum;
+  }
+  return kernel;
 }
 
 class PcmChunkProcessor extends AudioWorkletProcessor {
@@ -22,14 +31,16 @@ class PcmChunkProcessor extends AudioWorkletProcessor {
     super();
     const opts = (options && options.processorOptions) || {};
     this.chunkSamples = opts.chunkSamples || CHUNK_SAMPLES;
-    this.whisperBoost = opts.whisperBoost !== false;
+    this.bypass = sampleRate <= TARGET_SR;
     this.ratio = sampleRate / TARGET_SR;
-    this.pos = 0;
-    this.acc = 0;
-    this.count = 0;
+    this.kernel = this.bypass ? null : buildLowPassKernel(sampleRate, CUTOFF_HZ, FIR_TAPS);
+    this.ring = this.bypass ? null : new Float32Array(FIR_TAPS);
+    this.ringIdx = 0;
+    this.seen = 0;
+    this.phase = 0;
+    this.prevY = 0;
     this.buf = new Float32Array(this.chunkSamples);
     this.offset = 0;
-    this.agcGain = 1.0;
     this.workerPort = null;
     this.pending = [];
     this.stopped = false;
@@ -44,39 +55,20 @@ class PcmChunkProcessor extends AudioWorkletProcessor {
         }
         this.pending.length = 0;
       } else if (msg.type === "flush") {
-        this.stopped = true;
-        const tail = this.offset > 0 ? this._applyAgc(this.buf.slice(0, this.offset)) : new Float32Array(0);
-        this.offset = 0;
-        this._post({ type: "audio-chunk", pcm: tail, finalChunk: true });
+        if (!this.stopped) {
+          this.stopped = true;
+          if (!this.bypass && this.seen > 0) {
+            for (let i = 0; i < FIR_HALF; i++) {
+              this._pushSample(0);
+            }
+          }
+          const tail = this.offset > 0 ? this.buf.slice(0, this.offset) : new Float32Array(0);
+          this.offset = 0;
+          this._post({ type: "audio-chunk", pcm: tail, finalChunk: true });
+        }
         this.port.postMessage({ type: "flushed" });
       }
     };
-  }
-
-  _applyAgc(pcm) {
-    if (!this.whisperBoost || !pcm.length) return pcm;
-    let sumSq = 0;
-    for (let i = 0; i < pcm.length; i++) sumSq += pcm[i] * pcm[i];
-    const rms = Math.sqrt(sumSq / pcm.length);
-
-    let desired = this.agcGain;
-    if (rms >= AGC_NOISE_FLOOR) {
-      desired = Math.min(AGC_MAX_GAIN, Math.max(1.0, AGC_TARGET_RMS / Math.max(rms, 1e-9)));
-    } else {
-      desired = Math.max(1.0, this.agcGain * 0.92);
-    }
-
-    const coeff = desired < this.agcGain ? 0.45 : 0.14;
-    const prev = this.agcGain;
-    const next = prev + coeff * (desired - prev);
-    this.agcGain = next;
-
-    const invN = pcm.length > 1 ? 1 / (pcm.length - 1) : 0;
-    for (let i = 0; i < pcm.length; i++) {
-      const g = prev + (next - prev) * (i * invN);
-      pcm[i] = softLimit(pcm[i] * g);
-    }
-    return pcm;
   }
 
   _post(msg) {
@@ -88,10 +80,43 @@ class PcmChunkProcessor extends AudioWorkletProcessor {
   }
 
   _emitChunk() {
-    const out = this._applyAgc(this.buf);
+    const out = this.buf;
     this.buf = new Float32Array(this.chunkSamples);
     this.offset = 0;
     this._post({ type: "audio-chunk", pcm: out, finalChunk: false });
+  }
+
+  _pushFiltered(y) {
+    const ratio = this.ratio;
+    let phase = this.phase;
+    const prevY = this.prevY;
+    while (phase <= 0) {
+      const alpha = -phase;
+      this.buf[this.offset++] = prevY * alpha + y * (1 - alpha);
+      if (this.offset >= this.chunkSamples) {
+        this._emitChunk();
+      }
+      phase += ratio;
+    }
+    this.phase = phase - 1;
+    this.prevY = y;
+  }
+
+  _pushSample(x) {
+    const ring = this.ring;
+    ring[this.ringIdx] = x;
+    this.ringIdx = this.ringIdx + 1 === FIR_TAPS ? 0 : this.ringIdx + 1;
+    this.seen++;
+    if (this.seen > FIR_HALF) {
+      const kernel = this.kernel;
+      let acc = 0;
+      let idx = this.ringIdx;
+      for (let k = 0; k < FIR_TAPS; k++) {
+        acc += ring[idx] * kernel[k];
+        idx = idx + 1 === FIR_TAPS ? 0 : idx + 1;
+      }
+      this._pushFiltered(acc);
+    }
   }
 
   process(inputs) {
@@ -101,29 +126,19 @@ class PcmChunkProcessor extends AudioWorkletProcessor {
     const ch0 = input[0];
     if (!ch0 || !ch0.length) return true;
 
-    const ratio = this.ratio;
-    let pos = this.pos;
-    let acc = this.acc;
-    let count = this.count;
-
-    for (let i = 0; i < ch0.length; i++) {
-      acc += ch0[i];
-      count++;
-      pos += 1;
-      if (pos >= ratio) {
-        this.buf[this.offset++] = acc / count;
-        acc = 0;
-        count = 0;
-        pos -= ratio;
+    if (this.bypass) {
+      for (let i = 0; i < ch0.length; i++) {
+        this.buf[this.offset++] = ch0[i];
         if (this.offset >= this.chunkSamples) {
           this._emitChunk();
         }
       }
+      return true;
     }
 
-    this.pos = pos;
-    this.acc = acc;
-    this.count = count;
+    for (let i = 0; i < ch0.length; i++) {
+      this._pushSample(ch0[i]);
+    }
     return true;
   }
 }

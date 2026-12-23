@@ -3,13 +3,11 @@ import { postprocessBoundaries, greedyWithBoundaryRescore } from "./boundary.js"
 export { postprocessBoundaries };
 
 const NEG = -1e30, BLANK = 0, SP = "\u2581";
-const MIN_WORD_DELTA = -1.0, MAX_WORD_DELTA = 0.0;
+const DEFAULT_ALPHA = 0.14, DEFAULT_BETA = 1.4;
 const lse = (a, b) => { if (a < b) { const t = a; a = b; b = t; } return b <= NEG ? a : a + Math.log1p(Math.exp(b - a)); };
 
-function clampWordDelta(delta) {
-  if (delta < MIN_WORD_DELTA) return MIN_WORD_DELTA;
-  if (delta > MAX_WORD_DELTA) return MAX_WORD_DELTA;
-  return delta;
+function applyMinWordDelta(delta, minWordDelta) {
+  return minWordDelta != null && delta < minWordDelta ? minWordDelta : delta;
 }
 
 export function piecesToText(ids, pieces) {
@@ -56,7 +54,24 @@ function wordsToString(node) {
   return out.join(" ");
 }
 
-export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, beam = 16, topk = 12, prune = -12.0, nbest = 8 } = {}) {
+export function beamSearchNBest(
+  logp,
+  T,
+  V,
+  pieces,
+  lm,
+  {
+    alpha = DEFAULT_ALPHA,
+    beta = DEFAULT_BETA,
+    beam = 16,
+    topk = 12,
+    prune = -12.0,
+    nbest = 8,
+    minWordDelta = null,
+    min_word_delta = null,
+  } = {}
+) {
+  const minDelta = minWordDelta ?? min_word_delta;
   const maxB = Math.max(0, Math.floor(beam));
   const maxK = Math.min(V, Math.max(0, Math.floor(topk)));
   const topIdx = new Int32Array(Math.max(maxK, 1));
@@ -112,11 +127,9 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
   const bPb = new Float64Array(beamCap);
   const bPnb = new Float64Array(beamCap);
   const bLms = new Float64Array(beamCap);
-  const bProv = new Float64Array(beamCap);
-  const bCurId = new Int32Array(beamCap);
   const bWords = new Array(beamCap);
   const bCur = new Array(beamCap);
-  bNode[0] = 0; bPb[0] = 0; bPnb[0] = NEG; bLms[0] = 0; bProv[0] = 0; bCurId[0] = -1; bWords[0] = null; bCur[0] = "";
+  bNode[0] = 0; bPb[0] = 0; bPnb[0] = NEG; bLms[0] = 0; bWords[0] = null; bCur[0] = "";
   let nBeams = 1;
 
   // Per-frame candidate pool (reused across frames, zero allocations)
@@ -125,8 +138,6 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
   const cPb = new Float64Array(candCap);
   const cPnb = new Float64Array(candCap);
   const cLms = new Float64Array(candCap);
-  const cProv = new Float64Array(candCap);
-  const cCurId = new Int32Array(candCap);
   const cWords = new Array(candCap);
   const cCur = new Array(candCap);
 
@@ -171,8 +182,6 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
       const pb = bPb[bi];
       const pnb = bPnb[bi];
       const lms = bLms[bi];
-      const prov = bProv[bi];
-      const curId = bCurId[bi];
       const words = bWords[bi];
       const cur = bCur[bi];
       const last = nodeLast[bId];
@@ -187,7 +196,7 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
             seenFrame[bId] = frameTag;
             seenSlot[bId] = slot;
             cNode[slot] = bId; cPb[slot] = NEG; cPnb[slot] = NEG;
-            cLms[slot] = lms; cProv[slot] = prov; cCurId[slot] = curId; cWords[slot] = words; cCur[slot] = cur;
+            cLms[slot] = lms; cWords[slot] = words; cCur[slot] = cur;
           } else {
             slot = seenSlot[bId];
           }
@@ -213,17 +222,23 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
           let nl = lms, nw = words, ncur = cur;
           if (isWordStart[c]) {
             if (cur) {
-              if (lm) nl += prov;
-              nw = { word: cur, id: curId, prev: words };
+              if (useFastLM) {
+                const h1 = words !== null ? words.id : bosId;
+                const h0 = words !== null && words.prev !== null ? words.prev.id : bosId;
+                const wid = lm.wordId(cur);
+                nl += applyMinWordDelta(alpha * lm.logprobIds(h0, h1, wid) + beta, minDelta);
+                nw = { word: cur, id: wid, prev: words };
+              } else {
+                if (lm) nl += applyMinWordDelta(alpha * lm.logprob(tailWords(words, histLen), cur) + beta, minDelta);
+                nw = { word: cur, id: -1, prev: words };
+              }
             }
             ncur = cleanPiece[c];
           } else {
             ncur = cur + cleanPiece[c];
           }
-          let nprov = 0, ncurId = -1;
-          if (lm && ncur) ncurId = -2; // sentinel: compute provisional score lazily if baseScore can enter top-beam
           cNode[slot] = cid; cPb[slot] = NEG; cPnb[slot] = NEG;
-          cLms[slot] = nl; cProv[slot] = nprov; cCurId[slot] = ncurId; cWords[slot] = nw; cCur[slot] = ncur;
+          cLms[slot] = nl; cWords[slot] = nw; cCur[slot] = ncur;
         } else {
           slot = seenSlot[cid];
         }
@@ -235,7 +250,7 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
             seenFrame[bId] = frameTag;
             seenSlot[bId] = sSlot;
             cNode[sSlot] = bId; cPb[sSlot] = NEG; cPnb[sSlot] = NEG;
-            cLms[sSlot] = lms; cProv[sSlot] = prov; cCurId[sSlot] = curId; cWords[sSlot] = words; cCur[sSlot] = cur;
+            cLms[sSlot] = lms; cWords[sSlot] = words; cCur[sSlot] = cur;
           } else {
             sSlot = seenSlot[bId];
           }
@@ -247,26 +262,9 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
     }
     let nextCount = 0;
     for (let slot = 0; slot < nCand; slot++) {
-      const baseScore = lse(cPb[slot], cPnb[slot]) + cLms[slot];
+      const score = lse(cPb[slot], cPnb[slot]) + cLms[slot];
       if (maxB > 0) {
-        if (nextCount >= maxB && baseScore <= topScores[maxB - 1]) continue;
-        let slotProv = cProv[slot];
-        if (cCurId[slot] === -2) {
-          const nw = cWords[slot];
-          const ncur = cCur[slot];
-          if (useFastLM) {
-            const h1 = nw !== null ? nw.id : bosId;
-            const h0 = nw !== null && nw.prev !== null ? nw.prev.id : bosId;
-            const wid = lm.wordId(ncur);
-            cCurId[slot] = wid;
-            slotProv = clampWordDelta(alpha * lm.logprobIds(h0, h1, wid) + beta);
-          } else {
-            cCurId[slot] = -1;
-            slotProv = clampWordDelta(alpha * lm.logprob(tailWords(nw, histLen), ncur) + beta);
-          }
-          cProv[slot] = slotProv;
-        }
-        const score = baseScore + slotProv;
+        if (nextCount === maxB && score <= topScores[maxB - 1]) continue;
         if (nextCount < maxB) {
           let pos = nextCount++;
           while (pos > 0 && score > topScores[pos - 1]) {
@@ -295,8 +293,6 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
       bPb[bi] = cPb[slot];
       bPnb[bi] = cPnb[slot];
       bLms[bi] = cLms[slot];
-      bProv[bi] = cProv[slot];
-      bCurId[bi] = cCurId[slot];
       bWords[bi] = cWords[slot];
       bCur[bi] = cCur[slot];
     }
@@ -308,17 +304,27 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
     let s = lse(bPb[bi], bPnb[bi]) + bLms[bi], ws = bWords[bi];
     const cur = bCur[bi];
     if (cur) {
-      if (lm) s += bProv[bi];
-      ws = { word: cur, id: bCurId[bi], prev: ws };
-    }
-    if (lm) {
       if (useFastLM) {
         const h1 = ws !== null ? ws.id : bosId;
         const h0 = ws !== null && ws.prev !== null ? ws.prev.id : bosId;
-        s += Math.max(alpha * lm.logprobIds(h0, h1, eosId), MIN_WORD_DELTA);
+        const wid = lm.wordId(cur);
+        s += applyMinWordDelta(alpha * lm.logprobIds(h0, h1, wid) + beta, minDelta);
+        ws = { word: cur, id: wid, prev: ws };
       } else {
-        s += Math.max(alpha * lm.logprob(tailWords(ws, histLen), "</s>"), MIN_WORD_DELTA);
+        if (lm) s += applyMinWordDelta(alpha * lm.logprob(tailWords(ws, histLen), cur) + beta, minDelta);
+        ws = { word: cur, id: -1, prev: ws };
       }
+    }
+    if (lm) {
+      let eosScore;
+      if (useFastLM) {
+        const h1 = ws !== null ? ws.id : bosId;
+        const h0 = ws !== null && ws.prev !== null ? ws.prev.id : bosId;
+        eosScore = alpha * lm.logprobIds(h0, h1, eosId);
+      } else {
+        eosScore = alpha * lm.logprob(tailWords(ws, histLen), "</s>");
+      }
+      s += applyMinWordDelta(eosScore, minDelta);
     }
     const ids = [];
     let nid = bNode[bi];
@@ -329,7 +335,7 @@ export function beamSearchNBest(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2
     ids.reverse();
     hyps.push({ text: wordsToString(ws), ids, score: s });
   }
-  hyps.sort((a, b) => b.score - a.score);
+  hyps.sort((a, b) => (b.score === a.score ? 0 : b.score > a.score ? 1 : -1));
   return hyps.slice(0, Math.max(1, Math.floor(nbest)));
 }
 

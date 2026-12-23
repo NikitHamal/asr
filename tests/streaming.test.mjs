@@ -3,6 +3,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import test from "node:test";
+import { enhanceWave } from "../js/audio-enhance.js";
 import * as ort from "../vendor/ort.wasm.min.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -190,6 +191,35 @@ test("lazy-loads stream_onnx, emits stateful captions and refines Greedy offline
   } finally {
     await srv.close();
   }
+});
+
+test("whisperBoost lifts a quiet recording for captions and the final transcript", async (t) => {
+  clearTiers();
+  const srv = await startFixtureServer(ROOT);
+  t.after(() => srv.close());
+  const tierKey = "boost";
+  await rpc({ type: "load", tierKey, baseUrl: `${srv.origin}model_tiny_v8/`, pageBase: srv.origin });
+  const quiet = readWav16k(path.join(ROOT, "samples/test_fleurs_00.wav")).subarray(0, 48000).map((x) => x * 0.02);
+  const heard = quiet.slice();
+  const boosted = enhanceWave(quiet).pcm;
+  assert.notDeepEqual(boosted, quiet);
+  const expected = (await rpc({ type: "transcribe", tierKey, wave: boosted.slice(), opts: { mode: "greedy" } })).data;
+
+  for (const livePreview of [true, false]) {
+    await rpc({ type: "start-stream", tierKey, livePreview, whisperBoost: true });
+    for (let i = 0; i < quiet.length; i += 5120) {
+      await handleWorkerMessage({ data: { type: "audio-chunk", pcm: quiet.subarray(i, i + 5120) } });
+    }
+    const { data } = await rpc({ type: "stop-stream", mode: "greedy", finalize: true });
+    assert.equal(data.result.devanagari, expected.devanagari);
+    assert.deepEqual(data.pcm, boosted);
+    assert.deepEqual(quiet, heard, "captured audio must not be modified");
+  }
+
+  const off = await rpc({ type: "start-stream", tierKey, whisperBoost: false });
+  assert.equal(off.data.streamingMode, "stateful");
+  await handleWorkerMessage({ data: { type: "audio-chunk", pcm: quiet, finalChunk: true } });
+  assert.deepEqual((await rpc({ type: "stop-stream", mode: "greedy", finalize: true })).data.pcm, quiet);
 });
 
 test("falls back gracefully to sliding-window mode when stream_onnx fails to fetch", async () => {

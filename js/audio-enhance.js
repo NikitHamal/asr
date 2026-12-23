@@ -1,8 +1,9 @@
-// Whisper-safe audio front-end for quiet speech & soft whispers.
-// Lifts low-volume speech toward a healthy speech RMS while guarding room-noise silence
-// and applying a transparent soft-knee limiter so normal/loud speech never clips.
+// Loudness front-end for speech recorded too quietly or at uneven levels.
+// Recordings that mix loud and quiet speakers are leveled window by window; evenly quiet ones get
+// one gain for the whole clip. Room noise is never lifted and a soft-knee limiter prevents clipping.
 
 const EPS = 1e-9;
+const SAMPLE_RATE = 16000;
 const FRAME_SAMPLES = 320; // 20 ms at 16 kHz
 
 /** Convert linear amplitude / RMS to dBFS. */
@@ -24,6 +25,18 @@ export function softLimit(x, ceiling = 0.96) {
   const excess = (ax - knee) / span;
   const shaped = knee + span * Math.tanh(excess);
   return x < 0 ? -shaped : shaped;
+}
+
+/** Compute percentile p (0..1) on a pre-sorted numeric array with linear interpolation. */
+function percentileSorted(sorted, p) {
+  const n = sorted.length;
+  if (n === 0) return -180;
+  if (n === 1) return sorted[0];
+  const pos = Math.max(0, Math.min(1, p)) * (n - 1);
+  const lo = Math.floor(pos);
+  const hi = Math.min(n - 1, lo + 1);
+  const frac = pos - lo;
+  return sorted[lo] * (1 - frac) + sorted[hi] * frac;
 }
 
 /**
@@ -66,13 +79,185 @@ export function measureSpeechLevel(pcm, noiseFloorDb = -50) {
 }
 
 /**
- * Clip-level whisper-safe leveler for recorded or uploaded 16 kHz mono Float32Array audio.
- * Does not mutate the input buffer.
+ * Speech-gated short-window dynamic-range leveler for 16 kHz mono Float32Array audio.
+ * Uses 1.5 s analysis windows, 0.5 s hops, a -48 dBFS noise-floor gate, and a 6 dB
+ * (p90 - p10) active-speech spread trigger. Applies forward-backward smoothed bidirectional
+ * gain ([-6 dB, +24 dB]) followed by softLimit so peaks stay below ceiling.
  */
-export function enhanceWave(
+function levelDynamics(
   pcm,
   {
-    enabled = true,
+    sampleRate = SAMPLE_RATE,
+    targetDb = -16,
+    noiseFloorDb = -48,
+    windowSec = 1.5,
+    hopSec = 0.5,
+    spreadTriggerDb = 6.0,
+    minGainDb = -6.0,
+    maxBoostDb = 24.0,
+    smoothAlpha = 0.55,
+    ceiling = 0.96,
+  } = {},
+) {
+  const frameSamples = Math.max(1, Math.round(sampleRate * 0.02));
+  const nFrames = Math.ceil(pcm.length / frameSamples);
+  const frameRms = new Float32Array(nFrames);
+  const noiseFloorRms = dbToGain(noiseFloorDb);
+
+  let activeFrameCount = 0;
+  for (let f = 0; f < nFrames; f++) {
+    const start = f * frameSamples;
+    const end = Math.min(start + frameSamples, pcm.length);
+    let sumSq = 0;
+    for (let i = start; i < end; i++) {
+      const s = pcm[i];
+      sumSq += s * s;
+    }
+    const rms = Math.sqrt(sumSq / (end - start));
+    frameRms[f] = rms;
+    if (rms >= noiseFloorRms) activeFrameCount++;
+  }
+
+  if (activeFrameCount === 0) {
+    return { pcm, gainDb: 0, boosted: false, leveled: false, spreadDb: 0 };
+  }
+
+  const winFrames = Math.max(1, Math.round(windowSec / 0.02));
+  const hopFrames = Math.max(1, Math.round(hopSec / 0.02));
+  const minActiveFramesPerWin = Math.max(1, Math.min(3, Math.ceil(winFrames * 0.04)));
+
+  const winCenters = [];
+  const winActiveDb = [];
+  const winIsActive = [];
+  const activeDbSamples = [];
+
+  for (let startF = 0; startF < nFrames; startF += hopFrames) {
+    const endF = Math.min(startF + winFrames, nFrames);
+    if (startF > 0 && endF - startF < Math.floor(hopFrames * 0.5)) break;
+
+    let sumActiveSq = 0;
+    let countActive = 0;
+    for (let f = startF; f < endF; f++) {
+      const r = frameRms[f];
+      if (r >= noiseFloorRms) {
+        sumActiveSq += r * r;
+        countActive++;
+      }
+    }
+
+    const centerSample = Math.min(
+      pcm.length - 1,
+      Math.floor(((startF + endF) * 0.5) * frameSamples),
+    );
+    winCenters.push(centerSample);
+
+    if (countActive >= minActiveFramesPerWin) {
+      const db = ampToDb(Math.sqrt(sumActiveSq / countActive));
+      winActiveDb.push(db);
+      winIsActive.push(true);
+      activeDbSamples.push(db);
+    } else {
+      winActiveDb.push(-180);
+      winIsActive.push(false);
+    }
+
+    if (endF >= nFrames) break;
+  }
+
+  if (activeDbSamples.length < 2) {
+    return { pcm, gainDb: 0, boosted: false, leveled: false, spreadDb: 0 };
+  }
+
+  const sortedDb = activeDbSamples.slice().sort((a, b) => a - b);
+  const p10 = percentileSorted(sortedDb, 0.1);
+  const p90 = percentileSorted(sortedDb, 0.9);
+  const spreadDb = p90 - p10;
+
+  if (spreadDb < spreadTriggerDb) {
+    return {
+      pcm,
+      gainDb: 0,
+      boosted: false,
+      leveled: false,
+      spreadDb: Number(spreadDb.toFixed(1)),
+    };
+  }
+
+  // Target raw bidirectional gain per hop window; silent windows stay at 0 dB (never amplify noise).
+  const nWin = winCenters.length;
+  const rawGainDb = new Float32Array(nWin);
+  for (let w = 0; w < nWin; w++) {
+    if (winIsActive[w]) {
+      const desired = targetDb - winActiveDb[w];
+      rawGainDb[w] = Math.max(minGainDb, Math.min(maxBoostDb, desired));
+    } else {
+      rawGainDb[w] = 0;
+    }
+  }
+
+  // Zero-phase forward-backward exponential smoothing across hop windows.
+  const fwd = new Float32Array(nWin);
+  fwd[0] = rawGainDb[0];
+  for (let w = 1; w < nWin; w++) {
+    fwd[w] = smoothAlpha * rawGainDb[w] + (1 - smoothAlpha) * fwd[w - 1];
+  }
+  const smoothedDb = new Float32Array(nWin);
+  smoothedDb[nWin - 1] = fwd[nWin - 1];
+  for (let w = nWin - 2; w >= 0; w--) {
+    smoothedDb[w] = smoothAlpha * fwd[w] + (1 - smoothAlpha) * smoothedDb[w + 1];
+  }
+
+  // Convert smoothed window gains to linear scale and interpolate per sample.
+  const winGains = new Float32Array(nWin);
+  let maxAbsGainDb = 0;
+  let peakGainDb = 0;
+  for (let w = 0; w < nWin; w++) {
+    winGains[w] = dbToGain(smoothedDb[w]);
+    if (Math.abs(smoothedDb[w]) > maxAbsGainDb) {
+      maxAbsGainDb = Math.abs(smoothedDb[w]);
+      peakGainDb = smoothedDb[w];
+    }
+  }
+
+  const out = new Float32Array(pcm.length);
+  const firstCenter = winCenters[0];
+  const firstGain = winGains[0];
+  for (let i = 0; i < firstCenter; i++) {
+    out[i] = softLimit(pcm[i] * firstGain, ceiling);
+  }
+
+  for (let w = 0; w < nWin - 1; w++) {
+    const c0 = winCenters[w];
+    const c1 = winCenters[w + 1];
+    const g0 = winGains[w];
+    const g1 = winGains[w + 1];
+    const span = c1 - c0;
+    const invSpan = span > 0 ? 1 / span : 0;
+    for (let i = c0; i < c1; i++) {
+      const g = g0 + (g1 - g0) * ((i - c0) * invSpan);
+      out[i] = softLimit(pcm[i] * g, ceiling);
+    }
+  }
+
+  const lastCenter = winCenters[nWin - 1];
+  const lastGain = winGains[nWin - 1];
+  for (let i = lastCenter; i < pcm.length; i++) {
+    out[i] = softLimit(pcm[i] * lastGain, ceiling);
+  }
+
+  return {
+    pcm: out,
+    gainDb: Number(peakGainDb.toFixed(1)),
+    boosted: peakGainDb > 0.5,
+    leveled: true,
+    spreadDb: Number(spreadDb.toFixed(1)),
+  };
+}
+
+/** One gain for a whole clip whose speech is evenly quiet. */
+function boostQuietClip(
+  pcm,
+  {
     targetDb = -14,
     noiseFloorDb = -50,
     maxBoostDb = 22,
@@ -80,9 +265,6 @@ export function enhanceWave(
     ceiling = 0.96,
   } = {},
 ) {
-  if (!enabled || !pcm || pcm.length === 0) {
-    return { pcm, gainDb: 0, boosted: false };
-  }
   const { activeDb, activeFrames } = measureSpeechLevel(pcm, noiseFloorDb);
   if (activeFrames === 0 || activeDb >= minTriggerDb) {
     return { pcm, gainDb: 0, boosted: false };
@@ -99,6 +281,19 @@ export function enhanceWave(
     out[i] = softLimit(pcm[i] * gain, ceiling);
   }
   return { pcm: out, gainDb: Number(gainDb.toFixed(1)), boosted: true };
+}
+
+/**
+ * Even out the loudness of recorded or uploaded 16 kHz mono Float32Array audio before transcription.
+ * Does not mutate the input buffer.
+ */
+export function enhanceWave(pcm, { enabled = true, sampleRate = SAMPLE_RATE } = {}) {
+  if (!enabled || !pcm || pcm.length === 0) {
+    return { pcm, gainDb: 0, boosted: false, leveled: false, spreadDb: 0 };
+  }
+  const leveled = levelDynamics(pcm, { sampleRate });
+  if (leveled.leveled) return leveled;
+  return { ...boostQuietClip(pcm), leveled: false, spreadDb: leveled.spreadDb };
 }
 
 /**

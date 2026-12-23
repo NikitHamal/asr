@@ -2,6 +2,7 @@
 // Hosts ONNX Runtime Web, log-mel feature extraction,
 // stateful 320 ms chunk streaming, off-main-thread sliding-window fallback, CTC decoding, and romanization.
 import * as ort from "../vendor/ort.wasm.min.mjs";
+import { enhanceWave, StreamingWhisperAGC } from "./audio-enhance.js";
 import { logMel, StreamingLogMel, SAMPLE_RATE, HOP_LENGTH, N_MELS } from "./features.js";
 import { greedy, beamSearch, beamSearchNBest, piecesToText, postprocessBoundaries } from "./ctc.js";
 import { loadLM, openShrotaCache, buildCacheKey, createAbortError, isAbortError } from "./lm.js";
@@ -960,7 +961,8 @@ async function prepareRecording(st) {
     const tail = concatTail(st.recorded, st.totalSamples, st.totalSamples - prepared.samples);
     for (const [a, b] of segments(tail)) {
       if (b === tail.length || st.stopping) break;
-      const scores = await runOfflineLogp(st.tier, tail.subarray(a, b));
+      const { pcm } = enhanceWave(tail.subarray(a, b), { enabled: st.whisperBoost });
+      const scores = await runOfflineLogp(st.tier, pcm);
       prepared.parts.push(scores);
       prepared.samples += b - a;
     }
@@ -1113,7 +1115,7 @@ async function maybeRunSlidingWindow(st, { force = false } = {}) {
       const candidate = sliceRecorded(st.recorded, st.committedSamples, segEnd);
       const splitOffset = findLowEnergySplit(candidate, minCommitSamples, candidate.length);
       const commitWave = candidate.subarray(0, splitOffset);
-      const { lp, T } = await runOfflineLogp(st.tier, commitWave);
+      const { lp, T } = await runOfflineLogp(st.tier, enhanceWave(commitWave, { enabled: st.whisperBoost }).pcm);
       if (T) {
         const pieceText = greedy(lp, T, st.tier.V, st.tier.pieces, { postprocess: true });
         if (pieceText) st.committedTexts.push(pieceText);
@@ -1127,7 +1129,7 @@ async function maybeRunSlidingWindow(st, { force = false } = {}) {
     const activeSamples = st.totalSamples - st.committedSamples;
     if (activeSamples >= SAMPLE_RATE * 0.4) {
       const activeWin = sliceRecorded(st.recorded, st.committedSamples, st.totalSamples);
-      const { lp, T } = await runOfflineLogp(st.tier, activeWin);
+      const { lp, T } = await runOfflineLogp(st.tier, enhanceWave(activeWin, { enabled: st.whisperBoost }).pcm);
       if (T) {
         tailText = greedy(lp, T, st.tier.V, st.tier.pieces, { postprocess: true });
       }
@@ -1190,7 +1192,7 @@ async function drainQueue(st) {
       } else if (st.stateful) {
         if (!st.inferenceError) {
           try {
-            await feedStateful(st, item.pcm, item.finalChunk);
+            await feedStateful(st, st.agc.process(item.pcm), item.finalChunk);
           } catch (error) {
             st.inferenceError = String(error?.message || error);
             self.postMessage({ type: "stream-error", error: st.inferenceError });
@@ -1222,7 +1224,7 @@ function enqueueAudioChunk(st, pcm, finalChunk = false) {
   drainQueue(st);
 }
 
-async function startStream({ id, tierKey, useStreaming = true, livePreview = true }, port) {
+async function startStream({ id, tierKey, useStreaming = true, livePreview = true, whisperBoost = false }, port) {
   const tier = tiers.get(tierKey);
   if (!tier) throw new Error(`Tier ${tierKey} is not loaded`);
   if (activeStream) throw new Error("Recording already active");
@@ -1240,6 +1242,9 @@ async function startStream({ id, tierKey, useStreaming = true, livePreview = tru
     tier,
     stateful,
     recordOnly,
+    whisperBoost: Boolean(whisperBoost),
+    // Only the live captions hear this gain. The recording stays untouched for the final transcript.
+    agc: new StreamingWhisperAGC({ enabled: Boolean(whisperBoost) }),
     prepared: recordOnly ? { parts: [], samples: 0, ms: 0, failed: false } : null,
     buffer: stateful ? new Float32Array(tier.streamCfg.chunk_frames * SUB_SAMPLES) : null,
     used: 0,
@@ -1309,7 +1314,8 @@ async function stopStream({ id = null, mode = "beam", finalize = true, waitFlush
   if (!st.finalReceived) throw new Error("Recording incomplete: timed out waiting for final audio");
   if (st.inferenceError && !finalize) throw new Error(st.inferenceError);
 
-  const fullWave = concatAll(st.recorded, st.totalSamples);
+  const recorded = concatAll(st.recorded, st.totalSamples);
+  const fullWave = finalize ? enhanceWave(recorded, { enabled: st.whisperBoost }).pcm : recorded;
   const lats = st.chunkLatenciesMs;
   const stats = {
     inferenceError: st.inferenceError,

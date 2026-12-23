@@ -86,3 +86,17 @@ test("meterPercentFromByteTimeDomain makes whispers visible and silence zero", (
   const silent = new Uint8Array(512).fill(128);
   assert.equal(meterPercentFromByteTimeDomain(silent), 0);
 });
+
+test("enhanceWave evens out a loud and a quiet speaker in one recording", () => {
+  const loud = makeTone(16000 * 3, dbToGain(-10) * Math.SQRT2);
+  const quiet = makeTone(16000 * 3, dbToGain(-34) * Math.SQRT2);
+  const wave = new Float32Array(loud.length + quiet.length);
+  wave.set(loud);
+  wave.set(quiet, loud.length);
+  const before = wave.slice();
+  const { pcm, leveled } = enhanceWave(wave);
+  const db = (a, b) => ampToDb(Math.sqrt(pcm.subarray(a, b).reduce((s, x) => s + x * x, 0) / (b - a)));
+  assert.equal(leveled, true);
+  assert.deepEqual(wave, before);
+  assert.ok(Math.abs(db(16000, 32000) - db(64000, 80000)) < 5, "both speakers end up within 5 dB");
+});
