@@ -191,6 +191,9 @@ def validate_benchmarks_doc(doc: Any) -> list[str]:
 def _pick_headline_wer(split_entry: dict | None) -> float | None:
     if not isinstance(split_entry, dict):
         return None
+    aed = split_entry.get("beam_lm_aed")
+    if isinstance(aed, dict) and _is_num(aed.get("wer")):
+        return float(aed["wer"])
     blm = split_entry.get("beam_lm")
     if isinstance(blm, dict) and _is_num(blm.get("wer")):
         return float(blm["wer"])
@@ -322,7 +325,25 @@ def build_artifacts(
         for exam_id, sp_name in EXAM_TO_SPLIT.items()
     }
 
-    systems: list[dict[str, Any]] = [
+    systems: list[dict[str, Any]] = []
+    swara_src = source.get("swara")
+    if swara_src:
+        systems.append({
+            "id": "shrota_swara",
+            "name": swara_src["name"],
+            "family": "tiny",
+            "mine": True,
+            "size": "31.1 MB int8",
+            "detail": "27.65M-parameter streaming Conformer-CTC · 320 ms chunks · 14L k=31",
+            "decoder": "Beam + pruned word 3-gram + neural rescoring (all 5 frozen splits)",
+            "availability": "Run in your browser",
+            "evidence": swara_src["evidence"],
+            "metrics": {
+                exam_id: _round1(_pick_headline_wer(swara_src["splits"].get(sp_name)))
+                for exam_id, sp_name in EXAM_TO_SPLIT.items()
+            },
+        })
+    systems.append(
         {
             "id": "shrota_tiny_v8",
             "name": tiny_src.get("name", "Shrota Tiny v8"),
@@ -335,7 +356,7 @@ def build_artifacts(
             "evidence": "model_tiny_v8/bench.json",
             "metrics": tiny_metrics,
         }
-    ]
+    )
 
     for comp in competitors:
         if comp["family"] in ("tiny", "both"):
