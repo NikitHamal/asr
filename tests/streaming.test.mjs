@@ -72,6 +72,7 @@ globalThis.self = {
 };
 
 const { handleWorkerMessage, clearTiers } = await import("../js/asr-worker.js");
+ort.env.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
 
 let nextId = 1;
 async function rpc(payload, ports = []) {

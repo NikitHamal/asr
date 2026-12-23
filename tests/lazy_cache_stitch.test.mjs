@@ -5,6 +5,7 @@ import http from "node:http";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import * as ort from "../vendor/ort.wasm.min.mjs";
 import { clearLMCache, SHROTA_CACHE_NAME } from "../js/lm.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -109,6 +110,7 @@ globalThis.self = {
 };
 
 const { handleWorkerMessage, clearTiers } = await import("../js/asr-worker.js");
+ort.env.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
 
 let nextId = 1;
 async function rpc(payload, ports = []) {

@@ -71,7 +71,7 @@ function baselineBeamSearch(logp, T, V, pieces, lm, { alpha = 0.25, beta = 2.0, 
     const rankScore = (e) => lse(e.pb, e.pnb) + e.lms + (lm && e.cur ? baselineWordDelta(lm, e.words, e.cur, alpha, beta) : 0);
     beams = new Map([...nxt.entries()].sort((x, y) => rankScore(y[1]) - rankScore(x[1])).slice(0, beam));
   }
-  let best = "", bs = NEG;
+  let best = "", bs = -Infinity;
   for (const b of beams.values()) {
     let s = lse(b.pb, b.pnb) + b.lms, ws = b.words;
     if (b.cur) { if (lm) s += baselineWordDelta(lm, ws, b.cur, alpha, beta); ws = ws.concat([b.cur]); }

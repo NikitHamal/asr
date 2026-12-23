@@ -7,6 +7,12 @@ import { Romanizer } from "../js/romanize.js";
 const samples = JSON.parse(fs.readFileSync(new URL("../samples/samples.json", import.meta.url))).samples;
 const benchmarks = JSON.parse(fs.readFileSync(new URL("../benchmarks.json", import.meta.url)));
 const tick = () => new Promise(resolve => setImmediate(resolve));
+const withResolvers = () => {
+  if (typeof Promise.withResolvers === "function") return withResolvers();
+  let resolve, reject;
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+  return { promise, resolve, reject };
+};
 
 // Exercise the actual event handlers with controllable browser API boundaries.
 class Element extends EventTarget {
@@ -112,7 +118,7 @@ test("model and LM show Cancel immediately and lock model switching until cancel
     assert.equal(select.disabled, true);
     select.value = "model_tiny_v85";
     select.dispatchEvent(new Event("change"));
-    assert.equal(select.value, "model_tiny_v8");
+    assert.equal(select.value, "model_swara");
     await tick();
     get("#cancelBtn").click();
     await tick();
@@ -127,13 +133,13 @@ test("file jobs reserve decoding, prevent model switches and only retain success
   const create = t.mock.method(URL, "createObjectURL", () => "blob:success");
   const revoke = t.mock.method(URL, "revokeObjectURL", () => {});
   t.mock.method(console, "error", () => {});
-  const pending = Promise.withResolvers();
+  const pending = withResolvers();
   const file = { size: 50, arrayBuffer: t.mock.fn(() => pending.promise) };
   const upload = () => {
     get("#file").files = [file];
     get("#file").dispatchEvent(new Event("change"));
   };
-  const inference = Promise.withResolvers();
+  const inference = withResolvers();
   engine.transcribe = () => inference.promise;
   upload();
   upload();
@@ -145,7 +151,7 @@ test("file jobs reserve decoding, prevent model switches and only retain success
   select.value = "model_tiny_v85";
   select.dispatchEvent(new Event("change"));
   assert.equal(engine.dispose.mock.callCount(), 0);
-  assert.equal(select.value, "model_tiny_v8");
+  assert.equal(select.value, "model_swara");
   inference.reject(new Error("inference failed"));
   await tick();
   assert.equal(create.mock.callCount(), 0);
@@ -162,11 +168,16 @@ test("file jobs reserve decoding, prevent model switches and only retain success
 
 test("one mic during startup, released after the worklet tail and before final inference", async t => {
   const { get, engine } = await mount(t);
-  const permission = Promise.withResolvers();
+  const permission = withResolvers();
   const stop = t.mock.fn();
   const mediaDevices = { getUserMedia: t.mock.fn(() => permission.promise) };
-  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: mediaDevices });
-  t.after(() => { delete navigator.mediaDevices; });
+  const hadNavigator = "navigator" in globalThis;
+  if (!hadNavigator) Object.defineProperty(globalThis, "navigator", { configurable: true, writable: true, value: {} });
+  Object.defineProperty(globalThis.navigator, "mediaDevices", { configurable: true, value: mediaDevices });
+  t.after(() => {
+    delete globalThis.navigator.mediaDevices;
+    if (!hadNavigator) delete globalThis.navigator;
+  });
   const node = { connect() {}, disconnect() {} };
   globalThis.AudioContext = class {
     audioWorklet = { addModule() {} };
@@ -192,8 +203,8 @@ test("one mic during startup, released after the worklet tail and before final i
   t.after(() => {
     for (const key of ["AudioContext", "AudioWorkletNode", "AudioWorkletProcessor", "registerProcessor", "sampleRate"]) delete globalThis[key];
   });
-  const finished = Promise.withResolvers();
-  const tail = Promise.withResolvers();
+  const finished = withResolvers();
+  const tail = withResolvers();
   engine.startStream = async ({ audioPort }) => {
     audioPort.onmessage = ({ data }) => tail.resolve(data);
     t.after(() => audioPort.close());
