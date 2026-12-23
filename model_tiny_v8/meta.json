@@ -8,6 +8,8 @@
   "parts": [
     "model.int8.onnx"
   ],
+  "gguf_file": "model.q8_0.gguf",
+  "gguf_size_mb": 30.6,
   "lm_url": "model_tiny_v8/lm.bin.gz",
   "lm_version": "sha256-badd22e49f73cf29394c948e0ce9e260b278dec021d5481b0379d0da244ca19b",
   "lm_size_mb": 27,

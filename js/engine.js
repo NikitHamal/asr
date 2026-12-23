@@ -125,12 +125,12 @@ export class Shrota {
     await callWorker({ type: "dispose", tierKey: this.tierKey });
   }
 
-  static async load(base = "model/", onStatus = () => {}, { loadLm = false, signal = null } = {}) {
+  static async load(base = "model/", onStatus = () => {}, { loadLm = false, signal = null, preferGguf = true } = {}) {
     const pageBase = new URL("./", document.baseURI).href;
     const baseUrl = new URL(base.endsWith("/") ? base : base + "/", pageBase).href;
     const tierKey = baseUrl;
     const info = await callWorker(
-      { type: "load", tierKey, baseUrl, pageBase, loadLm: Boolean(loadLm) },
+      { type: "load", tierKey, baseUrl, pageBase, loadLm: Boolean(loadLm), preferGguf: Boolean(preferGguf) },
       { onStatus, signal }
     );
     return new Shrota(tierKey, info);

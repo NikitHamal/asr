@@ -8,6 +8,8 @@
   "parts": [
     "model.int8.onnx"
   ],
+  "gguf_file": "model.q8_0.gguf",
+  "gguf_size_mb": 30.6,
   "lm_url": "model_tiny_v8/lm.bin.gz",
   "lm_version": "sha256-badd22e49f73cf29394c948e0ce9e260b278dec021d5481b0379d0da244ca19b",
   "lm_size_mb": 27,
@@ -15,6 +17,8 @@
   "stream_size_mb": 31,
   "aed_onnx": "aed_rescorer.int8.onnx",
   "aed_size_mb": 5.49,
+  "aed_gguf": "aed.q8_0.gguf",
+  "aed_gguf_size_mb": 4.8,
   "stream_cfg": {
     "chunk_frames": 8,
     "left_chunks": 32,

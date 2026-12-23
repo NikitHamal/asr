@@ -6,6 +6,7 @@ import { logMel, StreamingLogMel, SAMPLE_RATE, HOP_LENGTH, N_MELS } from "./feat
 import { greedy, beamSearch, beamSearchNBest, piecesToText, postprocessBoundaries } from "./ctc.js";
 import { loadLM, openShrotaCache, buildCacheKey, createAbortError, isAbortError } from "./lm.js";
 import { Romanizer } from "./romanize.js";
+import { createShrotaConformerSession, createShrotaAedSession, preloadShrotaWasm } from "./gguf_session.js";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
 // Let ORT choose up to four threads on isolated hosts. GitHub Pages needs one.
@@ -517,7 +518,7 @@ async function ensureLM(tier, { tierKey = null, id = null, onStatus = null, sign
   }
 }
 
-async function loadTier({ id, tierKey, baseUrl, pageBase, loadLm = false }, signal = null) {
+async function loadTier({ id, tierKey, baseUrl, pageBase, loadLm = false, preferGguf = false }, signal = null) {
   if (tiers.has(tierKey)) {
     const t = tiers.get(tierKey);
     if (loadLm && !t.lm) {
@@ -525,13 +526,15 @@ async function loadTier({ id, tierKey, baseUrl, pageBase, loadLm = false }, sign
     }
     return {
       meta: t.meta,
-      hasStreaming: Boolean(t.streamSession || t.meta.stream_onnx),
+      hasStreaming: Boolean(t.ggufSession || t.streamSession || t.meta.stream_onnx),
+      backend: t.ggufSession ? "gguf-wasm" : "onnx-wasm",
       lmUrl: t.lmUrl,
       lmReady: Boolean(t.lm),
       lmError: t.lmError ? String(t.lmError.message || t.lmError) : null,
     };
   }
-  const wasmPromise = prefetchWasmBinary();
+  let wasmPromise = preferGguf ? null : prefetchWasmBinary();
+  const shrotaWasmPromise = preferGguf ? preloadShrotaWasm().catch(() => null) : null;
   postStatus(id, "Loading tokenizer…");
   const [meta, tok] = await Promise.all([
     fetch(new URL("meta.json", baseUrl).href, signal ? { signal } : undefined)
@@ -559,11 +562,13 @@ async function loadTier({ id, tierKey, baseUrl, pageBase, loadLm = false }, sign
     V,
     cmvn: null,
     session: null,
+    ggufSession: null,
     streamSession: null,
     streamCfg: null,
     streamPromise: null,
     streamError: null,
     aedSession: null,
+    aedGgufSession: null,
     aedPromise: null,
     aedError: null,
     lm: null,
@@ -574,37 +579,69 @@ async function loadTier({ id, tierKey, baseUrl, pageBase, loadLm = false }, sign
     lmStatusListeners: new Set(),
   };
 
-  const parts = meta.parts || ["model.int8.onnx"];
-  const totalBytes = (meta.size_mb || 0) * 1e6;
-  const [featCfg, all] = await Promise.all([
-    fetchJson(new URL("cmvn.json", baseUrl).href, signal),
-    fetchParts(baseUrl, parts, totalBytes, (m) => postStatus(id, m), PART_CONCURRENCY, { signal, cacheVersion }),
-  ]);
-  if (signal?.aborted) throw createAbortError();
-  tier.cmvn = featCfg;
-
-  postStatus(id, "Starting model (int8)…");
-  const wasmBinary = await wasmPromise;
-  if (signal?.aborted) throw createAbortError();
-  const usedPrefetchedWasm = Boolean(!wasmRuntimeInitialized && wasmBinary);
-  if (usedPrefetchedWasm) {
-    ort.env.wasm.wasmBinary = wasmBinary;
-  }
-  try {
-    tier.session = await ort.InferenceSession.create(all, {
-      executionProviders: ["wasm"],
-      graphOptimizationLevel: "all",
-    });
-    wasmRuntimeInitialized = true;
-    wasmBinaryPromise = null;
-  } finally {
-    if (usedPrefetchedWasm) {
-      ort.env.wasm.wasmBinary = undefined;
+  // GGUF-first unified path (serves BOTH offline AND stateful streaming from one file, skipping ORT CDN!)
+  let loadedGguf = false;
+  if (preferGguf && meta.gguf_file) {
+    try {
+      const ggufTotal = (meta.gguf_size_mb || meta.size_mb || 0) * 1e6;
+      const [featCfg, ggufBytes] = await Promise.all([
+        fetchJson(new URL("cmvn.json", baseUrl).href, signal),
+        fetchParts(baseUrl, [meta.gguf_file], ggufTotal, (m) => postStatus(id, m), PART_CONCURRENCY, { signal, cacheVersion }),
+      ]);
+      if (signal?.aborted) throw createAbortError();
+      tier.cmvn = featCfg;
+      postStatus(id, "Starting model (GGUF SIMD)…");
+      if (shrotaWasmPromise) await shrotaWasmPromise;
+      tier.ggufSession = await createShrotaConformerSession(ggufBytes);
+      if (signal?.aborted) {
+        tier.ggufSession.release();
+        tier.ggufSession = null;
+        throw createAbortError();
+      }
+      tier.streamCfg = resolveStreamCfg(meta, null);
+      loadedGguf = true;
+    } catch (e) {
+      if (signal?.aborted || isAbortError(e)) throw createAbortError();
+      console.warn(`Shrota GGUF load failed (${meta.gguf_file}), falling back to ONNX:`, e);
+      tier.ggufSession?.release();
+      tier.ggufSession = null;
     }
   }
-  if (signal?.aborted) {
-    await tier.session.release();
-    throw createAbortError();
+
+  if (!loadedGguf) {
+    if (!wasmPromise) wasmPromise = prefetchWasmBinary();
+    const parts = meta.parts || ["model.int8.onnx"];
+    const totalBytes = (meta.size_mb || 0) * 1e6;
+    const [featCfg, all] = await Promise.all([
+      tier.cmvn ? Promise.resolve(tier.cmvn) : fetchJson(new URL("cmvn.json", baseUrl).href, signal),
+      fetchParts(baseUrl, parts, totalBytes, (m) => postStatus(id, m), PART_CONCURRENCY, { signal, cacheVersion }),
+    ]);
+    if (signal?.aborted) throw createAbortError();
+    tier.cmvn = featCfg;
+
+    postStatus(id, "Starting model (int8)…");
+    const wasmBinary = await wasmPromise;
+    if (signal?.aborted) throw createAbortError();
+    const usedPrefetchedWasm = Boolean(!wasmRuntimeInitialized && wasmBinary);
+    if (usedPrefetchedWasm) {
+      ort.env.wasm.wasmBinary = wasmBinary;
+    }
+    try {
+      tier.session = await ort.InferenceSession.create(all, {
+        executionProviders: ["wasm"],
+        graphOptimizationLevel: "all",
+      });
+      wasmRuntimeInitialized = true;
+      wasmBinaryPromise = null;
+    } finally {
+      if (usedPrefetchedWasm) {
+        ort.env.wasm.wasmBinary = undefined;
+      }
+    }
+    if (signal?.aborted) {
+      await tier.session.release();
+      throw createAbortError();
+    }
   }
 
   tiers.set(tierKey, tier);
@@ -614,7 +651,8 @@ async function loadTier({ id, tierKey, baseUrl, pageBase, loadLm = false }, sign
   postStatus(id, "Ready");
   return {
     meta,
-    hasStreaming: Boolean(tier.streamSession || meta.stream_onnx),
+    hasStreaming: Boolean(tier.ggufSession || tier.streamSession || meta.stream_onnx),
+    backend: tier.ggufSession ? "gguf-wasm" : "onnx-wasm",
     lmUrl,
     lmReady: Boolean(tier.lm),
     lmError: tier.lmError ? String(tier.lmError.message || tier.lmError) : null,
@@ -662,12 +700,36 @@ async function ensureStreamSession(tier, id) {
 }
 
 async function ensureAedSession(tier, onStatus = null, signal = null) {
+  if (tier.aedGgufSession) return tier.aedGgufSession;
   if (tier.aedSession) return tier.aedSession;
-  if (!tier.meta || !tier.meta.aed_onnx) return null;
+  if (!tier.meta || (!tier.meta.aed_gguf && !tier.meta.aed_onnx)) return null;
   if (tier.aedPromise) return tier.aedPromise;
 
   tier.aedPromise = (async () => {
     try {
+      if (tier.ggufSession && tier.meta.aed_gguf) {
+        try {
+          const aBytes = await fetchParts(
+            tier.baseUrl,
+            [tier.meta.aed_gguf],
+            (tier.meta.aed_gguf_size_mb || tier.meta.aed_size_mb || 0) * 1e6,
+            (m) => { if (onStatus) onStatus(m.replace("acoustic", "rescorer")); },
+            PART_CONCURRENCY,
+            { signal, cacheVersion: tier.cacheVersion }
+          );
+          if (signal?.aborted) throw createAbortError();
+          if (onStatus) onStatus("Starting rescorer (GGUF SIMD)…");
+          tier.aedGgufSession = await createShrotaAedSession(aBytes);
+          tier.aedError = null;
+          return tier.aedGgufSession;
+        } catch (ge) {
+          if (signal?.aborted || isAbortError(ge)) throw createAbortError();
+          console.warn("Rescorer GGUF load failed; falling back to ONNX:", ge);
+          tier.aedGgufSession?.release();
+          tier.aedGgufSession = null;
+        }
+      }
+      if (!tier.meta.aed_onnx) return null;
       const aParts = Array.isArray(tier.meta.aed_onnx) ? tier.meta.aed_onnx : [tier.meta.aed_onnx];
       const aBytes = await fetchParts(
         tier.baseUrl,
@@ -700,12 +762,10 @@ async function ensureAedSession(tier, onStatus = null, signal = null) {
 }
 
 async function rescoreWithAed(tier, encHidden, hyps, lambdaAed = 0.35) {
-  if (!tier.aedSession || !encHidden || !hyps || hyps.length <= 1) {
+  if ((!tier.aedGgufSession && !tier.aedSession) || !encHidden || !hyps || hyps.length <= 1) {
     return hyps && hyps.length ? hyps[0].text : "";
   }
   const N = hyps.length;
-  const bosId = BigInt(tier.V);
-  const padId = BigInt(tier.V + 2);
   const maxTok = (tier.meta.aed_max_len || 512) - 1;
   let maxL = 0;
   for (let i = 0; i < N; i++) {
@@ -713,26 +773,47 @@ async function rescoreWithAed(tier, encHidden, hyps, lambdaAed = 0.35) {
     if (l > maxL) maxL = l;
   }
   const S = maxL + 1;
-  const ysIn = new BigInt64Array(N * S);
-  const ysMask = new Float32Array(N * S);
-  ysIn.fill(padId);
-  for (let i = 0; i < N; i++) {
-    const off = i * S;
-    ysIn[off] = bosId;
-    ysMask[off] = 1.0;
-    const ids = hyps[i].ids;
-    const l = Math.min(ids.length, maxTok);
-    for (let j = 0; j < l; j++) {
-      ysIn[off + 1 + j] = BigInt(ids[j]);
-      ysMask[off + 1 + j] = 1.0;
+  let aedScores;
+  if (tier.aedGgufSession) {
+    const ysIn = new Int32Array(N * S);
+    const ysMask = new Float32Array(N * S);
+    ysIn.fill(tier.V + 2);
+    for (let i = 0; i < N; i++) {
+      const off = i * S;
+      ysIn[off] = tier.V;
+      ysMask[off] = 1.0;
+      const ids = hyps[i].ids;
+      const l = Math.min(ids.length, maxTok);
+      for (let j = 0; j < l; j++) {
+        ysIn[off + 1 + j] = ids[j];
+        ysMask[off + 1 + j] = 1.0;
+      }
     }
+    aedScores = tier.aedGgufSession.scoreAed(encHidden.data, encHidden.dims[1], ysIn, ysMask, N, S);
+  } else {
+    const bosId = BigInt(tier.V);
+    const padId = BigInt(tier.V + 2);
+    const ysIn = new BigInt64Array(N * S);
+    const ysMask = new Float32Array(N * S);
+    ysIn.fill(padId);
+    for (let i = 0; i < N; i++) {
+      const off = i * S;
+      ysIn[off] = bosId;
+      ysMask[off] = 1.0;
+      const ids = hyps[i].ids;
+      const l = Math.min(ids.length, maxTok);
+      for (let j = 0; j < l; j++) {
+        ysIn[off + 1 + j] = BigInt(ids[j]);
+        ysMask[off + 1 + j] = 1.0;
+      }
+    }
+    const out = await tier.aedSession.run({
+      enc_hidden: encHidden,
+      ys_in: new ort.Tensor("int64", ysIn, [N, S]),
+      ys_mask: new ort.Tensor("float32", ysMask, [N, S]),
+    });
+    aedScores = out.scores.data;
   }
-  const out = await tier.aedSession.run({
-    enc_hidden: encHidden,
-    ys_in: new ort.Tensor("int64", ysIn, [N, S]),
-    ys_mask: new ort.Tensor("float32", ysMask, [N, S]),
-  });
-  const aedScores = out.scores.data;
   let bestIdx = 0;
   let bestScore = -Infinity;
   for (let i = 0; i < N; i++) {
@@ -748,6 +829,9 @@ async function rescoreWithAed(tier, encHidden, hyps, lambdaAed = 0.35) {
 async function runOfflineLogp(tier, wave) {
   const { data, frames } = logMel(wave, tier.cmvn);
   if (frames < 8) return { lp: new Float32Array(0), T: 0, encHidden: null };
+  if (tier.ggufSession) {
+    return tier.ggufSession.runOffline(data, frames);
+  }
   const out = await tier.session.run({ feats: new ort.Tensor("float32", data, [1, frames, N_MELS]) });
   const t = out.logp;
   return { lp: t.data, T: t.dims[1], encHidden: out.enc_hidden ?? null };
@@ -785,7 +869,7 @@ async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alp
   if (mode === "beam") {
     const loads = [];
     if (!tier.lm) loads.push(ensureLM(tier, { onStatus: onProgress, signal }));
-    if (tier.meta?.aed_onnx && !tier.aedSession && !tier.aedError) {
+    if ((tier.meta?.aed_gguf || tier.meta?.aed_onnx) && !tier.aedGgufSession && !tier.aedSession && !tier.aedError) {
       loads.push(ensureAedSession(tier, onProgress, signal));
     }
     if (loads.length) {
@@ -795,7 +879,7 @@ async function transcribeTier(tier, wave, { mode = "beam", alpha = tier.meta.alp
     }
   }
   const useLM = mode === "beam" && tier.lm;
-  const useAed = Boolean(useLM && tier.aedSession);
+  const useAed = Boolean(useLM && (tier.aedGgufSession || tier.aedSession));
   const aedLambda = tier.meta?.aed_lambda ?? 0.35;
   const aedNbest = tier.meta?.aed_nbest ?? 8;
   if (mode === "beam" && !useLM && tier.lmError) {
@@ -955,22 +1039,29 @@ async function processStatefulChunk(st, pcm, isFinal) {
   if (frames < 4) return;
   const usable = frames - (frames % 4);
   const melInput = usable === frames ? data : data.subarray(0, usable * N_MELS);
-  const feeds = {
-    feats: new ort.Tensor("float32", melInput, [1, usable, N_MELS]),
-    ...st.caches,
-  };
-  const out = await st.tier.streamSession.run(feeds);
-  st.caches = {
-    offset: out.new_offset,
-    cache_k: out.new_cache_k,
-    cache_v: out.new_cache_v,
-    cache_conv: out.new_cache_conv,
-    cache_sub1: out.new_cache_sub1,
-    cache_sub2: out.new_cache_sub2,
-  };
-
-  const lp = out.logp.data;
-  const T = out.logp.dims[1];
+  let lp;
+  let T;
+  if (st.tier.ggufSession) {
+    const res = st.tier.ggufSession.streamStep(melInput, usable);
+    lp = res.lp;
+    T = res.T;
+  } else {
+    const feeds = {
+      feats: new ort.Tensor("float32", melInput, [1, usable, N_MELS]),
+      ...st.caches,
+    };
+    const out = await st.tier.streamSession.run(feeds);
+    st.caches = {
+      offset: out.new_offset,
+      cache_k: out.new_cache_k,
+      cache_v: out.new_cache_v,
+      cache_conv: out.new_cache_conv,
+      cache_sub1: out.new_cache_sub1,
+      cache_sub2: out.new_cache_sub2,
+    };
+    lp = out.logp.data;
+    T = out.logp.dims[1];
+  }
   const V = st.tier.V;
   for (let t = 0; t < T; t++) {
     let bi = 0;
@@ -1136,11 +1227,14 @@ async function startStream({ id, tierKey, useStreaming = true, livePreview = tru
   if (activeStream) throw new Error("Recording already active");
   // Without live captions, use the offline model as each segment becomes final.
   const recordOnly = livePreview === false;
-  if (!recordOnly && useStreaming !== false && !tier.streamSession && tier.meta && tier.meta.stream_onnx) {
+  if (!recordOnly && useStreaming !== false && !tier.ggufSession && !tier.streamSession && tier.meta && tier.meta.stream_onnx) {
     await ensureStreamSession(tier, id);
   }
   if (activeStream) throw new Error("Recording already active");
-  const stateful = Boolean(!recordOnly && tier.streamSession && useStreaming !== false);
+  const stateful = Boolean(!recordOnly && (tier.ggufSession || tier.streamSession) && useStreaming !== false);
+  if (stateful && tier.ggufSession) {
+    tier.ggufSession.streamReset();
+  }
   const st = {
     tier,
     stateful,
@@ -1167,7 +1261,7 @@ async function startStream({ id, tierKey, useStreaming = true, livePreview = tru
     lastDeva: "",
     audioPort: port || null,
     mel: stateful ? new StreamingLogMel(tier.cmvn) : null,
-    caches: stateful ? initStreamCaches(tier.streamCfg) : null,
+    caches: stateful && !tier.ggufSession ? initStreamCaches(tier.streamCfg) : null,
     emittedIds: [],
     prevTok: 0,
   };
@@ -1282,7 +1376,9 @@ export async function handleWorkerMessage(e) {
         if (activeStream?.tier === tier) throw new Error("Stop recording before disposal");
         tiers.delete(msg.tierKey);
         tier.lmController?.abort();
-        await Promise.all([tier.session?.release(), tier.streamSession?.release()]);
+        tier.ggufSession?.release();
+        tier.aedGgufSession?.release();
+        await Promise.all([tier.session?.release(), tier.streamSession?.release(), tier.aedSession?.release()]);
       }
       self.postMessage({ type: "response", id, ok: true });
     } else if (type === "load") {
