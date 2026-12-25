@@ -35,9 +35,9 @@ main>section.on { animation:fade var(--slow-effects); }
 .options { align-content:start; }
 .row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:8px 12px 8px 16px; }
 
-.result { margin-top:8px; animation:rise var(--default-spatial); }
+.result { min-width:0; scroll-margin-bottom:88px; animation:rise var(--default-spatial); }
 @keyframes rise { from { opacity:0; transform:translateY(12px); } }
-.result-head { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:40px; padding:0 4px; }
+.result-head { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:36px; padding-bottom:4px; padding:0 4px; }
 .chips { display:flex; flex-wrap:wrap; gap:4px; margin-right:auto; }
 .cols { display:grid; gap:2px; }
 .cols article { padding:6px 8px 14px 16px; min-width:0; border-radius:var(--xs); background:var(--sc); }
@@ -94,9 +94,16 @@ main>section.on { animation:fade var(--slow-effects); }
   .cols article:first-child { border-radius:var(--lgi) var(--xs) var(--xs) var(--lgi); }
   .cols article:last-child { border-radius:var(--xs) var(--lgi) var(--lgi) var(--xs); }
 }
-@media (min-width:900px) { .split { grid-template-columns:minmax(0,1fr) 340px; } .stage { min-height:340px; } }
+@media (min-width:900px) { .split { grid-template:"stage options" auto "result options" 1fr / minmax(0,1fr) 340px; } .stage { grid-area:stage; min-height:300px; } .options { grid-area:options; } .result { grid-area:result; } }
+@media (max-width:899px) { .options { order:2; } }
 @media (max-width:599px) {
   .title-row h1 { flex:1 1 auto; }
   .bar-row { grid-template-columns:minmax(0,1fr) 36px; gap:2px 8px; }
   .bar-row .track { grid-column:1/-1; grid-row:2; height:14px; }
+}
+@media (max-width:699px) {
+  .table-wrap .tiles { min-width:0; }
+  .tiles th,.tiles td { padding-inline:9px; }
+  .tiles th:first-child,.tiles td:first-child { min-width:142px; max-width:46vw; padding-left:12px; white-space:normal; }
+  .tiles td small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:11px; }
 }

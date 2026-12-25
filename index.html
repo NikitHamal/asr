@@ -82,25 +82,24 @@
             <button type="button" class="switch" role="switch" id="whisperSwitch" aria-checked="true" aria-labelledby="whisperLabel"></button>
           </div>
         </div>
-      </div>
-
-      <div class="result" id="result" hidden aria-label="Transcript">
-        <div class="result-head">
-          <div class="chips" id="stats"></div>
-          <button class="btn xs" id="copyBothBtn" type="button"><span class="ms i-content_copy" aria-hidden="true"></span>Copy both</button>
-          <button class="btn xs" id="downloadTxtBtn" type="button" aria-label="Download as text"><span class="ms i-download" aria-hidden="true"></span>Save .txt</button>
+        <div class="result" id="result" hidden aria-label="Transcript">
+          <div class="result-head">
+            <div class="chips" id="stats"></div>
+            <button class="btn xs" id="copyBothBtn" type="button"><span class="ms i-content_copy" aria-hidden="true"></span>Copy both</button>
+            <button class="btn xs" id="downloadTxtBtn" type="button" aria-label="Download as text"><span class="ms i-download" aria-hidden="true"></span>Save .txt</button>
+          </div>
+          <div class="cols">
+            <article>
+              <header><span>Devanagari</span><button class="icon-btn xs" type="button" data-copy="deva" aria-label="Copy Devanagari" title="Copy"><span class="ms i-content_copy" aria-hidden="true"></span></button></header>
+              <p class="deva" id="deva" lang="ne"></p>
+            </article>
+            <article>
+              <header><span id="romHead">Romanized</span><button class="icon-btn xs" type="button" data-copy="rom" aria-label="Copy Romanized" title="Copy"><span class="ms i-content_copy" aria-hidden="true"></span></button></header>
+              <p id="rom"></p>
+            </article>
+          </div>
+          <m3-audio id="player" label="your audio" hidden></m3-audio>
         </div>
-        <div class="cols">
-          <article>
-            <header><span>Devanagari</span><button class="icon-btn xs" type="button" data-copy="deva" aria-label="Copy Devanagari" title="Copy"><span class="ms i-content_copy" aria-hidden="true"></span></button></header>
-            <p class="deva" id="deva" lang="ne"></p>
-          </article>
-          <article>
-            <header><span id="romHead">Romanized</span><button class="icon-btn xs" type="button" data-copy="rom" aria-label="Copy Romanized" title="Copy"><span class="ms i-content_copy" aria-hidden="true"></span></button></header>
-            <p id="rom"></p>
-          </article>
-        </div>
-        <m3-audio id="player" label="your audio" hidden></m3-audio>
       </div>
     </section>
 
