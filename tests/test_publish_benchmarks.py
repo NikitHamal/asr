@@ -104,6 +104,17 @@ class TestPublishBenchmarks(unittest.TestCase):
             self.assertEqual(tb["tests"]["OpenSLR54 test"]["beam_lm_wer"], 24.5)
             self.assertEqual(b["split_manifest"]["splits"]["test_ivv"]["clips"], 2181)
 
+    def test_every_source_row_is_published_and_unknown_family_fails(self):
+        source = json.loads((ROOT / "data" / "benchmark_source.json").read_text(encoding="utf-8"))
+        tiers = json.loads((ROOT / "tiers.json").read_text(encoding="utf-8"))
+        published = {s["id"] for s in publish_benchmarks.build_artifacts(source, tiers)[0]["systems"]}
+        self.assertEqual({c["id"] for c in source["competitors"]} - published, set())
+        self.assertIn("ratna_asr", published)
+
+        source["competitors"][0]["family"] = "compact"
+        with self.assertRaises(ValueError):
+            publish_benchmarks.build_artifacts(source, tiers)
+
     def test_benchmarks_and_tiny_bench_have_consistent_metrics(self):
         b = json.loads((ROOT / "benchmarks.json").read_text(encoding="utf-8"))
         tb = json.loads((ROOT / "model_tiny_v8" / "bench.json").read_text(encoding="utf-8"))

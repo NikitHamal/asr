@@ -273,6 +273,8 @@ tr:last-child td { border-bottom: 0; }
   .bar-row .track { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
+  table { min-width: 560px; }
+  th:first-child, td:first-child { white-space: normal; width: 168px; min-width: 168px; }
   .wrap { width: calc(100% - 32px); }
   .bar-in { gap: 6px; }
   .bar nav { margin-left: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }

@@ -66,12 +66,12 @@
       },
       {
         "id": "shrota_large",
-        "label": "Shrota Large (580M, research)",
+        "label": "Shrota Large (115M, research)",
         "modality": "asr",
         "dir": null,
         "precision": "fp16",
         "ready": false,
-        "desc": "580M-parameter research model · not released (benchmarks only)",
+        "desc": "115M-parameter research model · not released (benchmarks only)",
         "size": {
           "bytes": null,
           "int8_bytes": null,
@@ -85,9 +85,9 @@
           "rtf_ggml_mt": null
         },
         "metrics": {
-          "wer": 23.76,
-          "wer_all": 23.76,
-          "cer": null,
+          "wer": 23.37,
+          "wer_all": 23.37,
+          "cer": 7.91,
           "utmos": null,
           "ne_pcer": null,
           "sa_pcer": null,
@@ -96,8 +96,8 @@
         },
         "voices": [],
         "artifacts": {
-          "variant": "w2v-ctc",
-          "params": 580000000,
+          "variant": "conformer-ctc",
+          "params": 115400000,
           "gguf_file": null,
           "parts": null
         },
@@ -108,8 +108,8 @@
             -1.0,
             1.0
           ],
-          "amplitude_scale": 32768.0,
-          "mastering": "kaldi_fbank_32768",
+          "amplitude_scale": 1.0,
+          "mastering": "logmel_cmvn",
           "eval_clean_supported": true
         }
       }
