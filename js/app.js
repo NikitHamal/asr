@@ -122,7 +122,7 @@ function paintModel() {
   const showLoadBtn = !ready || (state.mode === "beam" && !lmReady && !state.lmLoading);
   btn.hidden = !showLoadBtn || downloading;
   btn.disabled = downloading || state.busy || Boolean(state.recording);
-  btn.textContent = ready ? "Load language model, 29 MB" : "Load model";
+  btn.textContent = ready ? "Load language model, 29 MB" : "Load model, 31 MB";
 
   const cancelBtn = $("#cancelBtn");
   cancelBtn.hidden = !downloading;
