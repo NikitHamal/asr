@@ -52,7 +52,7 @@
       var a = 2, b = w - 2;
       if (this._ind) {
         var u = still.matches ? .35 : (this._phase * .7) % 1.4, s = Math.max(0, u - .4) * w, e = Math.min(1, u) * w;
-        this._tp.setAttribute("d", this.line(a, b, 0)); this._bp.setAttribute("d", ""); this._dot.setAttribute("cx", -9);
+        this._tp.setAttribute("d", this.line(a, b, 0)); this._bp.setAttribute("d", ""); this._dot.style.display = "none";
         this._ap.setAttribute("d", e - s > 6 && s < b ? this.line(Math.max(a, s), Math.min(b, e), 3 * this._amp) : ""); return;
       }
       var x = a + this._v * (b - a), seek = this.hasAttribute("seek"), g = seek ? 8 : 8, y = Math.max(x, a + this._b * (b - a));
@@ -60,7 +60,7 @@
       this._bp.setAttribute("d", y - x > g + 1 ? this.line(x + g, y, 0) : "");
       var from = y - x > g + 1 ? y : x + g;
       this._tp.setAttribute("d", b - from > 1 ? this.line(from, b, 0) : "");
-      this._dot.setAttribute("cy", 8); this._dot.setAttribute("cx", b - x > g ? b : -9);
+      this._dot.setAttribute("cy", 8); this._dot.setAttribute("cx", b); this._dot.style.display = b - x > g ? "" : "none";
     }
   }
   customElements.define("m3-wave", Wave);
