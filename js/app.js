@@ -69,6 +69,20 @@ function el(tag, props = {}, ...kids) {
   node.append(...kids.filter((k) => k != null));
   return node;
 }
+/* A connected button group that holds one value. */
+function fillGroup(box, items, value, onPick) {
+  box.value = value;
+  const buttons = items.map(([key, text, title]) => {
+    const b = el("button", { type: "button", text, title: title || text, "aria-pressed": String(key === value) });
+    b.addEventListener("click", () => {
+      box.value = key;
+      setPressed(buttons, (x) => x === b);
+      onPick(key);
+    });
+    return b;
+  });
+  box.replaceChildren(...buttons);
+}
 function toWav(samples, rate = 16000) {
   const buf = new ArrayBuffer(44 + samples.length * 2);
   const v = new DataView(buf);
@@ -108,7 +122,7 @@ function paintModel() {
   const showLoadBtn = !ready || (state.mode === "beam" && !lmReady && !state.lmLoading);
   btn.hidden = !showLoadBtn || downloading;
   btn.disabled = downloading || state.busy || Boolean(state.recording);
-  btn.textContent = ready ? "Load LM (+29 MB)" : "Load model";
+  btn.textContent = ready ? "Load language model, 29 MB" : "Load model";
 
   const cancelBtn = $("#cancelBtn");
   cancelBtn.hidden = !downloading;
@@ -131,12 +145,9 @@ function onLoadStatus(text) {
   const m = /(\d+)\s*\/\s*(\d+)\s*MB/.exec(text);
   const box = $("#progress");
   if (m) {
-    box.classList.remove("indeterminate");
-    $("#progressBar").style.width = `${Math.min(100, (Number(m[1]) / Number(m[2])) * 100)}%`;
-  } else {
-    box.classList.add("indeterminate");
-    $("#progressBar").style.width = "";
-  }
+    box.value = Math.min(1, Number(m[1]) / Number(m[2]));
+    box.playing = true;
+  } else box.indeterminate = true;
 }
 function cancelDownload() {
   if (state.downloadController) {
@@ -150,7 +161,7 @@ function loadLanguageModel() {
   const controller = new AbortController();
   state.downloadController = controller;
   state.lmLoading = Promise.resolve().then(async () => {
-    $("#progress").classList.add("indeterminate");
+    $("#progress").indeterminate = true;
     try {
       const ok = await state.asr.loadLM(onLoadStatus, { signal: controller.signal });
       if (!ok) {
@@ -196,7 +207,7 @@ function loadModel({ loadLm = false } = {}) {
   const controller = new AbortController();
   state.downloadController = controller;
   state.loading = Promise.resolve().then(async () => {
-    $("#progress").classList.add("indeterminate");
+    $("#progress").indeterminate = true;
     try {
       const dir = (MODELS[state.model] || MODELS.model_tiny_v8).dir;
       const engine = await Shrota.load(`${dir}/`, onLoadStatus, { loadLm: false, signal: controller.signal });
@@ -260,7 +271,7 @@ function showResult(result, url) {
       sec > 0 ? `${(audio / sec).toFixed(0)}× realtime` : null,
       result.mode,
       result.boostDb ? `+${result.boostDb} dB whisper boost` : null,
-    ].filter(Boolean).map((t) => el("span", { text: t })),
+    ].filter(Boolean).map((t) => el("span", { class: "tag", text: t })),
   );
   if (url) setPlayer(url);
   $("#result").scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -271,7 +282,7 @@ function updateSamplesInPlace() {
 function paintRoman() {
   setPressed($$("#styleSeg button"), (b) => b.dataset.style === state.style);
   const romHead = $("#romHead");
-  if (romHead) romHead.textContent = `Romanized · ${styleLabel()}`;
+  if (romHead) romHead.textContent = `Romanized, ${styleLabel().toLowerCase()}`;
   if (state.last) {
     $("#rom").textContent = state.last.devanagari ? state.last.romanized?.[state.style] || "" : "";
   }
@@ -365,7 +376,7 @@ async function toggleRecording() {
       try { worklet.disconnect(); source.disconnect(); } catch { /* already disconnected */ }
       stream.getTracks().forEach((t) => t.stop());
       void ctx.close();
-      $("#level").style.width = "0";
+      $("#level").style.scale = "1";
     };
     worklet.port.onmessage = ({ data }) => {
       if (data?.type === "flushed") cleanup();
@@ -374,13 +385,14 @@ async function toggleRecording() {
       cleanup();
       state.recording = null;
       btn.classList.remove("on");
+      $("#stage").classList.remove("on");
       $("#recLabel").textContent = "Record";
       btn.setAttribute("aria-label", "Start recording");
       setStatus("");
       paintModel();
     };
     const formatLiveMode = (mode) =>
-      mode === "record-only" ? "recording" : mode === "stateful" ? "live · stateful 320ms" : "live · stitched preview";
+      mode === "record-only" ? "recording" : mode === "stateful" ? "live, stateful 320ms" : "live, stitched preview";
     const live = state.live;
     let activeMode = live ? "sliding-window" : "record-only";
     const recStart = performance.now();
@@ -401,8 +413,8 @@ async function toggleRecording() {
         $("#deva").textContent = e.devanagari || "Listening…";
         paintRoman();
         $("#stats").replaceChildren(
-          el("span", { text: formatLiveMode(mode) }),
-          el("span", { text: `${Number(e.audioSec || 0).toFixed(1)}s` })
+          el("span", { class: "tag live", text: formatLiveMode(mode) }),
+          el("span", { class: "tag", text: `${Number(e.audioSec || 0).toFixed(1)}s` })
         );
       },
     });
@@ -420,17 +432,17 @@ async function toggleRecording() {
       $("#deva").textContent = "Recording… the transcript appears when you stop.";
       $("#rom").textContent = "";
     }
-    $("#stats").replaceChildren(el("span", { text: formatLiveMode(activeMode) }), el("span", { text: "0.0s" }));
+    $("#stats").replaceChildren(el("span", { class: "tag live", text: formatLiveMode(activeMode) }), el("span", { class: "tag", text: "0.0s" }));
     const buf = new Uint8Array(analyser.fftSize);
     const tick = () => {
       analyser.getByteTimeDomainData(buf);
-      $("#level").style.width = `${meterPercentFromByteTimeDomain(buf).toFixed(1)}%`;
+      $("#level").style.scale = (1 + meterPercentFromByteTimeDomain(buf) / 180).toFixed(3);   // the shape behind the button swells with the voice
       const now = performance.now();
       if (activeMode === "record-only" && !stopping && now - lastTimer > 250) {
         lastTimer = now;
         $("#stats").replaceChildren(
-          el("span", { text: formatLiveMode(activeMode) }),
-          el("span", { text: `${((now - recStart) / 1000).toFixed(1)}s` })
+          el("span", { class: "tag live", text: formatLiveMode(activeMode) }),
+          el("span", { class: "tag", text: `${((now - recStart) / 1000).toFixed(1)}s` })
         );
       }
       raf = requestAnimationFrame(tick);
@@ -470,6 +482,7 @@ async function toggleRecording() {
       },
     };
     btn.classList.add("on");
+    $("#stage").classList.add("on");
     btn.setAttribute("aria-label", "Stop recording");
     $("#recLabel").textContent = "Stop";
     paintModel();
@@ -515,31 +528,31 @@ function sampleCard(s) {
   );
 
   const update = () => {
-    romLabel.textContent = `Romanized · ${styleLabel()}`;
-    if (liveResult && liveModel === state.model && liveResult.mode === (state.mode === "beam" ? "beam+LM" : "greedy")) {
+    romLabel.textContent = `Romanized, ${styleLabel().toLowerCase()}`;
+    if (liveResult && liveModel === state.model && (state.mode === "beam" ? liveResult.mode.startsWith("beam") : liveResult.mode === "greedy")) {
       badge.className = "sample-badge live";
-      badge.textContent = `In-browser · ${MODELS[liveModel].label} · ${liveResult.mode}`;
-      devaDd.textContent = liveResult.devanagari || "—";
-      romDd.textContent = liveResult.romanized?.[state.style] || "—";
-      scoreEl.textContent = `${wer(s.ref, liveResult.devanagari).toFixed(1)}% word error (live) · ${(liveResult.ms / 1000).toFixed(2)}s`;
+      badge.textContent = `In browser, ${MODELS[liveModel].label}, ${liveResult.mode}`;
+      devaDd.textContent = liveResult.devanagari || "–";
+      romDd.textContent = liveResult.romanized?.[state.style] || "–";
+      scoreEl.textContent = `${wer(s.ref, liveResult.devanagari).toFixed(1)}% word errors live, ${(liveResult.ms / 1000).toFixed(2)}s`;
       return;
     }
     const useGreedy = state.mode === "greedy";
     badge.className = "sample-badge";
-    badge.textContent = useGreedy ? "Precomputed · Tiny v9 · Greedy" : "Precomputed · Tiny v9 · Beam + LM";
+    badge.textContent = useGreedy ? "Precomputed, Tiny v9, greedy" : "Precomputed, Tiny v9, beam + LM";
     const text = useGreedy ? s.greedy : s.beam;
-    devaDd.textContent = text || "—";
+    devaDd.textContent = text || "–";
     const key = state.mode + state.style;
-    if (!precomputed.has(key)) precomputed.set(key, text ? romanizers[state.style].text(text) : "—");
+    if (!precomputed.has(key)) precomputed.set(key, text ? romanizers[state.style].text(text) : "–");
     romDd.textContent = precomputed.get(key);
-    const werBeam = s.wer_beam != null ? `${Number(s.wer_beam).toFixed(1)}%` : "—";
-    const werGreedy = s.wer_greedy != null ? `${Number(s.wer_greedy).toFixed(1)}%` : "—";
-    scoreEl.textContent = `Precomputed WER · Beam + LM ${werBeam} · Greedy ${werGreedy}`;
+    const werBeam = s.wer_beam != null ? `${Number(s.wer_beam).toFixed(1)}%` : "–";
+    const werGreedy = s.wer_greedy != null ? `${Number(s.wer_greedy).toFixed(1)}%` : "–";
+    scoreEl.textContent = `Word errors: beam + LM ${werBeam}, greedy ${werGreedy}`;
   };
   update();
   state.sampleViews.push(update);
 
-  const run = el("button", { class: "btn", type: "button", text: "Run live in browser" });
+  const run = el("button", { class: "btn xs tonal", type: "button", text: "Run live in browser" });
   run.addEventListener("click", async () => {
     if (state.busy || state.recording) return toast("Finish the current job first.");
     state.busy = true;
@@ -571,9 +584,9 @@ function sampleCard(s) {
       paintModel();
     }
   });
-  return el("article", { class: "card sample" },
-    el("div", { class: "sample-top" }, el("span", { text: DATASETS[s.split] || s.split }), el("span", { class: "mono", text: `${s.dur}s` })),
-    el("audio", { controls: "", preload: "none", src: s.file }),
+  return el("article", { class: "pane sample" },
+    el("div", { class: "sample-top" }, el("span", { text: DATASETS[s.split] || s.split }), el("span", { class: "muted", text: `${s.dur}s` })),
+    el("m3-audio", { src: s.file, dur: s.dur, label: "sample" }),
     el("dl", {}, el("div", {}, el("dt", { text: "Reference" }), el("dd", { text: s.ref, lang: "ne" }))),
     out, run);
 }
@@ -589,8 +602,8 @@ async function loadSamples() {
     const r = await fetch("samples/samples.json");
     if (!r.ok) throw new Error(r.status);
     state.samples = (await r.json()).samples || [];
-    const select = $("#sampleFilter");
-    for (const key of [...new Set(state.samples.map((s) => s.split))]) select.append(el("option", { value: key, text: DATASETS[key] || key }));
+    const keys = ["all", ...new Set(state.samples.map((s) => s.split))];
+    fillGroup($("#sampleFilter"), keys.map((key) => [key, key === "all" ? "All" : DATASETS[key] || key]), "all", renderSamples);
     renderSamples();
   } catch (error) {
     console.error(error);
@@ -621,10 +634,12 @@ function renderBench() {
   const head = el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "System" }), ...d.exams.map((e) => el("th", { scope: "col", text: e.short, title: e.description }))));
   const body = el("tbody", {}, ...systems.map((s) =>
     el("tr", { class: s.mine ? "mine" : "" },
-      el("td", {}, s.name, el("small", { text: `${s.size} · ${s.decoder}` })),
+      el("td", {}, s.name, el("small", { text: `${s.size}, ${s.decoder}` })),
       ...d.exams.map((e) => {
         const v = s.metrics[e.id];
-        return el("td", { class: v == null ? "na" : v === best[e.id] ? "best" : "", text: v == null ? "—" : v.toFixed(1) });
+        return v === best[e.id] && v != null
+          ? el("td", {}, el("span", { class: "tag best", text: v.toFixed(1) }))
+          : el("td", { class: v == null ? "na" : "", text: v == null ? "n/a" : v.toFixed(1) });
       }))));
   $("#table").replaceChildren(head, body);
   $("#method").textContent = d.methodology;
@@ -635,10 +650,8 @@ async function loadBench() {
     const r = await fetch("benchmarks.json");
     if (!r.ok) throw new Error(r.status);
     state.bench = await r.json();
-    const select = $("#examSelect");
-    select.replaceChildren(...state.bench.exams.map((e) => el("option", { value: e.id, text: e.label })));
     if (!state.bench.exams.some((e) => e.id === state.exam)) state.exam = state.bench.exams[0].id;
-    select.value = state.exam;
+    fillGroup($("#examSelect"), state.bench.exams.map((e) => [e.id, e.short, e.label]), state.exam, (id) => { state.exam = id; store.set("exam", id); renderBench(); });
     renderBench();
   } catch (error) {
     console.error(error);
@@ -689,25 +702,24 @@ drop.addEventListener("drop", (e) => void fromFile(e.dataTransfer.files[0]));
 $$("#decoderSeg button").forEach((b) => b.addEventListener("click", () => { state.mode = b.dataset.mode; syncDecoder({ triggerLm: true }); }));
 function syncLive() {
   store.set("live", state.live ? "on" : "off");
-  setPressed($$("#liveSeg button"), (b) => (b.dataset.live === "on") === state.live);
+  $("#liveSwitch").setAttribute("aria-checked", String(state.live));
   paintModel();
 }
-$$("#liveSeg button").forEach((b) => b.addEventListener("click", () => {
+$("#liveSwitch").addEventListener("click", () => {
   if (state.recording) return toast("Stop the current recording first.");
-  state.live = b.dataset.live === "on";
+  state.live = !state.live;
   syncLive();
-}));
+});
 syncLive();
 function syncWhisper() {
   store.set("whisper", state.whisper ? "on" : "off");
-  setPressed($$("#whisperSeg button"), (b) => (b.dataset.whisper === "on") === state.whisper);
+  $("#whisperSwitch").setAttribute("aria-checked", String(state.whisper));
 }
-$$("#whisperSeg button").forEach((b) => b.addEventListener("click", () => {
+$("#whisperSwitch").addEventListener("click", () => {
   if (state.recording) return toast("Stop the current recording first.");
-  state.whisper = b.dataset.whisper === "on";
+  state.whisper = !state.whisper;
   syncWhisper();
-  toast(state.whisper ? "Whisper boost on (soft voices lifted)." : "Whisper boost off.");
-}));
+});
 syncWhisper();
 $("#copyBothBtn")?.addEventListener("click", async () => {
   if (!state.last?.devanagari) return toast("Nothing to copy yet.");
@@ -734,7 +746,7 @@ document.addEventListener("keydown", (e) => {
     cancelDownload();
     return;
   }
-  if (e.code === "Space" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
+  if (e.code === "Space" && !/^#(benchmarks|samples)$/.test(globalThis.location?.hash || "") && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
     const tag = (e.target && e.target.tagName) || "";
     if (["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A", "AUDIO", "VIDEO"].includes(tag) ||
         e.target?.isContentEditable || e.target?.closest?.('[role="button"]')) return;
@@ -753,8 +765,6 @@ $$("#familySeg button").forEach((b) => b.addEventListener("click", () => {
   setPressed($$("#familySeg button"), (x) => x === b);
   renderBench();
 }));
-$("#examSelect").addEventListener("change", (e) => { state.exam = e.target.value; store.set("exam", state.exam); renderBench(); });
-$("#sampleFilter").addEventListener("change", renderSamples);
 
 syncDecoder({ triggerLm: false });
 paintRoman();

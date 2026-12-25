@@ -1,198 +1,150 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site="shrota">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Shrota · Nepali speech to text</title>
   <meta name="description" content="Nepali speech recognition in the browser. Devanagari and Romanized output; audio never leaves the device.">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171613'/%3E%3Cpath d='M6 17h3l3-8 4 14 4-11 2 5h4' fill='none' stroke='%23f2f1ec' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%238A5306'/%3E%3Cpath d='M6 17h3l3-8 4 14 4-11 2 5h4' fill='none' stroke='%23f2f1ec' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FDFCFA">
   <script src="css/theme.js"></script>
+  <link rel="stylesheet" href="css/m3e.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <a class="skip" href="#transcribe">Skip to content</a>
-
-  <header class="bar">
-    <div class="wrap bar-in">
-      <a class="logo" href="#top" aria-label="Shrota">
-        <span class="logo-deva" lang="ne">श्रोता</span>
-        <span class="logo-latin">shrota</span>
-      </a>
-      <nav aria-label="Sections">
-        <a href="#transcribe"><span class="nav-num" aria-hidden="true">01</span>Transcribe</a>
-        <a href="#benchmarks"><span class="nav-num" aria-hidden="true">02</span>Benchmarks</a>
-        <a href="#samples"><span class="nav-num" aria-hidden="true">03</span>Samples</a>
-      </nav>
-      <button type="button" data-theme-toggle aria-label="Switch to dark theme"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" stroke="none"/></svg></button>
-      <a class="bar-link" href="https://github.com/NikitHamal/asr" rel="noreferrer">GitHub</a>
+<a class="skip" href="#transcribe">Skip to content</a>
+<div class="app">
+  <header class="nav">
+    <a class="brand" href="#transcribe" aria-label="Shrota"><span class="logo-deva" lang="ne">श्रोता</span></a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#transcribe" aria-current="page"><span class="pill"><span class="ms i-mic" aria-hidden="true"></span><span class="ms i-mic_f f" aria-hidden="true"></span></span>Transcribe</a>
+      <a href="#benchmarks"><span class="pill"><span class="ms i-leaderboard" aria-hidden="true"></span><span class="ms i-leaderboard_f f" aria-hidden="true"></span></span>Benchmarks</a>
+      <a href="#samples"><span class="pill"><span class="ms i-library_music" aria-hidden="true"></span><span class="ms i-library_music_f f" aria-hidden="true"></span></span>Samples</a>
+    </nav>
+    <div class="tools">
+      <a class="icon-btn" href="https://github.com/NikitHamal/asr" rel="noreferrer" aria-label="Shrota on GitHub" title="GitHub"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><span class="ms i-dark_mode moon" aria-hidden="true"></span><span class="ms i-light_mode sun" aria-hidden="true"></span></button>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero wrap" aria-labelledby="hero-h">
-      <div class="hero-copy">
-        <h1 id="hero-h">From speech to usable text.</h1>
-        <p class="hero-line">Devanagari and Romanized transcripts, computed in this browser. Audio never leaves the device.</p>
-        <div class="hero-actions">
-          <a class="btn primary" href="#transcribe">Transcribe</a>
-          <a class="btn" href="#benchmarks">Benchmarks</a>
-        </div>
-      </div>
-      <p class="hero-deva" lang="ne" aria-hidden="true">श्रोता</p>
-    </section>
-
-    <div class="wave-wrap wrap" aria-hidden="true">
-      <svg class="wave" viewBox="0 0 1180 64" preserveAspectRatio="none" focusable="false"><path d="M0.0 26.4v11.1 M13.6 26.9v10.1 M27.1 27.4v9.2 M40.7 30.2v3.6 M54.3 24.6v14.9 M67.8 28.0v8.0 M81.4 27.9v8.3 M94.9 15.3v33.4 M108.5 16.5v31.0 M122.1 24.9v14.2 M135.6 14.4v35.1 M149.2 29.8v4.5 M162.8 28.0v8.0 M176.3 27.4v9.3 M189.9 25.8v12.4 M203.4 27.4v9.3 M217.0 27.0v10.0 M230.6 29.9v4.3 M244.1 25.6v12.8 M257.7 28.2v7.6 M271.3 26.1v11.8 M284.8 29.3v5.4 M298.4 27.9v8.3 M312.0 30.0v4.0 M325.5 29.8v4.4 M339.1 30.1v3.7 M352.6 19.1v25.7 M366.2 25.1v13.8 M379.8 22.9v18.2 M393.3 19.2v25.6 M406.9 27.9v8.1 M420.5 23.9v16.2 M434.0 29.8v4.4 M447.6 29.9v4.2 M461.1 29.1v5.8 M474.7 13.3v37.5 M488.3 16.7v30.6 M501.8 25.1v13.7 M515.4 29.6v4.7 M529.0 25.9v12.3 M542.5 26.8v10.4 M556.1 29.3v5.5 M569.7 26.1v11.9 M583.2 30.4v3.1 M596.8 30.8v2.4 M610.3 27.4v9.3 M623.9 18.6v26.8 M637.5 21.7v20.6 M651.0 21.4v21.2 M664.6 26.8v10.5 M678.2 30.9v2.1 M691.7 29.4v5.2 M705.3 28.2v7.6 M718.9 24.8v14.4 M732.4 29.1v5.9 M746.0 29.6v4.7 M759.5 26.3v11.5 M773.1 28.7v6.6 M786.7 30.2v3.6 M800.2 15.2v33.6 M813.8 22.9v18.3 M827.4 29.4v5.3 M840.9 19.0v26.0 M854.5 27.1v9.9 M868.0 24.4v15.1 M881.6 25.6v12.8 M895.2 18.9v26.1 M908.7 25.7v12.6 M922.3 22.8v18.5 M935.9 30.6v2.9 M949.4 30.9v2.1 M963.0 28.1v7.8 M976.6 18.4v27.2 M990.1 22.6v18.7 M1003.7 25.1v13.9 M1017.2 19.6v24.8 M1030.8 21.4v21.2 M1044.4 26.6v10.9 M1057.9 30.9v2.3 M1071.5 30.8v2.5 M1085.1 27.7v8.6 M1098.6 25.4v13.2 M1112.2 22.4v19.2 M1125.7 28.4v7.1 M1139.3 30.3v3.4 M1152.9 30.7v2.6 M1166.4 25.3v13.5 M1180.0 24.1v15.8"/><path class="wave-accent" d="M610.3 27.4v9.3 M623.9 18.6v26.8 M637.5 21.7v20.6 M651.0 21.4v21.2 M664.6 26.8v10.5 M705.3 28.2v7.6 M718.9 24.8v14.4 M732.4 29.1v5.9 M746.0 29.6v4.7 M759.5 26.3v11.5 M773.1 28.7v6.6"/></svg>
+  <div class="page">
+  <div class="model-bar">
+    <span class="dot" id="modelDot" aria-hidden="true"></span>
+    <span class="sel"><select id="modelSelect" class="select" aria-label="Model version">
+      <option value="model_swara">Swara</option>
+      <option value="model_tiny_v8">Tiny v9</option>
+      <option value="model_tiny_v85">Tiny v8.5</option>
+    </select><span class="ms i-expand_more" aria-hidden="true"></span></span>
+    <span class="sr-only" id="modelState">Not loaded</span>
+    <span id="modelSub" hidden></span>
+    <button class="btn tonal" id="loadBtn" type="button">Load model</button>
+    <button class="btn quiet" id="cancelBtn" type="button" hidden>Cancel</button>
+    <div class="load-line">
+      <p class="small muted" id="status" role="status" aria-live="polite" hidden></p>
+      <m3-wave id="progress" hidden></m3-wave>
     </div>
+  </div>
 
-    <section class="wrap block" id="transcribe" aria-labelledby="t-h">
-      <div class="section-head">
-        <h2 id="t-h"><span class="sec-num" aria-hidden="true">01</span>Transcribe</h2>
-      </div>
-
-      <div class="console">
-        <div class="console-bar">
-          <div class="model-id">
-            <span class="dot" id="modelDot" aria-hidden="true"></span>
-            <select id="modelSelect" class="select model-select" aria-label="Model version">
-              <option value="model_swara">Swara</option>
-              <option value="model_tiny_v8">Tiny v9</option>
-              <option value="model_tiny_v85">Tiny v8.5</option>
-            </select>
-            <span class="sr-only" id="modelState">Not loaded</span>
-            <span id="modelSub" hidden></span>
-          </div>
-          <div class="model-actions">
-            <button class="btn primary" id="loadBtn" type="button">Load model</button>
-            <button class="btn" id="cancelBtn" type="button" hidden>Cancel</button>
-          </div>
-        </div>
-        <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
-
-        <div class="inputs">
-          <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an audio file or drop one here">
-            <input id="file" type="file" accept="audio/*,video/*" hidden>
-            <span class="drop-mark" aria-hidden="true">+</span>
-            <strong>Drop audio</strong>
-            <span class="drop-sub mono">WAV · MP3 · M4A · OGG · WebM</span>
-          </div>
+  <main id="top">
+    <section id="transcribe" class="on" aria-labelledby="t-h">
+      <h1 id="t-h" class="sr-only">Transcribe</h1>
+      <div class="split">
+        <div class="pane stage" id="stage">
           <div class="rec">
-            <button class="rec-btn" id="recBtn" type="button" aria-label="Start recording">
-              <span class="rec-ico" aria-hidden="true"></span>
-            </button>
-            <strong id="recLabel">Record</strong>
-            <span class="sr-only" id="recHint"></span>
-            <div class="meter" aria-hidden="true"><i id="level"></i></div>
+            <i class="halo sh-cookie9" id="level" aria-hidden="true"></i>
+            <button class="rec-btn" id="recBtn" type="button" aria-label="Start recording"><span class="ms i-mic_f rec-mic" aria-hidden="true"></span><span class="ms i-stop rec-stop" aria-hidden="true"></span></button>
+          </div>
+          <strong id="recLabel">Record</strong>
+          <span class="sr-only" id="recHint"></span>
+          <div class="drop state" id="drop" tabindex="0" role="button" aria-label="Choose an audio file or drop one here" title="WAV, MP3, M4A, OGG or WebM">
+            <input id="file" type="file" accept="audio/*,video/*" hidden>
+            <span class="ms i-upload_file" aria-hidden="true"></span><span>Choose or drop a file</span>
           </div>
         </div>
-
-        <div class="tools">
-          <div class="tools-inline">
-            <span class="tools-label">Decoder</span>
-            <div class="seg" role="group" aria-label="Decoder" id="decoderSeg">
+        <div class="options joined" aria-label="Options">
+          <div class="row"><span>Decoder</span>
+            <div class="seg xs" role="group" aria-label="Decoder" id="decoderSeg">
               <button type="button" data-mode="greedy" aria-pressed="true">Greedy</button>
               <button type="button" data-mode="beam" aria-pressed="false">Beam + LM</button>
             </div>
-            <span class="tools-label" id="liveLabel">Captions</span>
-            <div class="seg" id="liveSeg" role="group" aria-labelledby="liveLabel">
-              <button type="button" data-live="off" aria-pressed="true">Off</button>
-              <button type="button" data-live="on" aria-pressed="false">On</button>
-            </div>
-            <span class="tools-label" id="whisperLabel">Whisper</span>
-            <div class="seg" id="whisperSeg" role="group" aria-labelledby="whisperLabel">
-              <button type="button" data-whisper="on" aria-pressed="true">On</button>
-              <button type="button" data-whisper="off" aria-pressed="false">Off</button>
-            </div>
           </div>
-          <div class="tools-right">
-            <span class="tools-label">Roman</span>
-            <div class="seg" id="styleSeg" role="group" aria-label="Romanization style">
+          <div class="row"><span>Roman spelling</span>
+            <div class="seg xs" id="styleSeg" role="group" aria-label="Romanization style">
               <button type="button" data-style="standard" aria-pressed="true">Standard</button>
               <button type="button" data-style="casual" aria-pressed="false">Casual</button>
             </div>
           </div>
-        </div>
-
-        <p class="status mono" id="status" role="status" aria-live="polite" hidden></p>
-
-        <div class="result" id="result" hidden aria-label="Transcript">
-          <div class="result-head">
-            <div class="chips mono" id="stats"></div>
-            <div class="result-actions">
-              <button class="link" id="copyBothBtn" type="button">Copy both</button>
-              <button class="link" id="downloadTxtBtn" type="button">Download .txt</button>
-            </div>
+          <div class="row"><span id="liveLabel">Live captions</span>
+            <button type="button" class="switch" role="switch" id="liveSwitch" aria-checked="false" aria-labelledby="liveLabel"></button>
           </div>
-          <div class="cols">
-            <article class="card">
-              <header><span>Devanagari</span><button class="link" type="button" data-copy="deva">Copy</button></header>
-              <p class="text deva" id="deva" lang="ne"></p>
-            </article>
-            <article class="card">
-              <header>
-                <span id="romHead">Romanized · Standard</span>
-                <button class="link" type="button" data-copy="rom">Copy</button>
-              </header>
-              <p class="text" id="rom"></p>
-            </article>
+          <div class="row"><span id="whisperLabel">Boost quiet voices</span>
+            <button type="button" class="switch" role="switch" id="whisperSwitch" aria-checked="true" aria-labelledby="whisperLabel"></button>
           </div>
-          <audio id="player" controls hidden></audio>
         </div>
+      </div>
+
+      <div class="result" id="result" hidden aria-label="Transcript">
+        <div class="result-head">
+          <div class="chips" id="stats"></div>
+          <button class="btn xs" id="copyBothBtn" type="button"><span class="ms i-content_copy" aria-hidden="true"></span>Copy both</button>
+          <button class="btn xs" id="downloadTxtBtn" type="button" aria-label="Download as text"><span class="ms i-download" aria-hidden="true"></span>Save .txt</button>
+        </div>
+        <div class="cols">
+          <article>
+            <header><span>Devanagari</span><button class="icon-btn xs" type="button" data-copy="deva" aria-label="Copy Devanagari" title="Copy"><span class="ms i-content_copy" aria-hidden="true"></span></button></header>
+            <p class="deva" id="deva" lang="ne"></p>
+          </article>
+          <article>
+            <header><span id="romHead">Romanized</span><button class="icon-btn xs" type="button" data-copy="rom" aria-label="Copy Romanized" title="Copy"><span class="ms i-content_copy" aria-hidden="true"></span></button></header>
+            <p id="rom"></p>
+          </article>
+        </div>
+        <m3-audio id="player" label="your audio" hidden></m3-audio>
       </div>
     </section>
 
-    <section class="wrap block" id="benchmarks" aria-labelledby="b-h">
-      <div class="section-head">
-        <h2 id="b-h"><span class="sec-num" aria-hidden="true">02</span>Benchmarks</h2>
-        <span class="sec-meta mono">WER %</span>
-      </div>
-      <div class="controls">
-        <div class="seg" id="familySeg" role="group" aria-label="Which systems">
+    <section id="benchmarks" aria-labelledby="b-h">
+      <div class="title-row">
+        <h1 id="b-h">Benchmarks</h1>
+        <div class="seg xs" id="familySeg" role="group" aria-label="Which systems">
           <button type="button" data-family="tiny" aria-pressed="true">Tiny size</button>
           <button type="button" data-family="all" aria-pressed="false">All systems</button>
         </div>
-        <select id="examSelect" class="select" aria-label="Dataset for the chart"></select>
       </div>
-      <div class="bench">
-        <div class="chart" id="chart" aria-live="polite"></div>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Benchmark table, scrolls horizontally">
-          <table id="table"></table>
+      <div class="pane chart-pane">
+        <div class="chart-head">
+          <h2>Word errors, %</h2><span class="small muted">Lower is better</span>
+          <div class="seg xs scroll-x" id="examSelect" role="group" aria-label="Dataset for the chart"></div>
         </div>
+        <div class="chart" id="chart" aria-live="polite"></div>
       </div>
-      <details class="how">
-        <summary>How these were measured</summary>
+      <div class="scroll-x table-wrap" tabindex="0" role="region" aria-label="Benchmark table, scrolls horizontally">
+        <table id="table" class="tiles"></table>
+      </div>
+      <details class="fold how">
+        <summary>How these were measured<span class="ms i-expand_more caret" aria-hidden="true"></span></summary>
         <p id="method"></p>
         <p id="caveat"></p>
-        <p class="how-src">Sources: <a href="benchmarks.json">benchmarks.json</a>, <a href="model_tiny_v8/bench.json">Tiny v9 report</a>.</p>
+        <p>Sources: <a href="benchmarks.json">benchmarks.json</a>, <a href="model_tiny_v8/bench.json">Tiny v9 report</a>.</p>
       </details>
     </section>
 
-    <section class="wrap block" id="samples" aria-labelledby="s-h">
-      <div class="section-head">
-        <h2 id="s-h"><span class="sec-num" aria-hidden="true">03</span>Samples</h2>
-        <span class="sec-meta mono" id="sampleCount"></span>
-      </div>
-      <div class="controls">
-        <select id="sampleFilter" class="select" aria-label="Sample dataset"><option value="all">All</option></select>
+    <section id="samples" aria-labelledby="s-h">
+      <div class="title-row">
+        <h1 id="s-h">Samples</h1><span class="small muted" id="sampleCount"></span>
+        <div class="seg xs scroll-x" id="sampleFilter" role="group" aria-label="Sample dataset"></div>
       </div>
       <div class="grid" id="sampleGrid"></div>
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap foot-in">
-      <span class="logo">
-        <span class="logo-deva" lang="ne">श्रोता</span>
-        <span class="logo-latin">shrota</span>
-      </span>
-      <span id="foot">Tiny v9 · int8 · runs in your browser</span>
-      <a href="https://github.com/NikitHamal/asr" rel="noreferrer">Source</a>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/app.js"></script>
+  <footer class="foot"><span><span class="ms i-lock" aria-hidden="true"></span><i id="foot">Tiny v9 · int8 · runs in your browser</i></span><a href="https://github.com/NikitHamal/asr" rel="noreferrer">Source</a></footer>
+  </div>
+</div>
+<div class="snack" id="toast" role="status" aria-live="polite"></div>
+<script src="js/nav.js"></script>
+<script src="js/m3e.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
