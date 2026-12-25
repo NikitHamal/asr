@@ -56,7 +56,7 @@ main>section.on { animation:fade var(--slow-effects); }
 .chart-head { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-bottom:12px; }
 .chart-head>span { margin-right:auto; }
 .chart { display:grid; gap:6px; }
-.bar-row { display:grid; grid-template-columns:minmax(96px,200px) minmax(0,1fr) 36px; align-items:center; gap:10px; font-size:13px; }
+.bar-row { display:grid; grid-template-columns:minmax(96px,240px) minmax(0,1fr) 36px; align-items:center; gap:10px; font-size:13px; }
 .bar-row .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--on-surface-variant); }
 .bar-row.mine .name,.bar-row.mine .val { color:var(--on-surface); font-weight:500; }
 .bar-row .track { height:20px; }
