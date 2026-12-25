@@ -64,10 +64,11 @@ main>section.on { animation:fade var(--slow-effects); }
 .bar-row.mine .track i { background:var(--primary); }
 .bar-row .val { text-align:right; }
 .table-wrap { margin-top:8px; }
-.table-wrap .tiles { min-width:620px; }
+.table-wrap .tiles { min-width:0; }
 .tiles th,.tiles td { text-align:right; white-space:nowrap; }
 .tiles th:first-child,.tiles td:first-child { text-align:left; position:sticky; left:0; }
 .tiles td small { display:block; font-weight:400; font-size:12px; line-height:16px; color:var(--on-surface-variant); }
+.tiles td:first-child { white-space:normal; }
 .tiles .na { color:var(--outline); }
 .tiles tr.mine td { background:var(--tint); }
 .tiles tr.mine td:first-child { font-weight:500; }

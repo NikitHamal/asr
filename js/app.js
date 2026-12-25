@@ -273,7 +273,7 @@ function showResult(result, url) {
       result.boostDb ? `+${result.boostDb} dB whisper boost` : null,
     ].filter(Boolean).map((t) => el("span", { class: "tag", text: t })),
   );
-  if (url) setPlayer(url);
+  if (url) setPlayer(url, audio);
   $("#result").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 function updateSamplesInPlace() {
@@ -288,10 +288,11 @@ function paintRoman() {
   }
   updateSamplesInPlace();
 }
-function setPlayer(url) {
+function setPlayer(url, seconds) {
   const player = $("#player");
   if (state.playerUrl) URL.revokeObjectURL(state.playerUrl);
   state.playerUrl = url;
+  player.setAttribute("dur", seconds || 0);
   player.src = url;
   player.hidden = false;
 }
