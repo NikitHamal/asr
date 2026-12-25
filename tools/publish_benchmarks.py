@@ -264,6 +264,9 @@ def build_artifacts(
     large_src = source["large"]
     large_splits = large_src["splits"]
     competitors = source["competitors"]
+    for comp in competitors:
+        if comp.get("family") not in VALID_FAMILIES:
+            raise ValueError(f"{comp.get('id')}: family must be one of {VALID_FAMILIES}, or the row is never published")
 
     # 1. Build model_tiny_v8/bench.json
     bench_tests: dict[str, dict[str, Any]] = {}
@@ -289,7 +292,7 @@ def build_artifacts(
 
     others_block: dict[str, dict[str, float]] = {}
     for comp in competitors:
-        if comp.get("family") not in ("tiny", "both"):
+        if comp.get("family") not in ("tiny", "both") and not comp.get("bench_name"):
             continue
         bname = comp.get("bench_name") or comp["name"]
         row: dict[str, float] = {}
@@ -335,7 +338,7 @@ def build_artifacts(
             "mine": True,
             "size": "31.1 MB int8",
             "detail": "27.65M-parameter streaming Conformer-CTC · 320 ms chunks · 14L k=31",
-            "decoder": "Beam + pruned word 3-gram + neural rescoring (all 5 frozen splits)",
+            "decoder": "Beam + word LM + rescoring",
             "availability": "Run in your browser",
             "evidence": swara_src["evidence"],
             "metrics": {
@@ -351,7 +354,7 @@ def build_artifacts(
             "mine": True,
             "size": "31.1 MB int8",
             "detail": "27.65M-parameter streaming Conformer-CTC · 320 ms chunks · 14L k=31",
-            "decoder": "Beam + pruned word 3-gram (all 5 frozen splits)",
+            "decoder": "Beam + word LM",
             "availability": "Run in your browser",
             "evidence": "model_tiny_v8/bench.json",
             "metrics": tiny_metrics,
@@ -375,11 +378,11 @@ def build_artifacts(
 
     systems.append({
         "id": "shrota_large",
-        "name": "Shrota Large (research)",
+        "name": large_src["name"],
         "family": "large",
         "mine": True,
-        "size": "580M params",
-        "detail": "580M-parameter research model · not released",
+        "size": large_src["size"],
+        "detail": large_src["detail"],
         "decoder": large_src["decoder"],
         "availability": "Not released · benchmarks only",
         "evidence": large_src["evidence"],

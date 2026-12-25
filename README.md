@@ -18,18 +18,31 @@ Switch between **Tiny v9** and **Tiny v8.5** directly in the web app, or downloa
 
 ## Benchmarks
 
-Strict normalized word error rate (**WER %**, lower is better) evaluated on identical frozen, unseen test audio with the same text normalizer across all systems. Full details and per-split CER are in [`benchmarks.json`](benchmarks.json).
+Strict normalized word error rate (**WER %**, lower is better) on the same frozen test clips, with the same text normalizer for every system. Decoders and sources are in [`benchmarks.json`](benchmarks.json).
+
+Models of about 40 MB or less:
 
 | System | Size | OpenSLR54 | FLEURS | Common Voice 17 | IndicVoices (text-disjoint) | IndicVoices (official valid) |
 |---|---:|---:|---:|---:|---:|---:|
-| **Shrota Tiny v9** | 31.1 MB | **19.9** | **32.0** | **32.7** | **34.8** | **34.5** |
-| **Shrota Tiny v8.5** | 31.1 MB | **19.2** | 32.1 | 33.0 | 34.9 | **33.6** |
-| Shruti (Udgam Labs) | ≈29 MB | — | 42.6 | 50.3 | 43.0 | 43.7 |
-| Ratna (Ampixa Labs) | 35.1 MB | 40.9 | 56.4 | 47.8 | 58.1 | 58.9 |
-| Wav2Vec2-Nepali | 315M | 34.4 | 47.6 | 60.3 | 79.6 | 84.3 |
-| IndicConformer-ne int8 | much larger | — | 29.0 | 30.0 | 34.7 | 35.0 |
+| **Shrota Swara** | 31.1 MB int8 | 18.7 | 31.4 | 30.5 | 34.6 | 33.4 |
+| **Shrota Tiny v9** | 31.1 MB int8 | 19.9 | 32.0 | 32.7 | 34.8 | 34.5 |
+| Shruti Nepali · Udgam Labs | 29.7 MB | 43.0 | 42.6 | 50.3 | 43.0 | 43.7 |
+| Ratna · Ampixa Labs | 35.1 MB int8 | 40.8 | 56.5 | 47.5 | 58.2 | 58.9 |
 
-All five frozen splits for Shrota Tiny v9 and Tiny v8.5 are measured directly on the shipped INT8 ONNX models with the browser 3-gram LM. Tiny v9 also improves 320 ms live streaming WER by 1.29 points over Tiny v8.5 and computes each 320 ms chunk in ~7.9 ms (~40× faster than real time on CPU).
+Larger models:
+
+| System | Size | OpenSLR54 | FLEURS | Common Voice 17 | IndicVoices (text-disjoint) | IndicVoices (official valid) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Shrota Large (research)** | 115M params | 11.9 | 20.6 | 24.8 | 30.5 | 29.1 |
+| IndicConformer Nepali · AI4Bharat | 137.7 MB int8 | 15.3 | 29.0 | 30.2 | 34.8 | 34.8 |
+| OmniASR CTC 1B · Meta | 1B params | 64.8 | 31.3 | 37.9 | 68.0 | 66.7 |
+| MMS-1b-all · Meta | 1B params | 55.9 | 31.2 | 53.0 | 69.1 | 71.1 |
+| Wav2Vec2 · Anish Shilpakar | 315M params | 33.7 | 47.5 | 58.8 | 79.5 | 84.2 |
+| OmniASR CTC 300M · Meta | 326M params | 74.1 | 44.0 | 56.0 | 76.2 | 77.2 |
+| Wav2Vec2 · gagan3012 | 315M params | 71.2 | 65.9 | 76.3 | 89.1 | 90.9 |
+| Whisper large-v3 · OpenAI | 1.55B params | — | 89.8 | 81.4 | — | — |
+
+Shrota Swara and Tiny v9 are measured on the shipped INT8 ONNX files. Shrota Large is a research model and is not released. Other systems run as their authors publish them, some without a language model.
 
 ## Run Locally
 

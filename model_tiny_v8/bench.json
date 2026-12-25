@@ -51,19 +51,30 @@
   },
   "others_same_normaliser": {
     "Shruti (Udgam, ~29 MB)": {
+      "OpenSLR54 test": 42.99,
       "FLEURS test": 42.59,
       "Common Voice 17 test": 50.25,
-      "IndicVoices valid (2,181-clip text-disjoint)": 43.02
+      "IndicVoices valid (2,181-clip text-disjoint)": 43.02,
+      "IndicVoices official valid (text+speaker-disjoint)": 43.65
+    },
+    "Ratna (Ampixa Labs, 35.1 MB)": {
+      "OpenSLR54 test": 40.78,
+      "FLEURS test": 56.52,
+      "Common Voice 17 test": 47.5,
+      "IndicVoices valid (2,181-clip text-disjoint)": 58.21,
+      "IndicVoices official valid (text+speaker-disjoint)": 58.89
     },
     "IndicConformer-ne int8 (much larger)": {
-      "FLEURS test": 28.99,
-      "Common Voice 17 test": 30.04,
-      "IndicVoices valid (2,181-clip text-disjoint)": 34.71
+      "OpenSLR54 test": 15.32,
+      "FLEURS test": 28.95,
+      "Common Voice 17 test": 30.16,
+      "IndicVoices valid (2,181-clip text-disjoint)": 34.75,
+      "IndicVoices official valid (text+speaker-disjoint)": 34.81
     }
   },
   "caveats": [
     "All five frozen splits were evaluated directly on the shipped int8 ONNX file (model_tiny_v8/model.int8.onnx) with the browser 3-gram LM.",
     "Numbers are strict normalized word error rate % (lower is better).",
-    "Tiny v9 beats Shruti by 8-18 WER points across all shared splits (FLEURS 32.0 vs 42.6, CV17 32.7 vs 50.3, IndicVoices 34.8 vs 43.0), cuts 320ms live streaming WER by 1.29 pts vs Tiny v8.5, and beats IndicConformer-ne int8 on IndicVoices official valid (34.5 vs 35.0)."
+    "Tiny v9 beats Shruti Nepali by 8-23 WER points on all five splits (SLR54 19.9 vs 43.0, FLEURS 32.0 vs 42.6, CV17 32.7 vs 50.3, IndicVoices 34.8 vs 43.0) and cuts 320ms live streaming WER by 1.29 pts vs Tiny v8.5."
   ]
 }
