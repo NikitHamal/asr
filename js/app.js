@@ -522,7 +522,7 @@ function sampleCard(s) {
   const scoreEl = el("div", { class: "sample-score" });
 
   const out = el("dl", {},
-    el("div", {}, el("dt", {}, el("span", { text: "Tiny output" }), badge), devaDd),
+    el("div", {}, el("dt", {}, el("span", { text: "Output" }), badge), devaDd),
     el("div", {}, el("dt", {}, romLabel), romDd),
     scoreEl,
   );
@@ -585,7 +585,7 @@ function sampleCard(s) {
     }
   });
   return el("article", { class: "pane sample" },
-    el("div", { class: "sample-top" }, el("span", { text: DATASETS[s.split] || s.split }), el("span", { class: "muted", text: `${s.dur}s` })),
+    el("div", { class: "sample-top" }, el("span", { text: DATASETS[s.split] || s.split })),
     el("m3-audio", { src: s.file, dur: s.dur, label: "sample" }),
     el("dl", {}, el("div", {}, el("dt", { text: "Reference" }), el("dd", { text: s.ref, lang: "ne" }))),
     out, run);

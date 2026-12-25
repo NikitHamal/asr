@@ -67,8 +67,8 @@ main>section.on { animation:fade var(--slow-effects); }
 .table-wrap .tiles { min-width:620px; }
 .tiles th,.tiles td { text-align:right; white-space:nowrap; }
 .tiles th:first-child,.tiles td:first-child { text-align:left; position:sticky; left:0; }
-.tiles td small { display:block; font-size:12px; line-height:16px; color:var(--on-surface-variant); }
-.tiles .na { color:var(--on-surface-variant); opacity:.7; }
+.tiles td small { display:block; font-weight:400; font-size:12px; line-height:16px; color:var(--on-surface-variant); }
+.tiles .na { color:var(--outline); }
 .tiles tr.mine td { background:var(--tint); }
 .tiles tr.mine td:first-child { font-weight:500; }
 .tiles td .tag { margin:-2px -8px -2px 0; }
@@ -86,7 +86,7 @@ main>section.on { animation:fade var(--slow-effects); }
 .sample dd.rom { font-size:13px; line-height:20px; }
 .sample-badge.live { color:var(--on-tertiary-container); }
 .sample-score { font-size:12px; line-height:16px; color:var(--on-surface-variant); }
-.sample .btn { margin-top:auto; }
+.sample .btn { margin-top:auto; align-self:flex-start; }
 .empty { font-size:13px; color:var(--on-surface-variant); }
 .foot i { font-style:normal; }
 @media (min-width:700px) {

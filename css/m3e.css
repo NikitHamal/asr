@@ -29,11 +29,11 @@
   --inverse-surface:#F4EFE7; --inverse-on-surface:#16120E; --selection:#6B4B12;
   --secondary:#F3A8B8; --on-secondary:#3A0E19; --secondary-container:#54283A; --on-secondary-container:#FBC6D1; --tint:#2D1A20;
 }
-:root[data-theme=dark][data-site=shrota] { --secondary:#F1C267; --on-secondary:#2E1D00; --secondary-container:#54390C; --on-secondary-container:#FADB9C; --tint:#2C2311; }
+:root[data-theme=dark][data-site=shrota] { --secondary:#F1C267; --on-secondary:#2E1D00; --secondary-container:#614410; --on-secondary-container:#FFE2A8; --tint:#2C2311; }
 
 *, *::before, *::after { box-sizing:border-box; }
 [hidden] { display:none!important; }
-html { background:var(--surface); -webkit-text-size-adjust:100%; scrollbar-width:thin; scrollbar-color:var(--outline-variant) transparent; }
+html { scrollbar-gutter:stable; background:var(--surface); -webkit-text-size-adjust:100%; scrollbar-width:thin; scrollbar-color:var(--outline-variant) transparent; }
 body { margin:0; background:var(--surface); color:var(--on-surface); font:400 14px/20px Poppins,system-ui,sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
 h1,h2,h3,p,ul,dl,dd,figure { margin:0; }
 ul { padding:0; list-style:none; }
@@ -82,13 +82,13 @@ main:focus { outline:none; }
 .page { width:100%; max-width:1160px; margin-inline:auto; padding:4px 12px calc(80px + env(safe-area-inset-bottom)); }
 @media (min-width:600px) { .page { padding-inline:24px; } }
 @media (min-width:840px) {
-  .app { display:grid; grid-template-columns:80px minmax(0,1fr); }
+  .app { display:grid; grid-template-columns:96px minmax(0,1fr); }
   .nav { position:sticky; top:0; height:100dvh; flex-direction:column; justify-content:flex-start; gap:28px; padding:20px 0 12px; }
   .nav .brand { flex-direction:column; gap:2px; font-size:12px; line-height:16px; }
   .tabs { position:static; flex-direction:column; height:auto; padding:0; gap:4px; background:none; width:100%; }
   .tabs a { flex:none; height:56px; }
   .tools { flex-direction:column; margin-top:auto; }
-  .page { padding:20px 24px 24px 8px; }
+  .page { padding:20px 24px 24px 0; }
 }
 
 /* ---- Buttons ---- */
