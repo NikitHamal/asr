@@ -10,14 +10,18 @@ import { Romanizer } from "./romanize.js";
 import { createShrotaConformerSession, createShrotaAedSession, preloadShrotaWasm } from "./gguf_session.js";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
-// Let ORT choose up to four threads on isolated hosts. GitHub Pages needs one.
-if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
-  ort.env.wasm.numThreads = 1;
-}
+// Use up to four threads on isolated hosts, and one thread otherwise.
+ort.env.wasm.numThreads = (globalThis.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined")
+  ? Math.min(4, globalThis.navigator?.hardwareConcurrency || 2)
+  : 1;
 ort.env.wasm.proxy = false;
 
 const MAX_SEG = 22.0; // s; offline full-context encoder splits longer audio at quietest point
 const SUB_SAMPLES = 4 * HOP_LENGTH; // 640 samples = 4 mel frames = 1 encoder frame
+const STREAM_FRAMES_PER_SEC = SAMPLE_RATE / SUB_SAMPLES; // 25 Hz encoder frame rate
+const MAX_STREAM_SEG_FRAMES = Math.round(MAX_SEG * STREAM_FRAMES_PER_SEC); // 550 frames = 22.0 s
+const MIN_STREAM_SEG_FRAMES = 75; // 3.0 s minimum speech window before silence pause split
+const STREAM_BLANK_PAUSE_FRAMES = 15; // 0.6 s consecutive CTC blank frames
 const PART_CONCURRENCY = 4;
 const STATUS_MIN_INTERVAL_MS = 100;
 const STATUS_MIN_BYTES = 1e6;
@@ -732,6 +736,7 @@ async function ensureAedSession(tier, onStatus = null, signal = null) {
         }
       }
       if (!tier.meta.aed_onnx) return null;
+      const wasmPromise = !wasmRuntimeInitialized ? prefetchWasmBinary() : null;
       const aParts = Array.isArray(tier.meta.aed_onnx) ? tier.meta.aed_onnx : [tier.meta.aed_onnx];
       const aBytes = await fetchParts(
         tier.baseUrl,
@@ -743,10 +748,29 @@ async function ensureAedSession(tier, onStatus = null, signal = null) {
       );
       if (signal?.aborted) throw createAbortError();
       if (onStatus) onStatus("Starting rescorer…");
-      tier.aedSession = await ort.InferenceSession.create(aBytes, {
-        executionProviders: ["wasm"],
-        graphOptimizationLevel: "all",
-      });
+      const wasmBinary = wasmPromise ? await wasmPromise : null;
+      if (signal?.aborted) throw createAbortError();
+      const usedPrefetchedWasm = Boolean(!wasmRuntimeInitialized && wasmBinary);
+      if (usedPrefetchedWasm) {
+        ort.env.wasm.wasmBinary = wasmBinary;
+      }
+      try {
+        tier.aedSession = await ort.InferenceSession.create(aBytes, {
+          executionProviders: ["wasm"],
+          graphOptimizationLevel: "all",
+        });
+        wasmRuntimeInitialized = true;
+        wasmBinaryPromise = null;
+      } finally {
+        if (usedPrefetchedWasm) {
+          ort.env.wasm.wasmBinary = undefined;
+        }
+      }
+      if (signal?.aborted) {
+        await tier.aedSession.release();
+        tier.aedSession = null;
+        throw createAbortError();
+      }
       tier.aedError = null;
       return tier.aedSession;
     } catch (e) {
@@ -809,8 +833,25 @@ async function rescoreWithAed(tier, encHidden, hyps, lambdaAed = 0.35) {
         ysMask[off + 1 + j] = 1.0;
       }
     }
+    let encTensor;
+    if (encHidden instanceof ort.Tensor) {
+      encTensor = encHidden;
+    } else {
+      if (
+        !encHidden.data ||
+        (!ArrayBuffer.isView(encHidden.data) && !Array.isArray(encHidden.data)) ||
+        !Array.isArray(encHidden.dims) ||
+        encHidden.dims.length === 0
+      ) {
+        throw new Error('Invalid enc_hidden tensor for ONNX AED rescorer: expected { data, dims }');
+      }
+      const encData = encHidden.data instanceof Float32Array
+        ? encHidden.data
+        : new Float32Array(encHidden.data);
+      encTensor = new ort.Tensor("float32", encData, encHidden.dims);
+    }
     const out = await tier.aedSession.run({
-      enc_hidden: encHidden,
+      enc_hidden: encTensor,
       ys_in: new ort.Tensor("int64", ysIn, [N, S]),
       ys_mask: new ort.Tensor("float32", ysMask, [N, S]),
     });
@@ -1025,6 +1066,95 @@ function concatAll(chunks, totalSamples) {
   return out;
 }
 
+async function rescoreStreamSegment(st, seg, { signal = null, onStatus = null } = {}) {
+  const T = seg.frames;
+  if (!T) return { text: "", usedLM: false, usedAed: false, ms: 0 };
+  const t0 = performance.now();
+  const loads = [];
+  if (!st.tier.lm && !st.tier.lmError) loads.push(ensureLM(st.tier, { onStatus, signal }));
+  if ((st.tier.meta?.aed_gguf || st.tier.meta?.aed_onnx) && !st.tier.aedGgufSession && !st.tier.aedSession && !st.tier.aedError) {
+    loads.push(ensureAedSession(st.tier, onStatus, signal));
+  }
+  if (loads.length) {
+    await Promise.all(loads);
+    if (signal?.aborted) throw createAbortError();
+  }
+  const useLM = Boolean(st.tier.lm);
+  const useAed = Boolean(useLM && (st.tier.aedGgufSession || st.tier.aedSession) && seg.encHiddenChunks.length > 0 && seg.dModel > 0);
+  const alpha = st.tier.meta.alpha ?? 0.25;
+  const beta = st.tier.meta.beta ?? 2.0;
+  const aedLambda = st.tier.meta?.aed_lambda ?? 0.35;
+  const aedNbest = st.tier.meta?.aed_nbest ?? 8;
+  const fullLp = concatAll(seg.lpChunks, T * st.tier.V);
+  seg.lpChunks = [];
+  let encData = null;
+  if (useAed) {
+    encData = concatAll(seg.encHiddenChunks, T * seg.dModel);
+  }
+  seg.encHiddenChunks = [];
+  let text = "";
+  if (useAed && encData) {
+    const encHidden = { data: encData, dims: [1, T, seg.dModel] };
+    const hyps = beamSearchNBest(fullLp, T, st.tier.V, st.tier.pieces, st.tier.lm, { alpha, beta, nbest: aedNbest });
+    text = await rescoreWithAed(st.tier, encHidden, hyps, aedLambda);
+  } else if (useLM) {
+    text = beamSearch(fullLp, T, st.tier.V, st.tier.pieces, st.tier.lm, { alpha, beta });
+  } else {
+    text = greedy(fullLp, T, st.tier.V, st.tier.pieces, { postprocess: true });
+  }
+  return { text, usedLM: useLM, usedAed: Boolean(useAed && encData), ms: performance.now() - t0 };
+}
+
+async function sealStreamSegment(st) {
+  if (st.streamTotalFrames <= 0) return;
+  if (st.streamRescorePromise) {
+    await st.streamRescorePromise;
+  }
+  const seg = {
+    lpChunks: st.streamLpChunks,
+    encHiddenChunks: st.streamEncHiddenChunks,
+    frames: st.streamTotalFrames,
+    dModel: st.streamEncDModel,
+  };
+  st.streamLpChunks = [];
+  st.streamEncHiddenChunks = [];
+  st.streamTotalFrames = 0;
+  st.streamBlankRun = 0;
+  st.streamHasSpeech = false;
+  st.streamPendingFrames = seg.frames;
+  const retainedNow = st.streamTotalFrames + st.streamPendingFrames;
+  if (retainedNow > st.streamPeakFrames) st.streamPeakFrames = retainedNow;
+
+  let promise;
+  promise = (async () => {
+    // Yield cleanly so incoming AudioWorklet chunks can enqueue without blocking.
+    await new Promise((r) => setTimeout(r, 0));
+    if (st.skipStreamRescore) {
+      seg.lpChunks = [];
+      seg.encHiddenChunks = [];
+      st.streamPendingFrames = 0;
+      return;
+    }
+    try {
+      const res = await rescoreStreamSegment(st, seg);
+      if (res.text) st.streamCommittedTexts.push(res.text);
+      st.streamRescoreMs += res.ms;
+      st.streamRescoreUsedLM = st.streamRescoreUsedLM || res.usedLM;
+      st.streamRescoreUsedAed = st.streamRescoreUsedAed || res.usedAed;
+      st.streamSegmentsRescored += 1;
+    } catch (err) {
+      console.warn("Streaming segment rescore error:", err);
+      st.streamRescoreError = st.streamRescoreError || String(err?.message || err);
+    } finally {
+      seg.lpChunks = [];
+      seg.encHiddenChunks = [];
+      st.streamPendingFrames = 0;
+      if (st.streamRescorePromise === promise) st.streamRescorePromise = null;
+    }
+  })();
+  st.streamRescorePromise = promise;
+}
+
 async function processStatefulChunk(st, pcm, isFinal) {
   let seg = pcm;
   if (isFinal && seg.length > 0) {
@@ -1044,10 +1174,12 @@ async function processStatefulChunk(st, pcm, isFinal) {
   const melInput = usable === frames ? data : data.subarray(0, usable * N_MELS);
   let lp;
   let T;
+  let encHidden = null;
   if (st.tier.ggufSession) {
     const res = st.tier.ggufSession.streamStep(melInput, usable);
     lp = res.lp;
     T = res.T;
+    encHidden = res.encHidden ?? null;
   } else {
     const feeds = {
       feats: new ort.Tensor("float32", melInput, [1, usable, N_MELS]),
@@ -1064,8 +1196,10 @@ async function processStatefulChunk(st, pcm, isFinal) {
     };
     lp = out.logp.data;
     T = out.logp.dims[1];
+    encHidden = out.enc_hidden ?? null;
   }
   const V = st.tier.V;
+  const argmaxIds = st.retainStreamTensors && T > 0 ? new Int32Array(T) : null;
   for (let t = 0; t < T; t++) {
     let bi = 0;
     let bv = -Infinity;
@@ -1076,8 +1210,57 @@ async function processStatefulChunk(st, pcm, isFinal) {
         bi = v;
       }
     }
+    if (argmaxIds) argmaxIds[t] = bi;
     if (bi !== st.prevTok && bi !== 0) st.emittedIds.push(bi);
     st.prevTok = bi;
+  }
+  if (st.retainStreamTensors && T > 0) {
+    const hasEnc = Boolean(encHidden && encHidden.data);
+    const encDModel = hasEnc
+      ? (encHidden.dims?.[2] || st.tier.ggufSession?.dModel || st.tier.streamCfg?.d_model || st.streamEncDModel)
+      : st.streamEncDModel;
+    if (hasEnc && encDModel) st.streamEncDModel = encDModel;
+    let offset = 0;
+    while (offset < T) {
+      const room = MAX_STREAM_SEG_FRAMES - st.streamTotalFrames;
+      if (room <= 0) {
+        await sealStreamSegment(st);
+        continue;
+      }
+      const take = Math.min(T - offset, room);
+      const fullSlice = offset === 0 && take === T;
+      const lpCopy = fullSlice
+        ? (lp.slice ? lp.slice() : new Float32Array(lp))
+        : (lp.slice ? lp.slice(offset * V, (offset + take) * V) : Float32Array.from(lp.subarray(offset * V, (offset + take) * V)));
+      st.streamLpChunks.push(lpCopy);
+      if (hasEnc && encDModel > 0) {
+        const encData = encHidden.data;
+        const encCopy = fullSlice
+          ? (encData.slice ? encData.slice() : new Float32Array(encData))
+          : (encData.slice ? encData.slice(offset * encDModel, (offset + take) * encDModel) : Float32Array.from(encData.subarray(offset * encDModel, (offset + take) * encDModel)));
+        st.streamEncHiddenChunks.push(encCopy);
+      }
+      st.streamTotalFrames += take;
+      const retainedNow = st.streamTotalFrames + st.streamPendingFrames;
+      if (retainedNow > st.streamPeakFrames) st.streamPeakFrames = retainedNow;
+      for (let t = offset; t < offset + take; t++) {
+        if (argmaxIds[t] === 0) {
+          st.streamBlankRun++;
+        } else {
+          st.streamBlankRun = 0;
+          st.streamHasSpeech = true;
+        }
+      }
+      offset += take;
+      const hitMaxCap = st.streamTotalFrames >= MAX_STREAM_SEG_FRAMES;
+      const hitSilencePause =
+        st.streamHasSpeech &&
+        st.streamTotalFrames >= MIN_STREAM_SEG_FRAMES &&
+        st.streamBlankRun >= STREAM_BLANK_PAUSE_FRAMES;
+      if (hitMaxCap || hitSilencePause) {
+        await sealStreamSegment(st);
+      }
+    }
   }
 
   const chunkMs = performance.now() - t0;
@@ -1224,7 +1407,7 @@ function enqueueAudioChunk(st, pcm, finalChunk = false) {
   drainQueue(st);
 }
 
-async function startStream({ id, tierKey, useStreaming = true, livePreview = true, whisperBoost = false }, port) {
+async function startStream({ id, tierKey, useStreaming = true, livePreview = true, whisperBoost = false, retainStreamTensors = false }, port) {
   const tier = tiers.get(tierKey);
   if (!tier) throw new Error(`Tier ${tierKey} is not loaded`);
   if (activeStream) throw new Error("Recording already active");
@@ -1243,6 +1426,7 @@ async function startStream({ id, tierKey, useStreaming = true, livePreview = tru
     stateful,
     recordOnly,
     whisperBoost: Boolean(whisperBoost),
+    retainStreamTensors: Boolean(retainStreamTensors),
     // Only the live captions hear this gain. The recording stays untouched for the final transcript.
     agc: new StreamingWhisperAGC({ enabled: Boolean(whisperBoost) }),
     prepared: recordOnly ? { parts: [], samples: 0, ms: 0, failed: false } : null,
@@ -1270,6 +1454,22 @@ async function startStream({ id, tierKey, useStreaming = true, livePreview = tru
     caches: stateful && !tier.ggufSession ? initStreamCaches(tier.streamCfg) : null,
     emittedIds: [],
     prevTok: 0,
+    streamLpChunks: [],
+    streamEncHiddenChunks: [],
+    streamTotalFrames: 0,
+    streamEncDModel: 0,
+    streamBlankRun: 0,
+    streamHasSpeech: false,
+    streamCommittedTexts: [],
+    streamRescorePromise: null,
+    streamRescoreMs: 0,
+    streamRescoreUsedLM: false,
+    streamRescoreUsedAed: false,
+    streamSegmentsRescored: 0,
+    streamRescoreError: null,
+    streamPendingFrames: 0,
+    streamPeakFrames: 0,
+    skipStreamRescore: false,
   };
   if (port) {
     port.onmessage = (e) => {
@@ -1286,6 +1486,9 @@ async function stopStream({ id = null, mode = "beam", finalize = true, waitFlush
   if (!st) return { result: null, pcm: new Float32Array(0), stats: null };
   if (st.stopping) throw new Error("Recording already stopping");
   st.stopping = true;
+  if (finalize || mode !== "beam") {
+    st.skipStreamRescore = true;
+  }
   if (!st.audioPort && !st.finalReceived) enqueueAudioChunk(st, new Float32Array(0), true);
   if (!st.finalReceived) {
     await new Promise((resolve) => {
@@ -1304,6 +1507,9 @@ async function stopStream({ id = null, mode = "beam", finalize = true, waitFlush
   while (st.evalRunning) {
     await new Promise((r) => setTimeout(r, 15));
   }
+  if (st.streamRescorePromise) {
+    await st.streamRescorePromise;
+  }
 
   if (st.audioPort) {
     st.audioPort.onmessage = null;
@@ -1315,22 +1521,60 @@ async function stopStream({ id = null, mode = "beam", finalize = true, waitFlush
   if (st.inferenceError && !finalize) throw new Error(st.inferenceError);
 
   const recorded = concatAll(st.recorded, st.totalSamples);
+  st.recorded = [];
   const fullWave = finalize ? enhanceWave(recorded, { enabled: st.whisperBoost }).pcm : recorded;
   const lats = st.chunkLatenciesMs;
-  const stats = {
-    inferenceError: st.inferenceError,
-    chunks: lats.length,
-    avgChunkMs: lats.length ? lats.reduce((a, b) => a + b, 0) / lats.length : 0,
-    maxChunkMs: lats.length ? Math.max(...lats) : 0,
-    droppedFrames: st.droppedFrames,
-    streamingMode: st.recordOnly ? "record-only" : st.stateful ? "stateful" : "sliding-window",
-  };
-
   let result = null;
   if (fullWave.length >= SAMPLE_RATE * 0.4) {
     if (finalize) {
+      st.streamLpChunks = [];
+      st.streamEncHiddenChunks = [];
+      st.streamTotalFrames = 0;
+      result = await transcribeTier(st.tier, fullWave, { mode }, (text) => postStatus(id, text), signal, st.prepared);
+    } else if (mode === "beam" && st.stateful && st.retainStreamTensors && (st.streamTotalFrames > 0 || st.streamCommittedTexts.length > 0)) {
+      let tailText = "";
+      let tailUsedLM = false;
+      let tailUsedAed = false;
+      let tailMs = 0;
+      if (st.streamTotalFrames > 0) {
+        const tailSeg = {
+          lpChunks: st.streamLpChunks,
+          encHiddenChunks: st.streamEncHiddenChunks,
+          frames: st.streamTotalFrames,
+          dModel: st.streamEncDModel,
+        };
+        st.streamLpChunks = [];
+        st.streamEncHiddenChunks = [];
+        st.streamTotalFrames = 0;
+        const tailRes = await rescoreStreamSegment(st, tailSeg, {
+          signal,
+          onStatus: (text) => postStatus(id, text),
+        });
+        tailText = tailRes.text;
+        tailUsedLM = tailRes.usedLM;
+        tailUsedAed = tailRes.usedAed;
+        tailMs = tailRes.ms;
+        st.streamSegmentsRescored += 1;
+      }
+      const useLM = st.streamRescoreUsedLM || tailUsedLM;
+      const useAed = st.streamRescoreUsedAed || tailUsedAed;
+      const parts = [...st.streamCommittedTexts];
+      if (tailText) parts.push(tailText);
+      const deva = parts.join(" ").replace(/\s+/g, " ").trim();
+      result = {
+        devanagari: deva,
+        romanized: { standard: rom.standard.text(deva), casual: rom.casual.text(deva) },
+        ms: lats.reduce((a, b) => a + b, 0) + st.streamRescoreMs + tailMs,
+        audioSec: fullWave.length / SAMPLE_RATE,
+        mode: useAed ? "beam+LM+rescorer" : (useLM ? "beam+LM" : "streaming-greedy"),
+        lmError: st.tier.lmError ? String(st.tier.lmError.message || st.tier.lmError) : null,
+      };
+    } else if (mode === "beam" && st.stateful && !st.retainStreamTensors) {
       result = await transcribeTier(st.tier, fullWave, { mode }, (text) => postStatus(id, text), signal, st.prepared);
     } else {
+      st.streamLpChunks = [];
+      st.streamEncHiddenChunks = [];
+      st.streamTotalFrames = 0;
       const deva = st.lastDeva || "";
       result = {
         devanagari: deva,
@@ -1341,7 +1585,21 @@ async function stopStream({ id = null, mode = "beam", finalize = true, waitFlush
         lmError: st.tier.lmError ? String(st.tier.lmError.message || st.tier.lmError) : null,
       };
     }
+  } else {
+    st.streamLpChunks = [];
+    st.streamEncHiddenChunks = [];
+    st.streamTotalFrames = 0;
   }
+  const stats = {
+    inferenceError: st.inferenceError,
+    chunks: lats.length,
+    avgChunkMs: lats.length ? lats.reduce((a, b) => a + b, 0) / lats.length : 0,
+    maxChunkMs: lats.length ? Math.max(...lats) : 0,
+    droppedFrames: st.droppedFrames,
+    streamingMode: st.recordOnly ? "record-only" : st.stateful ? "stateful" : "sliding-window",
+    peakStreamFrames: st.streamPeakFrames,
+    streamSegmentsRescored: st.streamSegmentsRescored,
+  };
   return { result, pcm: fullWave, stats };
 }
 

@@ -68,18 +68,24 @@
   /* <m3-audio src dur label>: play, seek, time. One plays at a time. */
   var current = null;
   class Player extends HTMLElement {
-    static get observedAttributes() { return ["src", "dur"]; }
+    static get observedAttributes() { return ["src", "dur", "label"]; }
     connectedCallback() {
       if (this._btn) return;
       this._btn = document.createElement("button"); this._btn.type = "button"; this._btn.className = "icon-btn tonal"; this._btn.innerHTML = '<span class="ms i-play_arrow" aria-hidden="true"></span>';
       var box = document.createElement("div"); box.className = "seek";
       this._wave = document.createElement("m3-wave"); this._wave.setAttribute("seek", "");
-      this._in = document.createElement("input"); this._in.type = "range"; this._in.min = 0; this._in.max = 1000; this._in.value = 0; this._in.setAttribute("aria-label", "Audio position");
+      this._in = document.createElement("input"); this._in.type = "range"; this._in.min = 0; this._in.max = 1000; this._in.step = 50; this._in.value = 0; this._in.setAttribute("aria-label", "Audio position");
       box.append(this._wave, this._in);
       this._time = document.createElement("span"); this._time.className = "time";
       this.append(this._btn, box, this._time);
       this._btn.onclick = () => this.toggle();
-      this._in.oninput = () => { this._drag = true; this._wave.value = this._in.value / 1000; };
+      this._in.oninput = () => {
+        this._drag = true;
+        var f = this._in.value / 1000, d = this.length_, t = f * d;
+        this._wave.value = f;
+        this._time.textContent = clock(t) + " / " + clock(d);
+        this._in.setAttribute("aria-valuetext", clock(t) + " of " + clock(d));
+      };
       this._in.onchange = () => { this._drag = false; this.seek(this._in.value / 1000); };
       this.sync();
     }
@@ -102,11 +108,17 @@
     sync() {
       if (!this._btn) return;
       var a = this._a, on = !!a && !a.paused && !a.ended, d = this.length_, t = a ? (a.ended ? 0 : a.currentTime) : 0;
+      var lbl = (this.getAttribute("label") || "").trim();
+      var step = d > 0 ? Math.min(1000, Math.max(50, Math.ceil(1000 / d))) : 50;
       this._btn.firstElementChild.className = "ms " + (on ? "i-pause" : "i-play_arrow"); this._btn.classList.toggle("on", on);
-      this._btn.setAttribute("aria-label", (on ? "Pause " : "Play ") + (this.getAttribute("label") || "audio"));
+      this._btn.setAttribute("aria-label", (on ? "Pause " : "Play ") + (lbl || "audio"));
+      this._in.setAttribute("aria-label", lbl ? lbl + " audio position" : "Audio position");
+      this._in.step = String(step);
       this._wave.playing = on;
-      if (!this._drag) { this._wave.value = d ? t / d : 0; this._in.value = d ? t / d * 1000 : 0; }
-      this._time.textContent = on || t ? clock(t) + " / " + clock(d) : clock(d);
+      var curT = this._drag ? (this._in.value / 1000) * d : t;
+      if (!this._drag) { this._wave.value = d ? t / d : 0; this._in.value = d ? Math.round(t / d * 1000) : 0; }
+      this._in.setAttribute("aria-valuetext", clock(curT) + " of " + clock(d));
+      this._time.textContent = on || t || this._drag ? clock(curT) + " / " + clock(d) : clock(d);
     }
   }
   customElements.define("m3-audio", Player);

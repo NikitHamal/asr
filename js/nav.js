@@ -13,6 +13,11 @@
     var a = e.target.closest && e.target.closest("a[href^='#']");
     if (!a) return;
     e.preventDefault();
+    if (a.classList.contains("skip")) {
+      var target = document.getElementById("top");
+      if (target && typeof target.focus === "function") target.focus();
+      return;
+    }
     if (location.hash !== a.getAttribute("href")) history.pushState(null, "", a.getAttribute("href"));
     go(); scrollTo(0, 0);
   });
