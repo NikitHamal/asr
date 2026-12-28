@@ -643,6 +643,7 @@ function renderBench() {
           : el("td", { class: v == null ? "na" : "", text: v == null ? "n/a" : v.toFixed(1) });
       }))));
   $("#table").replaceChildren(head, body);
+  syncTableScroll();
   $("#method").textContent = d.methodology;
   $("#caveat").textContent = `${d.baseline_status} ${d.iv_note}`;
 }
@@ -761,6 +762,9 @@ $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   if (!text || !state.last?.devanagari) return toast("Nothing to copy yet.");
   try { await navigator.clipboard.writeText(text); toast("Copied."); } catch { toast("Couldn't access the clipboard. Select the text instead."); }
 }));
+const tableWrap = $(".table-wrap");
+const syncTableScroll = () => tableWrap?.classList.toggle("scrolled", tableWrap.scrollLeft > 0);
+tableWrap?.addEventListener("scroll", syncTableScroll, { passive: true });
 $$("#familySeg button").forEach((b) => b.addEventListener("click", () => {
   state.family = b.dataset.family;
   setPressed($$("#familySeg button"), (x) => x === b);

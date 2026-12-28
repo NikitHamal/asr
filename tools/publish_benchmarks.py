@@ -2,12 +2,14 @@
 """Unified benchmark publisher for NikitHamal/asr.
 
 Reads raw evaluator JSON outputs (a unified --source bundle, or overrides from
---tiny-eval, --large-eval, and --split-manifest), validates all generated
+--tiny-eval, --swara-eval, --large-eval, --tiny-streaming-eval,
+--swara-streaming-eval, and --split-manifest), validates all generated
 artifacts against schemas/shrota-benchmarks.v1.schema.json and
 tools/manifest_v1.py, and atomically writes:
   - benchmarks.json
   - model_tiny_v8/bench.json
-  - tiers.json (updating manifest_v1.models[*].metrics.{wer,wer_all,cer})
+  - model_swara/bench.json (when swara section is present)
+  - tiers.json (updating manifest_v1.models[*].metrics.{wer,wer_all,cer} and latency.rtf)
 
 Usage:
   python3 tools/publish_benchmarks.py --source data/benchmark_source.json --repo-dir .
@@ -40,6 +42,7 @@ EXAM_TO_SPLIT = {
     "iv_text": "test_ivv",
     "iv_official": "test_ivvalid",
 }
+SPLIT_TO_EXAM = {sp: ex for ex, sp in EXAM_TO_SPLIT.items()}
 SPLIT_TO_BENCH_LABEL = {
     "test_slr54": "OpenSLR54 test",
     "test_fleurs": "FLEURS test",
@@ -158,6 +161,7 @@ def validate_benchmarks_doc(doc: Any) -> list[str]:
             allowed_sys = {
                 "id", "name", "family", "mine", "size", "detail",
                 "decoder", "availability", "evidence", "metrics",
+                "streaming_320ms",
             }
             extra = set(sys_e.keys()) - allowed_sys
             if extra:
@@ -184,6 +188,24 @@ def validate_benchmarks_doc(doc: Any) -> list[str]:
                 for mk, mv in met.items():
                     if mv is not None and (not _is_num(mv) or mv < 0 or mv > 200):
                         errors.append(f"{pfx}.metrics.{mk} must be number in [0, 200] or null")
+            st = sys_e.get("streaming_320ms")
+            if st is not None:
+                if not isinstance(st, dict) or not st:
+                    errors.append(f"{pfx}.streaming_320ms must be a non-empty object")
+                else:
+                    for sp_name, sp_rec in st.items():
+                        if not isinstance(sp_rec, dict):
+                            errors.append(f"{pfx}.streaming_320ms.{sp_name} must be an object")
+                            continue
+                        for rk in ("streaming_greedy_wer", "streaming_beam_lm_wer", "avgChunkMs", "maxChunkMs", "rtf"):
+                            rv = sp_rec.get(rk)
+                            if not _is_num(rv) or rv < 0:
+                                errors.append(f"{pfx}.streaming_320ms.{sp_name}.{rk} must be a non-negative number")
+                            elif rk.endswith("_wer") and rv > 200:
+                                errors.append(f"{pfx}.streaming_320ms.{sp_name}.{rk} must be <= 200")
+                        aed_v = sp_rec.get("streaming_beam_lm_aed_wer")
+                        if aed_v is not None and (not _is_num(aed_v) or aed_v < 0 or aed_v > 200):
+                            errors.append(f"{pfx}.streaming_320ms.{sp_name}.streaming_beam_lm_aed_wer must be in [0, 200] or null")
 
     return errors
 
@@ -234,6 +256,76 @@ def _merge_tiny_eval(source: dict, tiny_eval: dict) -> dict:
     return merged
 
 
+def _merge_swara_eval(source: dict, swara_eval: dict) -> dict:
+    merged = copy.deepcopy(source)
+    splits = swara_eval.get("splits") if isinstance(swara_eval.get("splits"), dict) else swara_eval
+    target_splits = merged.setdefault("swara", {}).setdefault("splits", {})
+    for sp, rec in splits.items():
+        if not isinstance(rec, dict):
+            continue
+        prev = target_splits.get(sp, {})
+        updated = dict(prev)
+        for k in ("n", "greedy", "beam_lm", "beam_lm_aed"):
+            if k in rec:
+                updated[k] = rec[k]
+        target_splits[sp] = updated
+    return merged
+
+
+def _merge_streaming_eval(source: dict, section_key: str, streaming_eval: dict) -> dict:
+    """Merge eval_streaming_320ms.mjs JSON output into source[section_key]['streaming_320ms']."""
+    merged = copy.deepcopy(source)
+    splits = streaming_eval.get("splits") if isinstance(streaming_eval.get("splits"), dict) else streaming_eval
+    target = merged.setdefault(section_key, {}).setdefault("streaming_320ms", {})
+    for sp, rec in splits.items():
+        if not isinstance(rec, dict):
+            continue
+        exam_id = SPLIT_TO_EXAM.get(sp, sp)
+        if exam_id not in EXAM_TO_SPLIT:
+            continue
+        entry: dict[str, Any] = {
+            "streaming_greedy_wer": _round2(rec.get("streaming_greedy_wer")),
+            "streaming_beam_lm_wer": _round2(rec.get("streaming_beam_lm_wer")),
+            "avgChunkMs": _round2(rec.get("avgChunkMs")),
+            "maxChunkMs": _round2(rec.get("maxChunkMs")),
+            "rtf": _round2(rec.get("rtf")),
+        }
+        if rec.get("streaming_beam_lm_aed_wer") is not None:
+            entry["streaming_beam_lm_aed_wer"] = _round2(rec.get("streaming_beam_lm_aed_wer"))
+        target[exam_id] = entry
+    return merged
+
+
+def _format_streaming_320ms(raw: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not isinstance(raw, dict) or not raw:
+        return None
+    out: dict[str, Any] = {}
+    for key, rec in raw.items():
+        if not isinstance(rec, dict):
+            continue
+        exam_id = SPLIT_TO_EXAM.get(key, key)
+        entry: dict[str, Any] = {
+            "streaming_greedy_wer": _round2(rec.get("streaming_greedy_wer")),
+            "streaming_beam_lm_wer": _round2(rec.get("streaming_beam_lm_wer")),
+            "avgChunkMs": _round2(rec.get("avgChunkMs")),
+            "maxChunkMs": _round2(rec.get("maxChunkMs")),
+            "rtf": _round2(rec.get("rtf")),
+        }
+        if rec.get("streaming_beam_lm_aed_wer") is not None:
+            entry["streaming_beam_lm_aed_wer"] = _round2(rec.get("streaming_beam_lm_aed_wer"))
+        out[exam_id] = entry
+    return out or None
+
+
+def _mean_streaming_rtf(streaming_map: dict[str, Any] | None) -> float | None:
+    if not isinstance(streaming_map, dict):
+        return None
+    rtfs = [float(rec["rtf"]) for rec in streaming_map.values() if isinstance(rec, dict) and _is_num(rec.get("rtf"))]
+    if not rtfs:
+        return None
+    return _round2(sum(rtfs) / len(rtfs))
+
+
 def _merge_large_eval(source: dict, large_eval: dict) -> dict:
     merged = copy.deepcopy(source)
     target_splits = merged.setdefault("large", {}).setdefault("splits", {})
@@ -257,8 +349,8 @@ def build_artifacts(
     existing_tiers: dict[str, Any],
     split_manifest: dict[str, Any] | None = None,
     split_manifest_sha256: str | None = None,
-) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """Build (benchmarks_doc, tiny_bench_doc, tiers_doc) from one source run."""
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any] | None]:
+    """Build (benchmarks_doc, tiny_bench_doc, tiers_doc, swara_bench_doc) from one source run."""
     tiny_src = source["tiny_v8"]
     tiny_splits = tiny_src["splits"]
     large_src = source["large"]
@@ -267,6 +359,8 @@ def build_artifacts(
     for comp in competitors:
         if comp.get("family") not in VALID_FAMILIES:
             raise ValueError(f"{comp.get('id')}: family must be one of {VALID_FAMILIES}, or the row is never published")
+
+    tiny_streaming = _format_streaming_320ms(tiny_src.get("streaming_320ms"))
 
     # 1. Build model_tiny_v8/bench.json
     bench_tests: dict[str, dict[str, Any]] = {}
@@ -317,6 +411,40 @@ def build_artifacts(
         "others_same_normaliser": others_block,
         "caveats": list(tiny_src.get("caveats") or []),
     }
+    if tiny_streaming is not None:
+        tiny_bench_doc["streaming_320ms"] = tiny_streaming
+
+    # 1b. Build model_swara/bench.json (when swara section is present)
+    swara_src = source.get("swara")
+    swara_streaming = _format_streaming_320ms(swara_src.get("streaming_320ms")) if swara_src else None
+    swara_bench_doc: dict[str, Any] | None = None
+    if swara_src:
+        swara_tests: dict[str, dict[str, Any]] = {}
+        for exam_id, sp_name in EXAM_TO_SPLIT.items():
+            rec = swara_src["splits"].get(sp_name)
+            if not rec:
+                continue
+            label = rec.get("label") or SPLIT_TO_BENCH_LABEL[sp_name]
+            gr = rec.get("greedy") or {}
+            blm = rec.get("beam_lm") or {}
+            aed = rec.get("beam_lm_aed") or {}
+            swara_tests[label] = {
+                "split": sp_name,
+                "exam_id": exam_id,
+                "n": rec.get("n"),
+                "greedy_wer": _round2(gr.get("wer")),
+                "beam_lm_wer": _round2(blm.get("wer")),
+                "beam_lm_aed_wer": _round2(aed.get("wer")),
+                "beam_lm_aed_cer": _round2(aed.get("cer")),
+            }
+        swara_bench_doc = {
+            "model": swara_src["model"],
+            "checkpoint": swara_src["checkpoint"],
+            "decoder": swara_src["decoder"],
+            "tests": swara_tests,
+        }
+        if swara_streaming is not None:
+            swara_bench_doc["streaming_320ms"] = swara_streaming
 
     # 2. Build benchmarks.json
     tiny_metrics = {
@@ -329,9 +457,8 @@ def build_artifacts(
     }
 
     systems: list[dict[str, Any]] = []
-    swara_src = source.get("swara")
     if swara_src:
-        systems.append({
+        swara_sys: dict[str, Any] = {
             "id": "shrota_swara",
             "name": swara_src["name"],
             "family": "tiny",
@@ -345,21 +472,26 @@ def build_artifacts(
                 exam_id: _round1(_pick_headline_wer(swara_src["splits"].get(sp_name)))
                 for exam_id, sp_name in EXAM_TO_SPLIT.items()
             },
-        })
-    systems.append(
-        {
-            "id": "shrota_tiny_v8",
-            "name": tiny_src.get("name", "Shrota Tiny v8"),
-            "family": "tiny",
-            "mine": True,
-            "size": "31.1 MB int8",
-            "detail": "27.65M-parameter streaming Conformer-CTC · 320 ms chunks · 14L k=31",
-            "decoder": "Beam + word LM",
-            "availability": "Run in your browser",
-            "evidence": "model_tiny_v8/bench.json",
-            "metrics": tiny_metrics,
         }
-    )
+        if swara_streaming is not None:
+            swara_sys["streaming_320ms"] = swara_streaming
+        systems.append(swara_sys)
+
+    tiny_sys: dict[str, Any] = {
+        "id": "shrota_tiny_v8",
+        "name": tiny_src.get("name", "Shrota Tiny v8"),
+        "family": "tiny",
+        "mine": True,
+        "size": "31.1 MB int8",
+        "detail": "27.65M-parameter streaming Conformer-CTC · 320 ms chunks · 14L k=31",
+        "decoder": "Beam + word LM",
+        "availability": "Run in your browser",
+        "evidence": "model_tiny_v8/bench.json",
+        "metrics": tiny_metrics,
+    }
+    if tiny_streaming is not None:
+        tiny_sys["streaming_320ms"] = tiny_streaming
+    systems.append(tiny_sys)
 
     for comp in competitors:
         if comp["family"] in ("tiny", "both"):
@@ -429,7 +561,7 @@ def build_artifacts(
             "splits": sm_splits,
         }
 
-    # 3. Update tiers.json metrics block
+    # 3. Update tiers.json metrics and latency blocks
     tiers_doc = copy.deepcopy(existing_tiers)
     tiny_beam_wers = [
         float(rec["beam_lm"]["wer"])
@@ -466,14 +598,21 @@ def build_artifacts(
             "cer": _round2(sum(large_cers) / len(large_cers)) if large_cers else None,
         },
     }
+    rtf_by_model = {
+        "model_tiny_v8": _mean_streaming_rtf(tiny_streaming),
+        "model_swara": _mean_streaming_rtf(swara_streaming),
+    }
 
     for model_entry in tiers_doc.get("manifest_v1", {}).get("models", []):
         mid = model_entry.get("id")
         if mid in metrics_by_model:
             met = model_entry.setdefault("metrics", {})
             met.update(metrics_by_model[mid])
+        if mid in rtf_by_model and rtf_by_model[mid] is not None:
+            lat = model_entry.setdefault("latency", {})
+            lat["rtf"] = rtf_by_model[mid]
 
-    return benchmarks_doc, tiny_bench_doc, tiers_doc
+    return benchmarks_doc, tiny_bench_doc, tiers_doc, swara_bench_doc
 
 
 def _write_atomic_all(targets: list[tuple[Path, str]]) -> None:
@@ -499,7 +638,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--source", type=Path, required=True, help="Path to unified benchmark source JSON.")
     ap.add_argument("--repo-dir", type=Path, default=Path("."), help="Path to asr repository root.")
     ap.add_argument("--tiny-eval", type=Path, default=None, help="Optional raw eval_tiny.py JSON output to merge.")
+    ap.add_argument("--swara-eval", type=Path, default=None, help="Optional raw Swara eval JSON output to merge.")
     ap.add_argument("--large-eval", type=Path, default=None, help="Optional raw eval_large.py results.json to merge.")
+    ap.add_argument(
+        "--tiny-streaming-eval",
+        type=Path,
+        default=None,
+        help="Optional eval_streaming_320ms.mjs JSON output to merge for model_tiny_v8.",
+    )
+    ap.add_argument(
+        "--swara-streaming-eval",
+        type=Path,
+        default=None,
+        help="Optional eval_streaming_320ms.mjs JSON output to merge for model_swara.",
+    )
     ap.add_argument("--split-manifest", type=Path, default=None, help="Optional split_manifest.json from build_tests.py.")
     ap.add_argument("--check", action="store_true", help="Verify committed files match generated output without writing.")
     return ap.parse_args(argv)
@@ -512,8 +664,18 @@ def main(argv: list[str] | None = None) -> int:
     source = json.loads(args.source.read_text(encoding="utf-8"))
     if args.tiny_eval is not None:
         source = _merge_tiny_eval(source, json.loads(args.tiny_eval.read_text(encoding="utf-8")))
+    if args.swara_eval is not None:
+        source = _merge_swara_eval(source, json.loads(args.swara_eval.read_text(encoding="utf-8")))
     if args.large_eval is not None:
         source = _merge_large_eval(source, json.loads(args.large_eval.read_text(encoding="utf-8")))
+    if args.tiny_streaming_eval is not None:
+        source = _merge_streaming_eval(
+            source, "tiny_v8", json.loads(args.tiny_streaming_eval.read_text(encoding="utf-8"))
+        )
+    if args.swara_streaming_eval is not None:
+        source = _merge_streaming_eval(
+            source, "swara", json.loads(args.swara_streaming_eval.read_text(encoding="utf-8"))
+        )
 
     split_manifest = None
     split_manifest_sha256 = None
@@ -525,7 +687,7 @@ def main(argv: list[str] | None = None) -> int:
     tiers_path = repo_dir / "tiers.json"
     existing_tiers = json.loads(tiers_path.read_text(encoding="utf-8"))
 
-    benchmarks_doc, tiny_bench_doc, tiers_doc = build_artifacts(
+    benchmarks_doc, tiny_bench_doc, tiers_doc, swara_bench_doc = build_artifacts(
         source,
         existing_tiers,
         split_manifest=split_manifest,
@@ -551,7 +713,12 @@ def main(argv: list[str] | None = None) -> int:
         (repo_dir / "model_tiny_v8" / "bench.json", json.dumps(tiny_bench_doc, indent=2, ensure_ascii=False) + "\n"),
         (tiers_path, json.dumps(tiers_doc, indent=2, ensure_ascii=False) + "\n"),
     ]
+    if swara_bench_doc is not None:
+        targets.append(
+            (repo_dir / "model_swara" / "bench.json", json.dumps(swara_bench_doc, indent=2, ensure_ascii=False) + "\n")
+        )
 
+    target_labels = ", ".join(str(p.relative_to(repo_dir)) for p, _ in targets)
     if args.check:
         mismatches = []
         for path, expected in targets:
@@ -560,11 +727,11 @@ def main(argv: list[str] | None = None) -> int:
         if mismatches:
             print(f"FAIL out of sync: {', '.join(mismatches)}", file=sys.stderr)
             return 1
-        print("OK   benchmarks.json, model_tiny_v8/bench.json, and tiers.json are valid and in sync.")
+        print(f"OK   {target_labels} are valid and in sync.")
         return 0
 
     _write_atomic_all(targets)
-    print("OK   Published benchmarks.json, model_tiny_v8/bench.json, and tiers.json atomically.")
+    print(f"OK   Published {target_labels} atomically.")
     return 0
 
 

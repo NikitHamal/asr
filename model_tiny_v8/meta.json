@@ -25,5 +25,10 @@
     "conv_kernel": 31,
     "n_mels": 80
   },
+  "fleurs_gate": {
+    "status": "passed",
+    "stride": 9,
+    "streaming": true
+  },
   "rev": "3e18cb2c4932ce01"
 }

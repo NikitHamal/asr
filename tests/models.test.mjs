@@ -28,5 +28,12 @@ for (const name of models) {
 
     assert.ok(meta.gguf_file || meta.gguf_skip, `no GGUF and no gguf_skip that says why: ${REMAKE}`);
     if (meta.gguf_file && meta.aed_onnx) assert.ok(meta.aed_gguf, `the rescorer has no GGUF: ${REMAKE}`);
+    if (meta.gguf_file) {
+      const gate = meta.fleurs_gate;
+      assert.ok(gate && typeof gate === "object" && !Array.isArray(gate), `missing fleurs_gate metadata: ${REMAKE}`);
+      assert.equal(gate.status, "passed", `fleurs_gate.status must be "passed": ${REMAKE}`);
+      assert.ok(Number.isInteger(gate.stride) && gate.stride >= 1, `fleurs_gate.stride must be an integer >= 1: ${REMAKE}`);
+      assert.equal(typeof gate.streaming, "boolean", `fleurs_gate.streaming must be a boolean: ${REMAKE}`);
+    }
   });
 }

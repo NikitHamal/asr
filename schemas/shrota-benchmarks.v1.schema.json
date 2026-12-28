@@ -128,6 +128,28 @@
             "iv_text": { "type": ["number", "null"], "minimum": 0, "maximum": 200 },
             "iv_official": { "type": ["number", "null"], "minimum": 0, "maximum": 200 }
           }
+        },
+        "streaming_320ms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "streaming_greedy_wer",
+              "streaming_beam_lm_wer",
+              "avgChunkMs",
+              "maxChunkMs",
+              "rtf"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "streaming_greedy_wer": { "type": "number", "minimum": 0, "maximum": 200 },
+              "streaming_beam_lm_wer": { "type": "number", "minimum": 0, "maximum": 200 },
+              "streaming_beam_lm_aed_wer": { "type": ["number", "null"], "minimum": 0, "maximum": 200 },
+              "avgChunkMs": { "type": "number", "minimum": 0 },
+              "maxChunkMs": { "type": "number", "minimum": 0 },
+              "rtf": { "type": "number", "minimum": 0 }
+            }
+          }
         }
       }
     }
